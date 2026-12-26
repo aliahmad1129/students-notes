@@ -1,0 +1,115 @@
+<title>Mobile apps and platforms</title>
+<bigidea>A mobile app is a program made for a small device that is always with you. Your first decision is how to build it: native, web, hybrid or cross-platform.</bigidea>
+<before>You already use apps every day: WhatsApp, JazzCash, a camera, a browser. This week you look at them as a developer and ask how each one could have been built.</before>
+<goals><li>define a mobile application and say why it matters</li><li>explain how mobile development differs from desktop development</li><li>compare native, web, hybrid and cross-platform apps</li><li>name the main platforms with their languages and tools</li></goals>
+
+<topic title="What a mobile app is and why it matters" covers="Introduction and importance of mobile applications">
+<p class="lead">Think about the last time you paid a bill by phone. You did not visit a bank or open a computer. A small program on a small device did the job, wherever you were standing.</p>
+<p>A <b>mobile application</b>, or app, is software designed to run on a phone, a tablet or a similar portable device. Most users get it from an <b>app store</b>, which is an online shop for apps such as Google Play or the Apple App Store.</p>
+<p>A phone gives your program things that a desktop computer often lacks. It knows where it is. It has a camera and motion sensors. It is nearly always connected, and it is nearly always near its owner.</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="A phone in the centre linked to location, camera, network and notifications">
+<use href="#phone" x="305" y="70" width="110" height="110"/><text x="360" y="208" text-anchor="middle" class="b">Mobile app</text><text x="360" y="230" text-anchor="middle" class="sm">always near its owner</text>
+<use href="#pin" x="80" y="10" width="64" height="64"/><text x="112" y="94" text-anchor="middle" class="b">Location</text><text x="112" y="114" text-anchor="middle" class="sm">find the nearest bus stop</text>
+<use href="#camera" x="80" y="146" width="64" height="64"/><text x="112" y="230" text-anchor="middle" class="b">Camera and sensors</text><text x="112" y="250" text-anchor="middle" class="sm">scan a QR code</text>
+<use href="#cloud" x="576" y="10" width="64" height="64"/><text x="608" y="94" text-anchor="middle" class="b">Network</text><text x="608" y="114" text-anchor="middle" class="sm">send money at once</text>
+<use href="#bell" x="576" y="146" width="64" height="64"/><text x="608" y="230" text-anchor="middle" class="b">Notifications</text><text x="608" y="250" text-anchor="middle" class="sm">class is cancelled</text>
+<path class="line" d="M156 48 296 100m-10.500-9.500 10.500 9.500-14 1.500M156 178 296 146m-13.500-3 13.500 3-9.500 9"/><path class="line" d="M564 48 424 100m10.500-9.500-10.500 9.500 14 1.500M564 178 424 146m13.500-3-13.500 3 9.500 9"/></svg><figcaption>Four things that a phone gives to an app. Most useful mobile apps are built around at least one of them.</figcaption></figure>
+<p>This is why apps matter to people and to organisations:</p>
+<ul><li><b>Reach:</b> many people own a phone but no computer.</li><li><b>Convenience:</b> a service is open 24 hours and fits in a pocket.</li><li><b>Personal service:</b> the app can use your language, location and history.</li><li><b>Direct contact:</b> a notification reaches the user within seconds.</li><li><b>Business value:</b> apps earn money by sales, subscriptions, advertising or lower costs.</li></ul>
+<box type="exam"><p>A <b>mobile application</b> is a software program designed to run on mobile devices such as smartphones and tablets. It gives access to services at any time and place, and it uses device features such as GPS and camera. It also gives organisations a direct channel to their users.</p></box>
+</topic>
+
+<topic title="How mobile differs from desktop">
+<p class="lead">You use a laptop sitting down, for an hour. You use a phone standing in a queue, for one minute, with one thumb. The program must be designed for that minute.</p>
+<table><thead><tr><th></th><th>Desktop app</th><th>Mobile app</th></tr></thead><tbody>
+<tr><th>Screen</th><td>Large, usually landscape</td><td>Small, many sizes, and it rotates</td></tr>
+<tr><th>Input</th><td>Mouse and keyboard</td><td>Touch, voice, camera, sensors</td></tr>
+<tr><th>Power</th><td>Plugged in or a large battery</td><td>Small battery that must last a day</td></tr>
+<tr><th>Network</th><td>Mostly stable</td><td>Changes as the user moves, may drop</td></tr>
+<tr><th>Use</th><td>Long sessions</td><td>Short sessions with interruptions</td></tr></tbody></table>
+<p>These limits explain most of the later weeks. The rotating screen gives you week 7. The unstable network gives you weeks 12 and 16. The small battery gives you week 17.</p>
+<box type="mistake"><p>Do not describe a mobile app as "a small desktop app". The difference is not only the size. Touch input, battery, sensors, a changing network and interruptions such as calls all change the design.</p></box>
+<check><q>A student writes that phones and laptops need the same app design, because both run programs. Give two reasons why this is wrong.</q><a>Any two of these: small rotating screen, touch input, limited battery, a network that drops, and short interrupted sessions.</a></check>
+</topic>
+
+<topic title="Four ways to build an app">
+<p class="lead">Suppose you want to sell food in four cities. You could cook in each city for local taste, cook once and send it everywhere, or do something in between. Apps give you the same choice.</p>
+<p>A <b>native app</b> is written for one operating system with its official language and tools. On Android that means Kotlin or Java. On iOS it means Swift or Objective-C. It talks to the phone directly.</p>
+<p>A <b>web app</b> is a website designed for phones. It is made with HTML, CSS and JavaScript and runs inside the browser. The user opens a link and installs nothing.</p>
+<p>A <b>hybrid app</b> is a web app placed inside a native shell. The shell shows the pages in a <b>WebView</b>, which is a browser window without the address bar. Plugins let the web code reach the camera or files. Apache Cordova and Ionic work this way.</p>
+<p>A <b>cross-platform app</b> has one code base that produces apps for several systems, without showing web pages. Flutter uses Dart and draws its own interface. React Native uses JavaScript and creates real native views.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Native code reaches the phone directly, web code goes through a browser, hybrid through a WebView, cross-platform through a framework">
+<text x="86" y="20" text-anchor="middle" class="b">Native</text><text x="268" y="20" text-anchor="middle" class="b">Web</text><text x="450" y="20" text-anchor="middle" class="b">Hybrid</text><text x="632" y="20" text-anchor="middle" class="b">Cross-platform</text>
+<rect class="c0" x="6" y="36" width="160" height="48" rx="10"/><text x="86" y="65" text-anchor="middle" class="ong">Kotlin, Swift</text>
+<rect class="c1" x="188" y="36" width="160" height="48" rx="10"/><text x="268" y="65" text-anchor="middle" class="ong">HTML, CSS, JS</text>
+<rect class="c1" x="370" y="36" width="160" height="48" rx="10"/><text x="450" y="65" text-anchor="middle" class="ong">HTML, CSS, JS</text>
+<rect class="c3" x="552" y="36" width="160" height="48" rx="10"/><text x="632" y="65" text-anchor="middle" class="ong">Dart or JS</text>
+<path class="line" d="M86 90v136m-7-8 7 8 7-8"/>
+<path class="line" d="M268 90v32m-7-8 7 8 7-8M268 188v38m-7-8 7 8 7-8M450 90v32m-7-8 7 8 7-8M450 188v38m-7-8 7 8 7-8M632 90v32m-7-8 7 8 7-8M632 188v38m-7-8 7 8 7-8"/>
+<rect class="box" x="188" y="128" width="160" height="56" rx="10"/><text x="268" y="161" text-anchor="middle">Browser</text>
+<rect class="box" x="370" y="128" width="160" height="56" rx="10"/><text x="450" y="151" text-anchor="middle">WebView</text><text x="450" y="172" text-anchor="middle" class="sm">plus plugins</text>
+<rect class="box" x="552" y="128" width="160" height="56" rx="10"/><text x="632" y="151" text-anchor="middle">Framework</text><text x="632" y="172" text-anchor="middle" class="sm">Flutter, React Native</text>
+<rect class="fill" x="6" y="234" width="706" height="56" rx="12"/><text x="360" y="268" text-anchor="middle" class="b">Phone: operating system, camera, GPS, files</text></svg><figcaption>Native code reaches the phone with nothing in between. Each of the other three passes through one extra layer.</figcaption></figure>
+<box type="trick"><p>Remember the wrapper. <b>Native</b> has no wrapper. <b>Web</b> is wrapped by the browser. <b>Hybrid</b> is a web page wrapped to look like an app. <b>Cross-platform</b> is one code base wrapped by a framework.</p></box>
+<check><q>An app is written once in HTML and JavaScript. It is installed from Google Play and shows its pages in a WebView. Which type is it?</q><a>Hybrid. It uses web code, but a native shell holds it and the store delivers it.</a></check>
+</topic>
+
+<topic title="Comparing them and choosing one">
+<p class="lead">No type is best for everything. You choose by asking what the app must do, how fast it must be and how much money and time you have.</p>
+<table><thead><tr><th></th><th>Native</th><th>Web</th><th>Hybrid or cross-platform</th></tr></thead><tbody>
+<tr><th>Code base</th><td>One per system</td><td>One for all</td><td>One, with small changes</td></tr>
+<tr><th>Speed</th><td>Best</td><td>Lowest</td><td>Hybrid medium, cross-platform close to native</td></tr>
+<tr><th>Device features</th><td>All of them, first</td><td>Limited by the browser</td><td>Most, through plugins</td></tr>
+<tr><th>Installing</th><td>From a store</td><td>Not needed, just a link</td><td>From a store</td></tr>
+<tr><th>Offline use</th><td>Strong</td><td>Limited, needs extra work</td><td>Good</td></tr>
+<tr><th>Cost for two systems</th><td>Highest</td><td>Lowest</td><td>Medium</td></tr></tbody></table>
+<figure><ol class="flow"><li><b>Need top speed or special hardware?</b><span>Yes: choose native</span></li><li><b>Mostly pages to read?</b><span>Yes: choose a web app</span></li><li><b>Need Android and iOS on a small budget?</b><span>Yes: choose cross-platform</span></li><li><b>Have a website already?</b><span>Yes: wrap it as a hybrid app</span></li></ol><figcaption>Ask the questions from left to right and stop at the first yes.</figcaption></figure>
+<box type="example"><p>A 3D racing game needs speed, so it is native or uses a game engine. A department notice board is mostly text, so a web app is enough. A food ordering start-up with two developers wants both stores, so it picks Flutter or React Native.</p></box>
+<p>One more term may appear in the exam. A <b>progressive web app (PWA)</b> is a web app that can be added to the home screen and can keep working offline. It is still a web app, because the browser runs it.</p>
+</topic>
+
+<topic title="Mobile development platforms" covers="Mobile application development platforms">
+<p class="lead">A platform is the ground on which you build. It gives you an operating system, a language, ready-made code and tools.</p>
+<p>The ready-made code and tools come together in an <b>SDK</b>, a software development kit. It holds libraries, a compiler, a debugger and usually an <b>emulator</b> or simulator, which is a pretend phone on your computer. You write code in an <b>IDE</b>, an integrated development environment.</p>
+<table><thead><tr><th>Platform</th><th>Languages</th><th>IDE</th><th>Store</th></tr></thead><tbody>
+<tr><th>Android (Google)</th><td>Kotlin, Java</td><td>Android Studio</td><td>Google Play and others</td></tr>
+<tr><th>iOS (Apple)</th><td>Swift, Objective-C</td><td>Xcode, on a Mac</td><td>App Store</td></tr>
+<tr><th>Windows Mobile (Microsoft)</th><td>C#, Visual Basic, C++</td><td>Visual Studio</td><td>Ended</td></tr>
+<tr><th>Flutter (Google)</th><td>Dart</td><td>Android Studio, VS Code</td><td>Both main stores</td></tr>
+<tr><th>React Native (Meta)</th><td>JavaScript, TypeScript</td><td>VS Code and others</td><td>Both main stores</td></tr></tbody></table>
+<p>Android and iOS also differ in spirit. The core of Android is open source, and many companies make Android phones. Apple alone makes the iPhone and its system. So Android has more variety of devices, while iOS has tighter control.</p>
+<p>This variety is called <b>fragmentation</b>: many screen sizes and many Android versions are in use at the same time. An Android developer must test on several of them.</p>
+<box type="exam"><p>A <b>mobile development platform</b> is the combination of operating system, SDK, programming languages, tools and distribution store used to create mobile apps. The two major platforms today are Android (Kotlin or Java, Android Studio, Google Play) and iOS (Swift or Objective-C, Xcode, App Store).</p></box>
+<check><q>What is the difference between an SDK and an IDE?</q><a>The SDK is the set of libraries and tools for a platform. The IDE is the program in which you write, run and debug the code. Android Studio is an IDE that uses the Android SDK.</a></check>
+</topic>
+
+<recap><li>A mobile app is software made for portable devices, normally delivered by an app store.</li><li>Phones add location, camera, sensors and notifications, but have a small screen and a small battery.</li><li>Native apps use the official language of one system and give the best speed and device access.</li><li>Web apps run in the browser, need no installation and have limited device access.</li><li>Hybrid apps are web code in a WebView inside a native shell.</li><li>Cross-platform apps use one code base for several systems, as in Flutter and React Native.</li><li>Android uses Kotlin or Java with Android Studio. iOS uses Swift or Objective-C with Xcode.</li></recap>
+
+<mcq><q>Which kind of app runs inside a browser and needs no installation?</q><a>Web app</a><a>Native app</a><a>Hybrid app</a><a>Cross-platform app</a><why>A web app is a website designed for phones. The user only opens a link.</why></mcq>
+<mcq><q>Which pair of languages is used for native iOS apps?</q><a>Swift and Objective-C</a><a>Kotlin and Java</a><a>Dart and JavaScript</a><a>C# and Visual Basic</a><why>Objective-C is the older language and Swift is the newer one. Kotlin and Java are for Android.</why></mcq>
+<mcq><q>What does a WebView do in a hybrid app?</q><a>It shows web pages inside a native shell</a><a>It turns HTML into Java code</a><a>It uploads the app to the store</a><a>It draws native buttons from Dart code</a><why>A WebView is a browser window without an address bar. The hybrid app shows its HTML pages in it.</why></mcq>
+<mcq><q>Which is the strongest reason to choose native development?</q><a>The app needs top speed and full hardware access</a><a>The app must run on every system from one code base</a><a>The app is mostly text pages that change daily</a><a>The app must open from a link with no installation</a><why>Native code talks to the system directly. The other three reasons point to cross-platform or web apps.</why></mcq>
+<mcq><q>Many screen sizes and many Android versions in use at once is a problem called</q><a>fragmentation</a><a>virtualisation</a><a>encapsulation</a><a>starvation</a><why>Fragmentation means the market is split into many device types, so an app needs wider testing.</why></mcq>
+<mcq><q>A team of two must release the same shopping app on Android and iOS quickly, with good speed. What suits them best?</q><a>A cross-platform framework such as Flutter</a><a>Two separate native apps</a><a>A mobile website with no store listing</a><a>A desktop app with a small window</a><why>One code base serves both stores with speed close to native, which fits a small team.</why></mcq>
+
+<short marks="2"><q>Define a mobile application and give two examples of device features it can use.</q><p>A mobile application is a software program designed to run on a portable device such as a smartphone or a tablet. It can use device features such as the GPS receiver for location and the camera for scanning.</p></short>
+<short marks="3"><q>Differentiate between a native app and a web app.</q><p>A native app is written for one operating system in its official language and is installed from a store. It is fast, works well offline and can use all device features. A web app is written in HTML, CSS and JavaScript and runs in the browser on any phone. It needs no installation but has less speed and limited device access.</p></short>
+<short marks="3"><q>What is the difference between a hybrid app and a cross-platform app?</q><p>A hybrid app shows web pages in a WebView inside a native shell, for example with Apache Cordova. A cross-platform app also has one code base, but its framework produces native views or draws the interface itself, for example React Native and Flutter. Cross-platform apps are normally faster than hybrid ones.</p></short>
+<short marks="4"><q>State four reasons why mobile applications are important.</q><ul><li>They give access to services at any time and place.</li><li>They reach people who have a phone but no computer.</li><li>They use location, camera and sensors to give a personal service.</li><li>They give a business a direct channel through notifications and lower its cost of service.</li></ul></short>
+<short marks="2"><q>What is an SDK? Name two things found in it.</q><p>A software development kit is a set of tools and libraries for building programs on a platform. It contains, for example, API libraries and a debugger. It usually also has a compiler and an emulator.</p></short>
+
+<long marks="10"><q>Compare native, web, hybrid and cross-platform mobile applications. Which one would you suggest for a university timetable app, and why?</q><plan><li>Start with one line: an app can be built in four ways.</li><li>Define each type in one or two lines with an example.</li><li>Compare them in a table: code base, speed, device access, installation, cost.</li><li>Choose one for the timetable app and give two or three reasons.</li></plan>
+<p>A mobile app can be built in four main ways.</p><ul><li><b>Native:</b> written for one system with its official tools, such as Kotlin or Java for Android and Swift for iOS.</li><li><b>Web:</b> a mobile website in HTML, CSS and JavaScript that runs in the browser.</li><li><b>Hybrid:</b> web code shown in a WebView inside a native shell, for example with Cordova.</li><li><b>Cross-platform:</b> one code base that builds apps for several systems, for example with Flutter or React Native.</li></ul>
+<table><thead><tr><th></th><th>Native</th><th>Web</th><th>Hybrid / cross-platform</th></tr></thead><tbody><tr><th>Code base</th><td>One per system</td><td>One</td><td>One</td></tr><tr><th>Speed</th><td>Best</td><td>Lowest</td><td>Medium / close to native</td></tr><tr><th>Device access</th><td>Full</td><td>Limited</td><td>Most, by plugins</td></tr><tr><th>Installation</th><td>Store</td><td>None</td><td>Store</td></tr><tr><th>Cost for two systems</th><td>High</td><td>Low</td><td>Medium</td></tr></tbody></table>
+<p>For a timetable app I would choose cross-platform. Students use both Android and iPhone, so one code base saves time and money. The app needs notifications for changed classes and must open offline, which is harder in a plain web app. It does not need heavy graphics, so the extra speed of native code would not be worth the double cost.</p></long>
+
+<card><q>Mobile application</q><a>Software designed to run on portable devices such as phones and tablets.</a></card>
+<card><q>Native app</q><a>An app written for one operating system with its official language and tools.</a></card>
+<card><q>Web app</q><a>A website designed for phones that runs in the browser with no installation.</a></card>
+<card><q>Hybrid app</q><a>Web code shown in a WebView inside a native shell.</a></card>
+<card><q>Cross-platform app</q><a>One code base that builds apps for several systems, such as with Flutter.</a></card>
+<card><q>WebView</q><a>A browser window without an address bar, placed inside an app.</a></card>
+<card><q>SDK</q><a>Libraries and tools used to build software for a platform.</a></card>
+<card><q>Emulator</q><a>A program that behaves like a phone on your computer, for testing.</a></card>
+<card><q>Fragmentation</q><a>Many device types and system versions in use at the same time.</a></card>
+<card><q>Progressive web app</q><a>A web app that can be added to the home screen and can work offline.</a></card>

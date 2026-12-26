@@ -1,0 +1,180 @@
+<title>CPU time and how to improve it</title>
+<bigidea>CPU time has only three factors: how many instructions, how many cycles for each, and how long one cycle is. Every speed improvement attacks one of them, and Amdahl's law tells you how much the whole program really gains.</bigidea>
+<before>In week 10 you calculated CPI and execution time. In week 11 you saw that RISC and CISC attack different factors. Now you use the full equation as a tool to judge improvements.</before>
+<goals>
+<li>write and use the CPU time equation</li>
+<li>say which factor each design choice changes</li>
+<li>compare two versions of a program</li>
+<li>apply Amdahl's law and find the maximum speedup</li>
+<li>list techniques that improve CPU performance</li>
+</goals>
+
+<topic title="The CPU time equation" covers="CPU performance">
+<p class="lead">How long does it take to walk to the university? Count the steps, and multiply by the time of one step. CPU time works in the same way.</p>
+<p><b>CPU time</b> is the time the CPU works on your program. Waiting for I/O and running other programs are not included.</p>
+<figure><svg class="dia" viewBox="0 0 720 190" role="img" aria-label="CPU time equals instruction count times cycles per instruction times clock cycle time">
+<rect class="solid" x="10" y="50" width="130" height="74" rx="10"/>
+<text x="75" y="82" text-anchor="middle" class="b onsolid">CPU time</text>
+<text x="75" y="103" text-anchor="middle" class="sm onsolid">seconds</text>
+<text x="160" y="93" text-anchor="middle" class="b">=</text>
+<rect class="c0" x="180" y="50" width="156" height="74" rx="10"/>
+<text x="258" y="82" text-anchor="middle" class="b ong">Instruction count</text>
+<text x="258" y="103" text-anchor="middle" class="sm ong">per program</text>
+<text x="356" y="93" text-anchor="middle" class="b">×</text>
+<rect class="c1" x="376" y="50" width="140" height="74" rx="10"/>
+<text x="446" y="82" text-anchor="middle" class="b ong">CPI</text>
+<text x="446" y="103" text-anchor="middle" class="sm ong">cycles each</text>
+<text x="536" y="93" text-anchor="middle" class="b">×</text>
+<rect class="c2" x="556" y="50" width="154" height="74" rx="10"/>
+<text x="633" y="82" text-anchor="middle" class="b ong">Cycle time</text>
+<text x="633" y="103" text-anchor="middle" class="sm ong">seconds per cycle</text>
+<text x="258" y="158" text-anchor="middle" class="sm">program and compiler</text>
+<text x="446" y="158" text-anchor="middle" class="sm">CPU organization</text>
+<text x="633" y="158" text-anchor="middle" class="sm">chip technology</text></svg>
+<figcaption>Three factors and nothing else. Under each one you see who controls it most.</figcaption></figure>
+<p>Because cycle time = 1 / clock rate, you can also write: <b>CPU time = IC × CPI / clock rate</b>.</p>
+<p><b>Worked example.</b> A program has 500 million instructions, CPI = 2.4 and the clock is 3 GHz. Time = 500 × 10<sup>6</sup> × 2.4 / (3 × 10<sup>9</sup>) = 1.2 / 3 = <b>0.4 s</b>.</p>
+<box type="exam"><p><b>CPU time = instruction count × CPI × clock cycle time.</b> The three factors depend on each other, so a change that improves one can make another worse. Only the product decides the performance.</p></box>
+<box type="trick"><p>Units help you to remember: <b>instructions</b>/program × <b>cycles</b>/instruction × <b>seconds</b>/cycle. Everything cancels except seconds/program.</p></box>
+<check><q>Instruction count falls by 10%, and the other two factors stay the same. What happens to CPU time?</q><a>It also falls by 10%, because time is directly proportional to the instruction count.</a></check>
+</topic>
+
+<topic title="Who changes which factor?" covers="CPU performance">
+<p class="lead">A faster cycle is useless if it doubles the number of cycles. So for each design choice, ask which factors it touches.</p>
+<table><thead><tr><th>Component</th><th>Instruction count</th><th>CPI</th><th>Cycle time</th></tr></thead><tbody>
+<tr><th>Algorithm</th><td>Yes</td><td>Possibly</td><td>No</td></tr>
+<tr><th>Language and compiler</th><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><th>Instruction set</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th>Organization (pipeline, cache)</th><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><th>Chip technology</th><td>No</td><td>No</td><td>Yes</td></tr></tbody></table>
+<p><b>Finding a clock rate.</b> A program takes 12 s on computer A at 2 GHz. Computer B must run it in 8 s, but its design needs 1.2 times as many cycles. What clock rate does B need?</p>
+<ul>
+<li>Cycles on A = 12 × 2 × 10<sup>9</sup> = 24 × 10<sup>9</sup></li>
+<li>Cycles on B = 1.2 × 24 × 10<sup>9</sup> = 28.8 × 10<sup>9</sup></li>
+<li>Clock rate of B = 28.8 × 10<sup>9</sup> / 8 = <b>3.6 GHz</b></li>
+</ul>
+<p>A designer reads this table from left to right. The programmer can work on the first column today. The compiler writer works on the first two. The hardware designer works on the last two, and must check that a better CPI does not make the cycle longer.</p>
+<box type="mistake"><p>A higher clock rate alone does not mean a faster computer. B has 1.8 times the clock rate of A, but it is only 12 / 8 = 1.5 times faster.</p></box>
+</topic>
+
+<topic title="Comparing two versions of a program" covers="CPU performance">
+<p class="lead">A compiler can produce two different machine programs from the same source code. The one with fewer instructions is not always faster.</p>
+<p>The CPU has three classes of instructions: class A needs 1 cycle, class B needs 2 and class C needs 3. The clock is 1 GHz, so one cycle is 1 ns.</p>
+<table><thead><tr><th></th><th>Version 1</th><th>Version 2</th></tr></thead><tbody>
+<tr><th>Class A instructions</th><td>4</td><td>8</td></tr>
+<tr><th>Class B instructions</th><td>2</td><td>3</td></tr>
+<tr><th>Class C instructions</th><td>4</td><td>1</td></tr>
+<tr><th>Instruction count</th><td>10</td><td>12</td></tr>
+<tr><th>Total cycles</th><td>4 + 4 + 12 = 20</td><td>8 + 6 + 3 = 17</td></tr>
+<tr><th>CPI</th><td>20 / 10 = 2.0</td><td>17 / 12 = 1.42</td></tr>
+<tr><th>CPU time</th><td>20 ns</td><td><b>17 ns</b></td></tr></tbody></table>
+<p>Version 2 has more instructions, but it is 20 / 17 = 1.18 times faster, because it uses cheaper ones.</p>
+<check><q>A third version has 9 class A and 5 class B instructions. How many cycles does it need?</q><a>9 × 1 + 5 × 2 = 19 cycles. It is slower than version 2.</a></check>
+</topic>
+
+<topic title="Amdahl's law" covers="Improvement techniques">
+<p class="lead">Your trip to Islamabad has one hour on city roads and four hours on the motorway. Even if the motorway part took no time at all, you would still need one hour. The part that you do not improve sets the limit.</p>
+<p><b>Amdahl's law</b> gives the speedup of the whole task when only a fraction <b>f</b> of the time is improved, and that part becomes <b>s</b> times faster:</p>
+<p><b>Speedup = 1 / ((1 - f) + f / s)</b></p>
+<p><b>Worked example 1.</b> Floating-point work takes 40% of the time. A new unit makes it 4 times faster. Speedup = 1 / (0.6 + 0.4 / 4) = 1 / 0.7 = <b>1.43</b>. Four times faster hardware gives only 43% more speed. With an infinitely fast unit, the speedup would still be only 1 / 0.6 = 1.67.</p>
+<p><b>Worked example 2.</b> 90% of a program can run in parallel on 10 processors. Speedup = 1 / (0.1 + 0.9 / 10) = 1 / 0.19 = <b>5.26</b>, not 10. The maximum is 1 / 0.1 = 10, even with thousands of processors.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Speedup against number of processors for f equal to 0.95, 0.9 and 0.5. All curves become flat">
+<path class="line" d="M80 250L600 250"/>
+<path class="line" d="M80 250L80 26"/>
+<path class="line bad" d="M90 227.500L170 216.300 250 196.500 330 165.900 410 125.800 490 83.100 570 47.300"/>
+<path class="line" d="M90 227.500L170 217.300 250 201.500 330 181.100 410 160 490 142.500 570 130.400"/>
+<path class="thin" d="M90 227.500L170 223.400 250 220 330 217.800 410 216.500 490 215.800 570 215.400"/>
+<text x="582" y="52" class="b">f = 0.95</text>
+<text x="582" y="72" class="sm">15.4</text>
+<text x="582" y="135" class="b">f = 0.9</text>
+<text x="582" y="155" class="sm">8.8</text>
+<text x="582" y="212" class="b">f = 0.5</text>
+<text x="582" y="232" class="sm">1.97</text>
+<text x="90" y="272" text-anchor="middle" class="sm">1</text>
+<text x="170" y="272" text-anchor="middle" class="sm">2</text>
+<text x="250" y="272" text-anchor="middle" class="sm">4</text>
+<text x="330" y="272" text-anchor="middle" class="sm">8</text>
+<text x="410" y="272" text-anchor="middle" class="sm">16</text>
+<text x="490" y="272" text-anchor="middle" class="sm">32</text>
+<text x="570" y="272" text-anchor="middle" class="sm">64</text>
+<text x="330" y="294" text-anchor="middle" class="sm">number of processors</text>
+<text x="70" y="45" text-anchor="end" class="sm">16</text>
+<text x="70" y="145" text-anchor="end" class="sm">8</text>
+<text x="70" y="232" text-anchor="end" class="sm">1</text>
+<text x="130" y="20" text-anchor="middle" class="sm">speedup</text></svg>
+<figcaption>With 64 processors, a program that is 50% parallel becomes only 1.97 times faster. The serial part wins.</figcaption></figure>
+<p><b>Worked example 3: which improvement is better?</b> You can choose only one. Choice A makes 20% of the time 10 times faster. Choice B makes 50% of the time only 1.6 times faster.</p>
+<figure><ol class="flow"><li><b>Find f and s</b><span>A: 0.2 and 10. B: 0.5 and 1.6</span></li><li><b>Unchanged part</b><span>1 - f. A: 0.8. B: 0.5</span></li><li><b>Improved part</b><span>f / s. A: 0.02. B: 0.3125</span></li><li><b>1 / sum</b><span>A: 1.22. B: 1.23</span></li></ol>
+<figcaption>The four steps for every Amdahl question. The small improvement of the common part wins over the big improvement of the rare part.</figcaption></figure>
+<p>B is slightly better, although 1.6 looks weak next to 10. This gives the most useful rule in computer design: <b>make the common case fast</b>.</p>
+<box type="exam"><p><b>Amdahl's law:</b> the performance gain from improving one part of a system is limited by the fraction of time that part is used. The maximum speedup is <b>1 / (1 - f)</b>.</p></box>
+<check><q>80% of the time can be improved. Can the whole program become 5 times faster?</q><a>No. The maximum is 1 / 0.2 = 5, and it needs an infinite improvement. A speedup of 4 needs s = 16.</a></check>
+</topic>
+
+<topic title="Techniques that improve performance" covers="Improvement techniques">
+<p class="lead">Now you know what can be changed. These are the common ways to change it.</p>
+<figure><ul class="tree"><li><b>Reduce CPU time</b><ul><li><b>Lower instruction count</b><ul><li>better algorithm, better compiler, SIMD instructions</li></ul></li><li><b>Lower CPI</b><ul><li>pipelining, superscalar issue, branch prediction, larger and better caches</li></ul></li><li><b>Shorter cycle time</b><ul><li>smaller transistors, simpler or shorter pipeline stages</li></ul></li></ul></li></ul>
+<figcaption>Every technique belongs under one of the three factors. If you can place it, you understand it.</figcaption></figure>
+<p>Inside a modern processor, four ideas keep the CPU busy:</p>
+<ul>
+<li><b>Pipelining:</b> work on several instructions in different stages (week 13).</li>
+<li><b>Branch prediction:</b> guess which way a branch goes, and fetch that path early.</li>
+<li><b>Data flow analysis:</b> find which instructions are ready, and run them first (week 14).</li>
+<li><b>Speculative execution:</b> run instructions before it is certain that they are needed, and throw the results away if the guess was wrong.</li>
+</ul>
+<p><b>Effect of cache on CPI.</b> The base CPI is 1.0. In every 100 instructions there are 2 cache misses, and each miss costs 100 cycles. The real CPI = 1.0 + 0.02 × 100 = <b>3.0</b>. If a better cache halves the misses, CPI = 1.0 + 0.01 × 100 = 2.0. The program becomes 3.0 / 2.0 = <b>1.5 times faster</b> without changing the clock.</p>
+<box type="example"><p>A hotel kitchen wants to serve faster. It can remove useless steps from the recipe (fewer instructions), let several cooks work on different dishes at once (lower CPI), or hire quicker cooks (shorter cycle).</p></box>
+<check><q>Which design rule comes from Amdahl's law?</q><a>Make the common case fast. Improving something that is rarely used gives almost no gain.</a></check>
+</topic>
+
+<recap>
+<li>CPU time = instruction count × CPI × cycle time.</li>
+<li>A lower instruction count or a higher clock rate alone does not guarantee a faster program.</li>
+<li>Total cycles = sum of (count × CPI) for each class.</li>
+<li>Amdahl's law: speedup = 1 / ((1 - f) + f / s). The limit is 1 / (1 - f).</li>
+<li>Make the common case fast.</li>
+<li>Cache misses raise the CPI: real CPI = base CPI + misses per instruction × penalty.</li>
+<li>Pipelining, prediction, data flow analysis and speculation keep the CPU busy.</li>
+</recap>
+
+<mcq><q>Which is the correct CPU time equation?</q><a>Instruction count × CPI × cycle time</a><a>Instruction count × CPI × clock rate</a><a>Instruction count / CPI × cycle time</a><a>CPI × clock rate / instruction count</a><why>Time = instructions × cycles per instruction × seconds per cycle.</why></mcq>
+<mcq><q>Which factor does better chip technology change directly?</q><a>Clock cycle time</a><a>Instruction count</a><a>Number of variables in the program</a><a>Number of branches in the program</a><why>Smaller, faster transistors allow a shorter clock cycle.</why></mcq>
+<mcq><q>A program has 200 million instructions and CPI 1.5. The clock is 2 GHz. What is the CPU time?</q><a>0.15 s</a><a>0.6 s</a><a>1.5 s</a><a>0.27 s</a><why>200 × 10<sup>6</sup> × 1.5 / (2 × 10<sup>9</sup>) = 0.15 s.</why></mcq>
+<mcq><q>Half of the execution time of a task is made 2 times faster. What is the overall speedup?</q><a>1.33</a><a>2.0</a><a>1.5</a><a>1.0</a><why>1 / (0.5 + 0.5 / 2) = 1 / 0.75 = 1.33.</why></mcq>
+<mcq><q>75% of a program can be parallel. What is the maximum speedup with unlimited processors?</q><a>4</a><a>75</a><a>1.33</a><a>0.75</a><why>1 / (1 - 0.75) = 1 / 0.25 = 4.</why></mcq>
+<mcq><q>Base CPI is 1.0. There are 0.03 misses per instruction and each miss costs 50 cycles. What is the real CPI?</q><a>2.5</a><a>1.5</a><a>1.03</a><a>51</a><why>1.0 + 0.03 × 50 = 2.5.</why></mcq>
+
+<short marks="3"><q>Write the CPU time equation and explain each factor.</q><p>CPU time = instruction count × CPI × clock cycle time. Instruction count is the number of instructions executed and depends on the program, compiler and instruction set. CPI is the average cycles per instruction and depends on the CPU organization. Cycle time is 1 / clock rate and depends mainly on the technology and organization.</p></short>
+<short marks="3"><q>State Amdahl's law with its formula.</q><p>The speedup of a system is limited by the fraction of time that an improvement can be used. Speedup = 1 / ((1 - f) + f / s), where f is the improved fraction and s is the speedup of that part. The maximum is 1 / (1 - f).</p></short>
+<short marks="4"><q>Multiplication takes 60% of the time of a program. How much faster must it become to make the whole program 2 times faster?</q><p>2 = 1 / (0.4 + 0.6 / s). So 0.4 + 0.6 / s = 0.5, and 0.6 / s = 0.1. Then s = 6. Multiplication must become 6 times faster.</p></short>
+<short marks="3"><q>Computer X has a 4 GHz clock and CPI 2.5. Computer Y has a 3 GHz clock and CPI 1.5. Both use the same instruction set. Which is faster?</q><p>Time per instruction on X = 2.5 / 4 = 0.625 ns. On Y = 1.5 / 3 = 0.5 ns. Y is 0.625 / 0.5 = 1.25 times faster, although its clock is slower.</p></short>
+<short marks="2"><q>What is speculative execution?</q><p>The processor executes instructions before it is known whether they are needed, using branch prediction. If the prediction was right, time is saved. If it was wrong, the results are thrown away.</p></short>
+
+<long marks="10"><q>Derive the CPU time equation and explain how each factor can be improved. Then use Amdahl's law to show the limit of an improvement.</q><plan>
+<li>Start with cycles × cycle time.</li>
+<li>Replace cycles by instruction count × CPI.</li>
+<li>Take each factor and give two techniques.</li>
+<li>Write Amdahl's law and solve one example with its limit.</li>
+<li>State the rule: make the common case fast.</li>
+</plan>
+<p>CPU time = clock cycles × cycle time. Clock cycles = instruction count × CPI. So <b>CPU time = instruction count × CPI × cycle time</b>.</p>
+<table><thead><tr><th>Factor</th><th>How to improve it</th></tr></thead><tbody>
+<tr><th>Instruction count</th><td>Better algorithm, optimizing compiler, SIMD instructions</td></tr>
+<tr><th>CPI</th><td>Pipelining, superscalar issue, branch prediction, better caches</td></tr>
+<tr><th>Cycle time</th><td>Faster technology, simpler circuits, shorter pipeline stages</td></tr></tbody></table>
+<p>The factors depend on each other. For example, a deeper pipeline gives a shorter cycle but more penalty for wrong branches, so the CPI may rise.</p>
+<p>Example: 500 million instructions, CPI 2.4, clock 3 GHz. Time = 500 × 10<sup>6</sup> × 2.4 / (3 × 10<sup>9</sup>) = 0.4 s.</p>
+<p>Amdahl's law: speedup = 1 / ((1 - f) + f / s). If floating-point work is 40% of the time and becomes 4 times faster, speedup = 1 / (0.6 + 0.1) = 1.43. The new time is 0.4 / 1.43 = 0.28 s. Even if the unit were infinitely fast, the speedup could not pass 1 / 0.6 = 1.67.</p>
+<p>So designers should make the common case fast, because a rare case gives only a small gain.</p>
+</long>
+
+<card><q>CPU time</q><a>Instruction count × CPI × clock cycle time.</a></card>
+<card><q>Clock cycle time</q><a>1 divided by the clock rate.</a></card>
+<card><q>Amdahl's law</q><a>Speedup = 1 / ((1 - f) + f / s).</a></card>
+<card><q>Maximum speedup</q><a>1 / (1 - f), when the improved part takes no time.</a></card>
+<card><q>Make the common case fast</q><a>Improve the part that uses the most time.</a></card>
+<card><q>Branch prediction</q><a>Guessing the result of a branch, to fetch the next instructions early.</a></card>
+<card><q>Data flow analysis</q><a>Finding which instructions are ready, to run them in the best order.</a></card>
+<card><q>Speculative execution</q><a>Running instructions before it is certain they are needed.</a></card>
+<card><q>Miss penalty</q><a>The extra cycles lost for one cache miss.</a></card>
+<card><q>Real CPI</q><a>Base CPI + misses per instruction × miss penalty.</a></card>

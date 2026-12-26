@@ -1,0 +1,111 @@
+<title>How people see, think and remember</title>
+<bigidea>The human mind works like a small computer with a huge disk and very little RAM. Good design respects that small RAM.</bigidea>
+<before>Week 1 said that people must act and then check the result. This week looks inside the person who does the acting and checking.</before>
+<goals><li>draw the Model Human Processor and name its processors and memories</li><li>explain the limit of working memory and how to design for it</li><li>describe attention, perception and learning with examples</li><li>explain mental models, GOMS and the time/space matrix</li></goals>
+
+<topic title="The Human Information Processing Model" covers="Human Information Processing Model">
+<p class="lead">Your phone rings. You hear it, you decide to answer, and your thumb moves. Input, processing, output: just like a computer.</p>
+<p>The <b>Human Information Processing (HIP) model</b> describes the mind as a system that takes in information, works on it, stores some of it, and produces an action.</p>
+<p>The best-known version in HCI is the <b>Model Human Processor (MHP)</b> by Card, Moran and Newell (1983). It has three processors and a set of memories. Each processor has a <b>cycle time</b>, which means the time for one small step.</p>
+<figure><svg class="dia" viewBox="0 0 720 338" role="img" aria-label="Model Human Processor: long-term memory and working memory above, perceptual, cognitive and motor processors below">
+<rect class="box" x="210" y="8" width="300" height="50" rx="10"/><text x="360" y="30" text-anchor="middle" class="b">Long-term memory</text><text x="360" y="49" text-anchor="middle" class="sm">very large, very long lasting</text>
+<rect class="fill" x="30" y="92" width="660" height="94" rx="12"/><rect class="box" x="50" y="112" width="180" height="54" rx="8"/><text x="140" y="144" text-anchor="middle">Visual store</text><rect class="box" x="250" y="112" width="180" height="54" rx="8"/><text x="340" y="144" text-anchor="middle">Auditory store</text>
+<text x="560" y="134" text-anchor="middle" class="b">Working memory</text><text x="560" y="157" text-anchor="middle" class="sm">small, fades in seconds</text>
+<rect class="c0" x="40" y="236" width="200" height="60" rx="10"/><text x="140" y="261" text-anchor="middle" class="b ong">Perceptual</text><text x="140" y="282" text-anchor="middle" class="sm ong">about 100 ms</text>
+<rect class="c1" x="260" y="236" width="200" height="60" rx="10"/><text x="360" y="261" text-anchor="middle" class="b ong">Cognitive</text><text x="360" y="282" text-anchor="middle" class="sm ong">about 70 ms</text>
+<rect class="c2" x="480" y="236" width="200" height="60" rx="10"/><text x="580" y="261" text-anchor="middle" class="b ong">Motor</text><text x="580" y="282" text-anchor="middle" class="sm ong">about 70 ms</text>
+<path class="line" d="M360 62v26M354 68l6-6 6 6M354 82l6 6 6-6M140 232v-40M133 199l7-7 7 7M360 192v40M353 199l7-7 7 7M353 225l7 7 7-7M580 192v40M573 225l7 7 7-7"/>
+<text x="140" y="322" text-anchor="middle" class="sm">eyes and ears bring data in</text><text x="360" y="322" text-anchor="middle" class="sm">decides</text><text x="580" y="322" text-anchor="middle" class="sm">hands and voice act</text></svg><figcaption>Data enters through the perceptual processor, the cognitive processor decides, and the motor processor acts. All three meet in working memory.</figcaption></figure>
+<p>Add one cycle of each and you get a simple reaction: see a light, decide, press a key. That is 100 + 70 + 70 = <b>240 ms</b>. These are typical middle values. Real people range from about 105 ms to 470 ms.</p>
+<box type="trick"><p>Remember the order as <b>PCM</b>: <b>P</b>erceive, <b>C</b>ogitate (think), <b>M</b>ove.</p></box>
+<check><q>Which processor is busy while you decide between "Pay now" and "Pay later"?</q><a>The cognitive processor. Reading the words used the perceptual one, and tapping will use the motor one.</a></check>
+</topic>
+
+<topic title="Memory" covers="Memory">
+<p class="lead">You look up a phone number, walk to another room, and it is gone. Yet you still know your childhood address. You have more than one kind of memory.</p>
+<figure><ol class="flow"><li><b>Sensory memory</b><span>less than a second for sight, a few seconds for sound</span></li><li><b>Working memory</b><span>also called short-term. Few items, fades in seconds</span></li><li><b>Long-term memory</b><span>no known limit, lasts for years</span></li></ol><figcaption>Attention moves data from the first box to the second. Practice and meaning move it to the third.</figcaption></figure>
+<p>Miller (1956) found that people hold about <b>7 plus or minus 2</b> chunks in short-term memory. A <b>chunk</b> is a group that feels like one item. The number 03001234567 is eleven digits, but 0300 123 4567 is only three chunks.</p>
+<box type="note"><p>Write 7 plus or minus 2 in the exam, because textbooks use it. Newer research (Cowan, 2001) puts the real limit nearer to <b>about 4 chunks</b> when people cannot rehearse. Both agree on the lesson: keep the load small.</p></box>
+<p>Getting something back from memory happens in two ways. <b>Recall</b> means finding it with no help, like an essay question. <b>Recognition</b> means knowing it when you see it, like an MCQ. Recognition is easier, so menus are easier than typed commands.</p>
+<box type="mistake"><p>7 plus or minus 2 is <b>not</b> a rule for the number of menu items. A menu stays visible, so users do not have to hold it in memory. The rule applies to things users must remember.</p></box>
+<check><q>A form shows a code on page 1 and asks for it on page 3. What is wrong?</q><a>It loads working memory. The code should stay visible or be filled in by the system.</a></check>
+</topic>
+
+<topic title="Attention" covers="Attention">
+<p class="lead">In a noisy cafeteria you can follow one friend's voice. Your mind picks one stream and lets the rest go.</p>
+<p><b>Attention</b> is choosing what to concentrate on from everything around you.</p>
+<table><thead><tr><th>Type</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><th>Selective</th><td>Focus on one thing, ignore others</td><td>One voice in a crowd</td></tr><tr><th>Divided</th><td>Two or more tasks at once</td><td>Notes while listening</td></tr><tr><th>Sustained</th><td>Stay focused for a long time</td><td>A three-hour exam</td></tr></tbody></table>
+<p>Divided attention usually means fast switching, and each switch costs time and causes errors. So a designer should show one main action per screen, use colour or movement only for what matters, and interrupt rarely. If everything is red and flashing, nothing stands out.</p>
+<check><q>Why should an app not send an alert for every small event?</q><a>Alerts pull selective attention. If they are too many, users ignore all of them, even the important ones.</a></check>
+</topic>
+
+<topic title="Perception" covers="Perception">
+<p class="lead">Your eyes collect light. Your brain decides what it means. Perception is that second step.</p>
+<figure><svg class="dia" viewBox="0 0 720 206" role="img" aria-label="The same shape is read as the letter B between A and C, and as the number 13 between 12 and 14">
+<rect class="box" x="30" y="20" width="310" height="100" rx="12"/><text x="90" y="86" text-anchor="middle" font-size="44">A</text><text x="185" y="86" text-anchor="middle" font-size="44" letter-spacing="-5">I3</text><text x="280" y="86" text-anchor="middle" font-size="44">C</text><text x="185" y="148" text-anchor="middle" class="b">You read a letter: B</text>
+<rect class="box" x="380" y="20" width="310" height="100" rx="12"/><text x="440" y="86" text-anchor="middle" font-size="44">I2</text><text x="535" y="86" text-anchor="middle" font-size="44" letter-spacing="-5">I3</text><text x="630" y="86" text-anchor="middle" font-size="44">I4</text><text x="535" y="148" text-anchor="middle" class="b">You read a number: 13</text>
+<text x="360" y="186" text-anchor="middle" class="sm">The middle shape is the same in both boxes.</text></svg><figcaption>Neighbours change what you see. The brain uses context, not only the shape.</figcaption></figure>
+<ul><li><b>Bottom-up processing</b> starts from the data: lines, colours and sounds build up into an object.</li><li><b>Top-down processing</b> starts from what you expect. Past experience fills the gaps.</li></ul>
+<p>So users see what they expect to see. Put things where users expect them, make text large enough with strong contrast, and never use colour as the only signal. The brain also groups nearby or similar items. You will study those Gestalt principles in week 7.</p>
+<check><q>You overlook a spelling mistake in your own essay. Is that top-down or bottom-up?</q><a>Top-down. You know what you meant, so your brain shows you the expected word.</a></check>
+</topic>
+
+<topic title="Learning" covers="Learning">
+<p class="lead">The first day on a motorbike you think about every move. After a year you ride and talk. Learning turned slow thinking into an automatic skill.</p>
+<p>Knowledge comes in two forms. <b>Declarative knowledge</b> is facts you can state. <b>Procedural knowledge</b> is skill you can do. Practice turns the first into the second. Performance improves quickly at first and slowly later. This shape is the <b>learning curve</b>.</p>
+<p><b>Transfer</b> is when old learning affects new learning. If Ctrl+C copies in every program, transfer is positive. If one program uses it to close the window, transfer is negative and users make errors. To help people learn:</p>
+<ul><li>Let them learn by doing, with a safe Undo.</li><li>Be consistent with other products.</li><li>Show the basic features first and advanced ones later.</li></ul>
+</topic>
+
+<topic title="Mental models" covers="Mental models">
+<p class="lead">You feel cold, so you turn the heater to maximum, thinking it will warm faster. With most room heaters it will not. You acted on a wrong picture of how it works.</p>
+<p>A <b>mental model</b> is that picture: a person's own belief about how a system works. It is simple, incomplete and sometimes wrong, but the person uses it to predict and decide.</p>
+<figure><svg class="dia" viewBox="0 0 720 222" role="img" aria-label="The designer's model reaches the user only through the system image">
+<use href="#person" x="60" y="40" width="96" height="96"/><text x="108" y="164" text-anchor="middle" class="b">Designer</text><text x="108" y="188" text-anchor="middle" class="sm">design model: how it</text><text x="108" y="207" text-anchor="middle" class="sm">should work</text>
+<use href="#phone" x="312" y="40" width="96" height="96"/><text x="360" y="164" text-anchor="middle" class="b">System image</text><text x="360" y="188" text-anchor="middle" class="sm">what the product shows:</text><text x="360" y="207" text-anchor="middle" class="sm">screens, labels, help</text>
+<use href="#person" x="564" y="40" width="96" height="96"/><text x="612" y="164" text-anchor="middle" class="b">User</text><text x="612" y="188" text-anchor="middle" class="sm">mental model: how I</text><text x="612" y="207" text-anchor="middle" class="sm">think it works</text>
+<path class="line" d="M174 88h118M284 80l8 8-8 8M428 88h118M538 80l8 8-8 8"/><text x="233" y="74" text-anchor="middle" class="sm">builds</text><text x="487" y="74" text-anchor="middle" class="sm">learns from</text></svg><figcaption>The designer never talks to the user directly. The product must carry the whole message.</figcaption></figure>
+<box type="exam"><p>A <b>mental model</b> is a user's internal understanding of how a system works. Good design makes the <b>user's model</b> match the <b>design model</b> through a clear <b>system image</b>.</p></box>
+<check><q>A user drags a USB drive to the Trash and fears losing the files. What caused the fear?</q><a>A mismatch. In the user's mental model Trash means delete, but the designer used it to mean eject.</a></check>
+</topic>
+
+<topic title="Cognitive and social models" covers="Cognitive and social models">
+<p class="lead">Designers want to predict, before building, how long a task takes one person, and how a group will work together. The first needs a cognitive model. The second needs a social model.</p>
+<h3>Cognitive models: one person</h3>
+<p><b>GOMS</b> describes a task by <b>G</b>oals, <b>O</b>perators (small actions), <b>M</b>ethods (steps) and <b>S</b>election rules (which method to use when). The <b>Keystroke-Level Model (KLM)</b> is its simplest form. It adds standard times for expert users:</p>
+<table class="cells"><thead><tr><th>M think</th><th>H hand to mouse</th><th>P point</th><th>BB click</th><th>H hand to keys</th><th>5 K type</th><th>Total</th></tr></thead><tbody><tr><td class="a">1.35</td><td class="b">0.4</td><td class="c">1.1</td><td class="d">0.2</td><td class="b">0.4</td><td class="e">5 x 0.2</td><td>4.45 s</td></tr></tbody></table>
+<p>So clicking a search box and typing "mouse" takes about 4.45 seconds. A second useful law is <b>Fitts's law</b>: a target is quicker to hit if it is <b>large</b> and <b>near</b>. A third is <b>Hick's law</b>: more choices mean a slower decision.</p>
+<h3>Social models: many people</h3>
+<p><b>CSCW</b> (Computer-Supported Cooperative Work) studies groups. Its time/space matrix sorts group tools:</p>
+<figure><div class="quad"><div><b>Same time, same place</b><p>Smart board in a class</p></div><div><b>Same time, different place</b><p>Video call</p></div><div><b>Different time, same place</b><p>Notice board, hospital shift chart</p></div><div><b>Different time, different place</b><p>Email, shared document</p></div></div><figcaption>The time/space matrix. Ask "when?" and "where?" to place any group tool.</figcaption></figure>
+<box type="example"><p><b>Distributed cognition</b> says that thinking is shared between people and objects. At a bus counter, the clerk, the seat chart and the ticket book together "know" which seats are free. No one part knows it alone.</p></box>
+</topic>
+
+<recap><li>MHP has perceptual (100 ms), cognitive (70 ms) and motor (70 ms) processors. A simple reaction takes about 240 ms.</li><li>Memory: sensory, working, long-term.</li><li>Working memory holds 7 plus or minus 2 chunks in textbooks, about 4 in newer research.</li><li>Recognition is easier than recall.</li><li>Attention can be selective, divided or sustained.</li><li>Perception mixes data (bottom-up) with expectation (top-down).</li><li>Users act on their mental model, so the system image must be clear.</li><li>GOMS and KLM model one person. CSCW models groups.</li></recap>
+
+<mcq><q>Which are the three processors of the Model Human Processor?</q><a>Perceptual, cognitive, motor</a><a>Visual, auditory, motor</a><a>Sensory, working, long-term</a><a>Input, storage, output</a><why>Sensory, working and long-term are memories, not processors.</why></mcq>
+<mcq><q>Miller's estimate of short-term memory capacity is</q><a>7 plus or minus 2 chunks</a><a>4 plus or minus 1 letters</a><a>10 plus or minus 2 chunks</a><a>17 plus or minus 7 letters</a><why>Miller (1956) gave 7 plus or minus 2 chunks. Newer estimates are nearer to 4.</why></mcq>
+<mcq><q>Choosing a command from a visible menu mainly depends on</q><a>recognition</a><a>recall</a><a>divided attention</a><a>declarative knowledge</a><why>The option is on the screen, so you only have to recognise it.</why></mcq>
+<mcq><q>Using the values 100, 70 and 70 ms, a simple reaction takes about</q><a>240 ms</a><a>170 ms</a><a>140 ms</a><a>700 ms</a><why>One cycle of each processor: 100 + 70 + 70 = 240 ms.</why></mcq>
+<mcq><q>According to Fitts's law, which button is the quickest to reach?</q><a>A large button close to the pointer</a><a>A small button close to the pointer</a><a>A large button far from the pointer</a><a>A small button far from the pointer</a><why>Movement time falls when the target is larger and nearer.</why></mcq>
+<mcq><q>Email belongs to which cell of the time/space matrix?</q><a>Different time, different place</a><a>Same time, different place</a><a>Different time, same place</a><a>Same time, same place</a><why>The reader opens it later and somewhere else.</why></mcq>
+
+<short marks="4"><q>Describe the three processors of the Model Human Processor with their typical cycle times.</q><p>The <b>perceptual processor</b> takes in what the senses detect, about 100 ms. The <b>cognitive processor</b> uses working and long-term memory to decide, about 70 ms. The <b>motor processor</b> turns the decision into movement, about 70 ms. A simple reaction uses one cycle of each, about 240 ms.</p></short>
+<short marks="3"><q>What is chunking? How does it help in design?</q><p>Chunking means grouping small items into larger meaningful units, so working memory holds fewer items. A designer shows a card number as four groups of four digits, or splits a long form into small sections, which makes it easier to read and check.</p></short>
+<short marks="3"><q>Differentiate between recall and recognition with an example of each.</q><p>Recall is getting information from memory without help, such as typing a command by name. Recognition is knowing the correct item when you see it, such as choosing Print from a menu. Recognition is easier because the interface gives a cue.</p></short>
+<short marks="3"><q>What is a mental model? Why does a wrong one cause errors?</q><p>A mental model is a user's own understanding of how a system works. Users use it to predict results. If it differs from the real system, their predictions are wrong, so they choose wrong actions. A clear system image helps users build a correct model.</p></short>
+<short marks="4"><q>Explain the parts of GOMS.</q><p><b>Goals</b> are what the user wants, such as deleting a word. <b>Operators</b> are basic actions such as click or press a key. <b>Methods</b> are sequences of operators that reach the goal. <b>Selection rules</b> decide which method to use, for example the keyboard for one word and the mouse for a paragraph.</p></short>
+
+<long marks="10"><q>Explain human memory and its three types. Discuss how the limits of memory should affect interface design.</q><plan><li>Say why memory matters in HCI.</li><li>Describe sensory, working and long-term memory: size, duration, example.</li><li>Explain chunks, 7 plus or minus 2, recall and recognition.</li><li>Give four or five design rules, each tied to a limit.</li></plan>
+<p>Every interface asks the user to remember something. If it asks too much, users make errors. Memory has three parts.</p><table><thead><tr><th></th><th>Capacity</th><th>Duration</th><th>Example</th></tr></thead><tbody><tr><th>Sensory</th><td>Large, unprocessed</td><td>Less than a second for sight, a few seconds for sound</td><td>Afterglow of a moving light</td></tr><tr><th>Working (short-term)</th><td>7 plus or minus 2 chunks (newer view: about 4)</td><td>Seconds without repeating</td><td>A code you are about to type</td></tr><tr><th>Long-term</th><td>No known limit</td><td>Years</td><td>Your home address</td></tr></tbody></table><p>Attention moves information from sensory to working memory. Rehearsal and meaning move it to long-term memory. Getting it back is by <b>recall</b> (no cue) or <b>recognition</b> (with a cue). Recognition is easier.</p><p><b>Effects on design:</b></p><ul><li>Show choices in menus, so users recognise and do not recall.</li><li>Do not make users carry data from one screen to another.</li><li>Group digits and form fields into chunks.</li><li>Use consistent names and positions, so old learning still works.</li><li>Show the current state and recent items, so users can return after an interruption.</li></ul><p>In short, let the computer do the remembering and let the user do the deciding.</p></long>
+
+<card><q>Model Human Processor</q><a>Card, Moran and Newell's model with perceptual, cognitive and motor processors plus memories.</a></card>
+<card><q>Working memory</q><a>Small store for what you are thinking about now. 7 plus or minus 2 chunks in textbooks.</a></card>
+<card><q>Chunk</q><a>A group of items that memory treats as one unit.</a></card>
+<card><q>Recognition vs recall</q><a>Knowing it when you see it, versus finding it in memory with no cue.</a></card>
+<card><q>Selective attention</q><a>Focusing on one thing while ignoring others.</a></card>
+<card><q>Top-down processing</q><a>Perception guided by expectation and past experience.</a></card>
+<card><q>Mental model</q><a>A user's belief about how a system works.</a></card>
+<card><q>System image</q><a>Everything the product shows the user: screens, labels, behaviour, help.</a></card>
+<card><q>GOMS</q><a>Goals, Operators, Methods, Selection rules.</a></card>
+<card><q>Fitts's law</q><a>Targets that are larger and nearer are faster to reach.</a></card>

@@ -1,0 +1,17 @@
+---
+import Subject from '../../layouts/Subject.astro';
+import { subjects, getWeeks, plain } from '../../lib/notes.js';
+export const getStaticPaths = () => subjects.map((s) => ({ params: { subject: s.slug }, props: { s } }));
+const { s } = Astro.props, weeks = getWeeks(s), data = weeks.flatMap((w) => w.cards.map((c) => ({ w: w.n, q: c.q, a: c.a })));
+---
+<Subject subject={s} title={`${s.name} flashcards`} description={`${data.length} flashcards for ${s.name}, week by week.`} page="cards">
+  <div class="narrow" data-cards>
+    <h1>Flashcards</h1><p class="big">Say the answer out loud, then flip the card to check.</p>
+    <div class="ctl"><label>Cards from <select><option value="0">all weeks</option>{weeks.map((w) => <option value={w.n}>week {w.n}: {plain(w.title)}</option>)}</select></label><span class="cc" aria-live="polite"></span></div>
+    <div class="meter"><i></i></div>
+    <div class="deck"><div class="under" aria-hidden="true"></div><button class="fc" type="button"><span class="face front"><span class="x"></span><small></small></span><span class="face back"><span class="x"></span><small></small></span></button></div>
+    <div class="cb"><button class="btn alt" type="button" data-again>Show me again later</button><button class="btn" type="button" data-know>I know this</button></div>
+    <p class="hint">On a phone, swipe right if you know it and left for later. On a keyboard, Space flips, 1 is later and 2 is known.</p>
+  </div>
+  <script type="application/json" id="deck" is:inline set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+</Subject>

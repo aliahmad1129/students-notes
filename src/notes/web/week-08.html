@@ -1,0 +1,125 @@
+<title>XHTML MP: web pages for early phones</title>
+<bigidea>Early phones were too weak for the normal Web. XHTML MP is a small, strict form of XHTML that let phones and computers share one family of languages.</bigidea>
+<before>In week 7 you learned that XHTML is HTML with XML rules. Its modules can be picked separately. This week you see a language made by picking only the parts that a small phone could handle.</before>
+<goals><li>explain the limits of early mobile phones</li><li>describe WAP 1.x and WAP 2.0</li><li>define XHTML MP and place it between WML and HTML</li><li>write a correct XHTML MP page</li><li>say honestly where XHTML MP stands today</li></goals>
+
+<topic title="The problem: a big Web and a small phone" covers="XHTML MP">
+<p class="lead">Imagine a phone from the year 2002. It has number keys, no touch, a screen as small as a matchbox and a very slow connection. Now imagine a university website on it. Nothing fits.</p>
+<figure><div class="quad"><div><b>Small screen</b><p>A few lines of text, sometimes black and white.</p></div><div><b>Weak hardware</b><p>Little memory and a slow processor. No power to repair bad HTML.</p></div><div><b>Slow, costly network</b><p>A few kilobits per second, and users paid for the data.</p></div><div><b>Hard input</b><p>Only number keys. Typing one word took many key presses.</p></div></div><figcaption>Four limits of early phones. Every design choice of the mobile languages comes from one of these.</figcaption></figure>
+<p>In 1997 some phone companies formed the <b>WAP Forum</b>. It made a set of standards called <b>WAP</b>, the <b>Wireless Application Protocol</b>. The group later became part of the <b>Open Mobile Alliance (OMA)</b>.</p>
+<p>The first page language of WAP was <b>WML</b>. You will study it in week 10. WML worked, but it was very different from HTML. A company had to write its site twice, once in HTML and once in WML. A better answer was needed.</p>
+<box type="note" title="The name in your outline"><p>Some course outlines print this topic as "XHTM MP". The correct name is <b>XHTML MP</b>, short for <b>XHTML Mobile Profile</b>. Write the correct form in the exam.</p></box>
+</topic>
+
+<topic title="What XHTML MP is">
+<p class="lead">When you travel by bus, you do not take your whole cupboard. You pack a small bag with the things you need. XHTML MP is the small bag, packed from full XHTML.</p>
+<p>It was made in two steps. First, W3C chose the smallest useful part of XHTML and named it <b>XHTML Basic</b> (2000). It has text, headings, links, lists, basic forms, basic tables and images. Then the WAP Forum added some useful items for phones. The result is <b>XHTML Mobile Profile</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 240" role="img" aria-label="XHTML Basic is inside XHTML MP, which is inside full XHTML">
+<rect class="box" x="20" y="10" width="680" height="220" rx="16"/><rect class="c0" x="40" y="50" width="470" height="164" rx="14"/><rect class="c1" x="60" y="92" width="220" height="104" rx="12"/>
+<text x="605" y="118" text-anchor="middle" class="b">Full XHTML</text><text x="605" y="140" text-anchor="middle" class="sm">also has frames,</text><text x="605" y="158" text-anchor="middle" class="sm">scripts, complex</text><text x="605" y="176" text-anchor="middle" class="sm">tables</text>
+<text x="275" y="78" text-anchor="middle" class="b ong">XHTML MP</text><text x="395" y="128" text-anchor="middle" class="ong">adds b, big, i, small, hr,</text><text x="395" y="150" text-anchor="middle" class="ong">the style element and</text><text x="395" y="172" text-anchor="middle" class="ong">attribute, and more</text>
+<text x="170" y="122" text-anchor="middle" class="b ong">XHTML Basic</text><text x="170" y="146" text-anchor="middle" class="ong">text, links, lists,</text><text x="170" y="168" text-anchor="middle" class="ong">forms, images</text></svg><figcaption>XHTML MP is larger than XHTML Basic and smaller than full XHTML.</figcaption></figure>
+<p>Frames are not supported, because a small screen cannot be divided. Tables must be simple, without a table inside a table. Version 1.0 had no scripting. Version 1.1 added support for scripts.</p>
+<p>For the look, XHTML MP uses <b>WAP CSS</b>, also called <b>WCSS</b>. It is a subset of normal CSS with a few additions for phones. So structure and style are separate, as in normal web design.</p>
+<box type="exam"><p><b>XHTML MP (XHTML Mobile Profile)</b> is a markup language for mobile phones. It is a subset of XHTML and extends XHTML Basic with some extra elements. It is the page language of <b>WAP 2.0</b> and is used together with WAP CSS.</p></box>
+<check><q>Put these in order from smallest to largest: XHTML, XHTML Basic, XHTML MP.</q><a>XHTML Basic, then XHTML MP, then XHTML.</a></check>
+</topic>
+
+<topic title="WAP 1.x and WAP 2.0">
+<p class="lead">In the first WAP system, the phone could not speak HTTP. It needed a translator in the middle, like a visitor who does not know Urdu.</p>
+<p>The translator was the <b>WAP gateway</b>. The phone used special light protocols to reach it. The gateway spoke normal HTTP to the web server. It also changed the WML text into a compact binary form, so that fewer bytes travelled over the air.</p>
+<p>In <b>WAP 2.0</b>, around 2002, phones and networks were stronger. The phone could use real Internet protocols: HTTP and TCP/IP. A middle machine was not required any more. It became an optional helper.</p>
+<figure><svg class="dia" viewBox="0 18 720 284" role="img" aria-label="WAP 1.x needs a gateway between phone and server, WAP 2.0 can connect directly">
+<text x="10" y="74" class="b">WAP 1.x</text><use href="#phone" x="113" y="26" width="74" height="74"/><text x="150" y="118" text-anchor="middle" class="sm">WML browser</text><use href="#router" x="348" y="26" width="74" height="74"/><text x="385" y="118" text-anchor="middle" class="b">WAP gateway</text><text x="385" y="138" text-anchor="middle" class="sm">translates</text><use href="#server" x="603" y="26" width="74" height="74"/><text x="640" y="118" text-anchor="middle" class="sm">web server</text>
+<path class="line" d="M196 62L334 62M326.0 70.0L334.0 62.0L326.0 54.0M204.0 54.0L196.0 62.0L204.0 70.0"/><path class="line" d="M436 62L592 62M584.0 70.0L592.0 62.0L584.0 54.0M444.0 54.0L436.0 62.0L444.0 70.0"/><text x="265" y="48" text-anchor="middle" class="sm">WAP protocols</text><text x="514" y="48" text-anchor="middle" class="sm">HTTP</text>
+<path class="thin" d="M10 172H710"/>
+<text x="10" y="244" class="b">WAP 2.0</text><use href="#phone" x="113" y="196" width="74" height="74"/><text x="150" y="288" text-anchor="middle" class="sm">XHTML MP browser</text><use href="#server" x="603" y="196" width="74" height="74"/><text x="640" y="288" text-anchor="middle" class="sm">web server</text>
+<path class="line" d="M196 232L592 232M584.0 240.0L592.0 232.0L584.0 224.0M204.0 224.0L196.0 232.0L204.0 240.0"/><text x="394" y="218" text-anchor="middle" class="b">HTTP over TCP/IP</text><text x="394" y="262" text-anchor="middle" class="sm">a proxy is possible, but not required</text></svg><figcaption>In WAP 2.0 the translator is gone. The phone talks to a normal web server in the normal way.</figcaption></figure>
+<box type="trick"><p>WAP <b>1</b>: <b>one</b> translator is always needed. WAP <b>2</b>: only the <b>two</b> ends are needed, phone and server.</p></box>
+<check><q>Why did WAP 2.0 make life easier for web developers?</q><a>They could use an ordinary web server, HTTP and a language close to HTML, not a separate world of WML.</a></check>
+</topic>
+
+<topic title="Writing an XHTML MP page">
+<p class="lead">If you can write XHTML, you can write XHTML MP. Only the DOCTYPE is new, and you must keep the page small.</p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE html PUBLIC "-//WAPFORUM//DTD XHTML Mobile 1.0//EN"
+  "http://www.wapforum.org/DTD/xhtml-mobile10.dtd"&gt;
+&lt;html xmlns="http://www.w3.org/1999/xhtml"&gt;
+  &lt;head&gt;
+    &lt;title&gt;Bus Times&lt;/title&gt;
+    &lt;style type="text/css"&gt;
+      h1 { font-size: medium; }
+      .late { color: red; }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Bus Times&lt;/h1&gt;
+    &lt;p&gt;Route 5: 8:15 &lt;span class="late"&gt;late&lt;/span&gt;&lt;/p&gt;
+    &lt;p&gt;&lt;a href="r7.xhtml" accesskey="1"&gt;1. Route 7&lt;/a&gt;&lt;br /&gt;
+       &lt;a href="tel:+920000000000"&gt;Call the office&lt;/a&gt;&lt;/p&gt;
+    &lt;form action="find" method="get"&gt;
+      &lt;p&gt;Stop: &lt;input type="text" name="stop" size="8" /&gt;
+         &lt;input type="submit" value="Find" /&gt;&lt;/p&gt;
+    &lt;/form&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>Look at these points:</p>
+<ul><li>All XHTML rules apply: small letters, closed tags, quoted values and the namespace on <code>html</code>.</li><li><code>accesskey="1"</code> connects the link to key 1, so the user does not have to scroll.</li><li>A <code>tel:</code> link makes a call when the user selects it.</li><li>The title is short, because long titles do not fit.</li></ul>
+<p>Phones could keep only a small page in memory. A long text was therefore cut into several pages joined by links such as "Next" and "Back". Pictures were small and few, and each had an alt text for users who switched pictures off to save money.</p>
+<p>The server should send the page with the MIME type <code>application/vnd.wap.xhtml+xml</code>. The general type <code>application/xhtml+xml</code> is also used. The type tells the phone how to read the data.</p>
+<box type="mistake"><p>Do not write WML tags such as <code>&lt;card&gt;</code> or <code>&lt;wml&gt;</code> in an XHTML MP page. XHTML MP uses <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> and <code>&lt;body&gt;</code>. There is no deck of cards in it.</p></box>
+<check><q>A phone shows "document error" for a page that works on a computer. The page has &lt;br&gt; and &lt;li&gt; without end tags. What is wrong?</q><a>The page is not well-formed XML. The phone's strict parser stops at the first unclosed tag, but the computer's browser repairs it.</a></check>
+</topic>
+
+<topic title="Its place between WML and HTML, and today">
+<p class="lead">XHTML MP was a bridge. On one side was the special mobile Web of WML. On the other side was the full Web of HTML.</p>
+<table><thead><tr><th></th><th>WML</th><th>XHTML MP</th><th>HTML</th></tr></thead><tbody>
+<tr><th>Made for</th><td>Very early phones (WAP 1.x)</td><td>Phones with colour screens (WAP 2.0)</td><td>Computers, and later smartphones</td></tr>
+<tr><th>Page idea</th><td>A deck of cards</td><td>One page, as in HTML</td><td>One page</td></tr>
+<tr><th>Rules</th><td>Strict XML</td><td>Strict XML</td><td>Forgiving</td></tr>
+<tr><th>Style</th><td>Almost none</td><td>WAP CSS</td><td>Full CSS</td></tr>
+<tr><th>Scripts</th><td>WMLScript</td><td>None in 1.0</td><td>JavaScript</td></tr></tbody></table>
+<figure><ol class="flow"><li><b>WML</b><span>WAP 1.x, about 1998</span></li><li><b>XHTML MP</b><span>WAP 2.0, about 2002</span></li><li><b>HTML5</b><span>smartphones, one page for all screens</span></li></ol><figcaption>Three generations of mobile web pages. Each step moved closer to the normal Web.</figcaption></figure>
+<p><b>Status today:</b> XHTML MP is no longer used for new pages. Modern phones have full browsers that read HTML5, CSS and JavaScript. One <b>responsive</b> page with media queries (week 6) now serves phones and computers. You learn XHTML MP for the exam and to understand how the mobile Web grew.</p>
+<p>Some of its lessons are still true. Keep pages light, put the important thing first, ask for little typing, and make phone numbers easy to call.</p>
+<box type="example"><p>Compare an old phone with number keys to a new smartphone. On the old one, a page with ten links and no pictures was a good page. On the new one, the same website opens as it does on a laptop, only arranged in one column.</p></box>
+<check><q>Name one thing XHTML MP shares with WML and one thing it shares with HTML.</q><a>Like WML, it follows strict XML rules. Like HTML, it uses html, head and body and a stylesheet for the look.</a></check>
+</topic>
+
+<recap><li>Early phones had small screens, weak hardware, slow networks and hard input.</li><li>WAP is the Wireless Application Protocol. WAP 1.x used WML and needed a gateway.</li><li>WAP 2.0 uses HTTP and TCP/IP. A proxy is optional.</li><li>XHTML MP means XHTML Mobile Profile. It extends XHTML Basic and is a subset of XHTML.</li><li>It follows all XML rules and is styled with WAP CSS.</li><li>It is a bridge between WML and HTML.</li><li>Today it is not used for new pages. Responsive HTML5 has replaced it.</li></recap>
+
+<mcq><q>What does MP mean in XHTML MP?</q><a>Mobile Profile</a><a>Markup Protocol</a><a>Mobile Protocol</a><a>Multiple Pages</a><why>It is a profile, a selected set of features, of XHTML for mobile phones.</why></mcq>
+<mcq><q>XHTML MP is the page language of which system?</q><a>WAP 2.0</a><a>WAP 1.0</a><a>SMTP</a><a>SGML</a><why>WAP 1.x used WML. WAP 2.0 moved to XHTML MP.</why></mcq>
+<mcq><q>Which statement about XHTML Basic and XHTML MP is correct?</q><a>XHTML MP adds features to XHTML Basic</a><a>XHTML Basic adds features to XHTML MP</a><a>They are two names for the same language</a><a>XHTML Basic is larger than full XHTML</a><why>XHTML Basic is the small core. The mobile profile adds items such as b, i, hr and style.</why></mcq>
+<mcq><q>What was the job of the WAP gateway in WAP 1.x?</q><a>To translate between WAP protocols and HTTP</a><a>To store the user's phone numbers and mail</a><a>To draw the web page on the phone's screen</a><a>To give an IP address to every web server</a><why>The phone could not use HTTP itself, so the gateway stood between it and the web server.</why></mcq>
+<mcq><q>Which page would a strict XHTML MP browser refuse?</q><a>One with &lt;br&gt; and no closing slash</a><a>One with &lt;br /&gt; between two lines</a><a>One with every attribute value in quotes</a><a>One with all tag names in lower case</a><why>An unclosed element breaks the XML rules, so the page is not well-formed.</why></mcq>
+<mcq><q>Why is XHTML MP not used for new sites today?</q><a>Phones now have full browsers for HTML5 and CSS</a><a>Phones can no longer open pages through HTTP</a><a>XML documents were removed from the Internet</a><a>Mobile networks have become too slow for it</a><why>One responsive HTML5 page works on all screens, so a special mobile language is not needed.</why></mcq>
+
+<short marks="2"><q>What is XHTML MP?</q><p>XHTML MP is the XHTML Mobile Profile, a markup language for mobile phones. It is a subset of XHTML that extends XHTML Basic. It is used in WAP 2.0 with WAP CSS for styling.</p></short>
+<short marks="3"><q>Differentiate between WAP 1.x and WAP 2.0.</q><p>WAP 1.x used WML pages and special wireless protocols, so a WAP gateway was needed to translate to HTTP. WAP 2.0 uses XHTML MP pages with HTTP and TCP/IP, so the phone can talk directly to a web server. A proxy is optional.</p></short>
+<short marks="4"><q>Differentiate between WML and XHTML MP.</q><p>WML organises content as a deck of cards, but XHTML MP uses one page with html, head and body. WML has almost no style control, while XHTML MP uses WAP CSS. WML belongs to WAP 1.x and XHTML MP to WAP 2.0. Both follow strict XML rules. XHTML MP is easier for web developers because it is close to HTML.</p></short>
+<short marks="3"><q>Why were special markup languages needed for early mobile phones?</q><p>Early phones had very small screens, little memory, slow processors, slow and costly networks and only number keys. Normal HTML pages were too large and often had errors that needed much processing to repair. Small, strict languages such as WML and XHTML MP were easy to read and to send.</p></short>
+
+<long marks="10"><q>What is XHTML MP? Explain its relation to XHTML Basic, WML and HTML, write a simple page in it, and comment on its use today.</q><plan><li>Define XHTML MP and WAP 2.0.</li><li>Explain why it was needed: the limits of phones and the problem with WML.</li><li>Show its place: XHTML Basic, XHTML MP, XHTML.</li><li>Write a short correct page.</li><li>End with its status today.</li></plan>
+<p>XHTML MP (XHTML Mobile Profile) is a markup language for mobile phones and the page language of WAP 2.0. Early phones had small screens, weak processors and slow networks, so full HTML was too heavy.</p><p>WAP 1.x solved this with WML, but WML was very different from HTML, and developers had to write every site twice. XHTML MP brought the mobile Web close to the normal Web. It takes XHTML Basic, the smallest useful part of XHTML, and adds items such as b, i, small, hr and the style element. It is still smaller than full XHTML. For example, it has no frames. Its look is controlled by WAP CSS.</p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE html PUBLIC "-//WAPFORUM//DTD XHTML Mobile 1.0//EN"
+  "http://www.wapforum.org/DTD/xhtml-mobile10.dtd"&gt;
+&lt;html xmlns="http://www.w3.org/1999/xhtml"&gt;
+  &lt;head&gt;&lt;title&gt;Result&lt;/title&gt;&lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Result&lt;/h1&gt;
+    &lt;p&gt;Web Technologies: &lt;b&gt;A&lt;/b&gt;&lt;br /&gt;
+       &lt;a href="all.xhtml" accesskey="1"&gt;1. All subjects&lt;/a&gt;&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<table><thead><tr><th></th><th>WML</th><th>XHTML MP</th><th>HTML</th></tr></thead><tbody><tr><th>Structure</th><td>Deck and cards</td><td>One page</td><td>One page</td></tr><tr><th>Rules</th><td>Strict</td><td>Strict</td><td>Forgiving</td></tr><tr><th>Style</th><td>Almost none</td><td>WAP CSS</td><td>Full CSS</td></tr></tbody></table><p>Today XHTML MP is not used for new pages. Smartphones have full browsers, so one responsive HTML5 page works on all devices. Its ideas, such as light pages and little typing, are still useful.</p></long>
+
+<card><q>WAP</q><a>Wireless Application Protocol: standards for using the Web on early phones.</a></card>
+<card><q>XHTML MP</q><a>XHTML Mobile Profile, the page language of WAP 2.0.</a></card>
+<card><q>XHTML Basic</q><a>The smallest useful part of XHTML. XHTML MP extends it.</a></card>
+<card><q>WAP gateway</q><a>The translator between a WAP 1.x phone and a normal web server.</a></card>
+<card><q>WAP CSS</q><a>A subset of CSS with a few additions for phones.</a></card>
+<card><q>accesskey</q><a>An attribute that connects a link or control to a key.</a></card>
+<card><q>tel: link</q><a>A link that starts a phone call.</a></card>
+<card><q>Status of XHTML MP</q><a>No longer used for new pages. Responsive HTML5 has replaced it.</a></card>

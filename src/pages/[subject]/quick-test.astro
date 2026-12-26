@@ -1,0 +1,15 @@
+---
+import Subject from '../../layouts/Subject.astro';
+import { subjects, getWeeks, plain } from '../../lib/notes.js';
+export const getStaticPaths = () => subjects.map((s) => ({ params: { subject: s.slug }, props: { s } }));
+const { s } = Astro.props, weeks = getWeeks(s), data = weeks.flatMap((w) => w.mcq.map((q) => ({ w: w.n, ...q })));
+---
+<Subject subject={s} title={`${s.name} quick test`} description={`Test yourself with random multiple choice questions from ${s.name}.`} page="test">
+  <div class="narrow" data-test>
+    <h1>Quick test</h1><p class="big">Random questions from the weeks you choose. At the end you see which weeks to revise.</p>
+    <form class="setup"><label>Weeks <select name="r"><option value="all">whole course</option><option value="pre">before mid-term</option><option value="post">after mid-term</option></select></label><label>Questions <select name="n"><option>10</option><option selected>15</option><option>30</option></select></label><button class="btn">Start test</button></form>
+    <div class="quiz" hidden><div class="ctl"><span class="qc"></span><span class="sc"></span></div><div class="meter"><i></i></div><div class="qbox"></div></div>
+    <div class="result" hidden tabindex="-1"></div>
+  </div>
+  <script type="application/json" id="bank" is:inline set:html={JSON.stringify({ t: Object.fromEntries(weeks.map((w) => [w.n, plain(w.title)])), q: data }).replace(/</g, '\\u003c')} />
+</Subject>

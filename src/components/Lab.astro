@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro';
+const { lab } = Astro.props;
+---
+<section class="lab" data-lab={lab.id} aria-label={lab.title}>
+  <header><p class="lab-h"><Icon name="hand" />Try it</p><h3>{lab.title}</h3><p>{lab.text}</p></header>
+  <div class="lab-b"><noscript>This tool needs JavaScript.</noscript></div>
+</section>

@@ -1,0 +1,154 @@
+<title>HTML5 for mobiles</title>
+<bigidea>HTML5 lets one web page work well on a small touch screen, remember data offline and find the user's location. You need a few special tools for that: the viewport tag, media queries, touch events, storage and geolocation.</bigidea>
+<before>In week 1 you met web apps and hybrid apps. Both are built with HTML, CSS and JavaScript. This week shows what makes such a page fit for a phone.</before>
+<goals><li>explain why HTML5 suits mobile devices</li><li>write the viewport tag and say what it does</li><li>use a media query to change a layout</li><li>choose between localStorage, sessionStorage, IndexedDB and a service worker</li><li>explain how a page asks for the user's location</li></goals>
+
+<topic title="What HTML5 adds for phones" covers="HTML5 for mobiles">
+<p class="lead">Older web pages were made for large screens and a mouse. To play a video they needed an extra program called a plugin. Phones had small screens, no mouse and poor plugin support. HTML5 was designed to remove these problems.</p>
+<p><b>HTML5</b> is the modern version of the language used to write web pages. In daily speech the name also covers CSS3 and the new JavaScript features that work with it. Everything runs in the browser, with no plugin.</p>
+<table><thead><tr><th>Need on a phone</th><th>What HTML5 offers</th></tr></thead><tbody>
+<tr><th>Fit a small screen</th><td>Viewport tag and media queries</td></tr>
+<tr><th>Easy typing</th><td>Input types such as <code>tel</code>, <code>email</code>, <code>date</code></td></tr>
+<tr><th>Sound, video, drawing</th><td><code>&lt;audio&gt;</code>, <code>&lt;video&gt;</code>, <code>&lt;canvas&gt;</code></td></tr>
+<tr><th>Finger input</th><td>Touch and pointer events</td></tr>
+<tr><th>Work without a network</th><td>Web storage, IndexedDB, service workers</td></tr>
+<tr><th>Know the place</th><td>Geolocation API</td></tr></tbody></table>
+<p>HTML5 also added <b>semantic tags</b>. Their names say what the content is: <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;footer&gt;</code>. Browsers and screen readers understand the page better than when everything is a <code>&lt;div&gt;</code>.</p>
+<p>Input types give a quick win. With <code>&lt;input type="tel"&gt;</code> the phone opens the number keypad. The user types faster and makes fewer mistakes.</p>
+<box type="exam"><p><b>HTML5</b> is the current major version of HTML. It adds semantic elements, built-in audio and video, canvas, new form input types, offline storage and geolocation. With CSS3 and JavaScript it is used to build mobile web apps and hybrid apps that run on many platforms.</p></box>
+</topic>
+
+<topic title="The viewport tag">
+<p class="lead">Imagine reading a full newspaper page through a small window. You must zoom and move all the time. A phone does the same to a page that forgets one line of code.</p>
+<p>The <b>viewport</b> is the area in which the browser lays out the page. Without instructions, a phone browser pretends to be a wide desktop window, often 980 pixels, and then shrinks the result. The text becomes tiny.</p>
+<p>This tag inside <code>&lt;head&gt;</code> fixes it:</p>
+<pre><code>&lt;meta name="viewport"
+      content="width=device-width, initial-scale=1"&gt;</code></pre>
+<ul><li><code>width=device-width</code> makes the page as wide as the screen.</li><li><code>initial-scale=1</code> starts with no zoom.</li></ul>
+<figure><svg class="dia" viewBox="0 0 720 310" role="img" aria-label="The same page on two phones, tiny without the viewport tag and readable with it">
+<text x="185" y="22" text-anchor="middle" class="b">Without the tag</text><rect class="box" x="115" y="38" width="140" height="222" rx="18"/>
+<rect class="c0" x="127" y="56" width="116" height="10" rx="2"/><rect class="c2" x="127" y="70" width="36" height="42" rx="2"/><rect class="c2" x="167" y="70" width="36" height="42" rx="2"/><rect class="c2" x="207" y="70" width="36" height="42" rx="2"/>
+<path class="thin" d="M127 122h34M127 128h30M127 134h34M167 122h34M167 128h30M167 134h34M207 122h34M207 128h30M207 134h34"/>
+<text x="185" y="184" text-anchor="middle" class="sm">empty space</text><text x="185" y="284" text-anchor="middle">980 px page, shrunk</text><text x="185" y="304" text-anchor="middle" class="sm">you must zoom to read</text>
+<path class="line" d="M300 150h120m-8-7 8 7-8 7"/><text x="360" y="134" text-anchor="middle" class="sm">add the tag</text>
+<text x="535" y="22" text-anchor="middle" class="b">With the tag</text><rect class="box" x="465" y="38" width="140" height="222" rx="18"/>
+<rect class="c0" x="477" y="56" width="116" height="28" rx="4"/><text x="535" y="76" text-anchor="middle" class="ong">Notices</text><rect class="c2" x="477" y="92" width="116" height="60" rx="4"/><text x="535" y="128" text-anchor="middle" class="ong">Exam dates</text><rect class="c2" x="477" y="160" width="116" height="60" rx="4"/><text x="535" y="196" text-anchor="middle" class="ong">Results</text>
+<text x="535" y="284" text-anchor="middle">Page as wide as the phone</text><text x="535" y="304" text-anchor="middle" class="sm">readable at once</text></svg><figcaption>The same page. Without the viewport tag the phone shows a small copy of the desktop layout.</figcaption></figure>
+<box type="mistake"><p>The viewport tag alone does not make a page responsive. It only gives the correct width. You still need flexible layouts and media queries. In the other direction, media queries for small widths seem "not to work" if the tag is missing, because the browser reports a wide page.</p></box>
+<check><q>A page has correct media queries, but on a phone it still shows the desktop layout in tiny text. What is missing?</q><a>The viewport meta tag with width=device-width. Without it the browser assumes a wide page, so the small-screen rules never apply.</a></check>
+</topic>
+
+<topic title="Media queries and responsive design">
+<p class="lead">Water takes the shape of its glass. A <b>responsive</b> page does the same with a screen: one page, many shapes.</p>
+<p>A <b>media query</b> is a CSS rule with a condition. The styles inside it apply only when the condition is true, for example when the screen is at least 600 pixels wide.</p>
+<pre><code>.card { width: 100%; }          /* phones: one column */
+
+@media (min-width: 600px) {
+  .card { width: 50%; float: left; }   /* tablets: two */
+}
+@media (min-width: 1000px) {
+  .card { width: 25%; }                /* desktops: four */
+}</code></pre>
+<p>The width at which the layout changes is called a <b>breakpoint</b>. Here the breakpoints are 600 and 1000 pixels.</p>
+<table class="cells"><thead><tr><th>Screen width</th><th>Rules that apply</th><th>Card width</th><th>Cards in a row</th></tr></thead><tbody><tr><td>400 px</td><td>first</td><td class="a">100%</td><td>1</td></tr><tr><td>768 px</td><td>first, second</td><td class="b">50%</td><td>2</td></tr><tr><td>1200 px</td><td>all three</td><td class="c">25%</td><td>4</td></tr></tbody></table>
+<p>The example writes the phone styles first and adds more for larger screens. This is the <b>mobile first</b> method. Phones then process only the simple rules. It usually uses <code>min-width</code>.</p>
+<p>A query can also test how the phone is held: <code>@media (orientation: landscape)</code>. Images need one rule too, <code>img { max-width: 100%; height: auto; }</code>, so that they never go wider than their container.</p>
+<box type="trick"><p><b>min-width means "this wide or wider"</b>, so it goes with mobile first: start at the minimum and grow. <b>max-width means "this wide or narrower"</b>, so it goes with desktop first: start at the maximum and shrink.</p></box>
+<check><q>With the CSS above, how many cards stand in one row on a 1000 px screen?</q><a>Four. The condition min-width: 1000px includes exactly 1000, so the width is 25%.</a></check>
+</topic>
+
+<topic title="Touch input">
+<p class="lead">A finger is not a mouse. It is wide, it hides what it presses, it cannot hover, and there may be two or more of them.</p>
+<p>JavaScript receives a <b>touch event</b> for each step of a touch:</p>
+<figure><ol class="flow"><li><b>touchstart</b><span>a finger lands on the screen</span></li><li><b>touchmove</b><span>the finger slides, many times per second</span></li><li><b>touchend</b><span>the finger lifts off</span></li></ol><figcaption>A swipe is one start, many moves and one end. If the system interrupts it, for example with a call, the page gets touchcancel instead of touchend.</figcaption></figure>
+<pre><code>const box = document.getElementById("photo");
+let startX = 0;
+box.addEventListener("touchstart", e =&gt; {
+  startX = e.touches[0].clientX;
+});
+box.addEventListener("touchend", e =&gt; {
+  const diff = e.changedTouches[0].clientX - startX;
+  if (diff &gt; 50) showPrevious();   // swiped right
+  if (diff &lt; -50) showNext();      // swiped left
+});</code></pre>
+<p>The list <code>touches</code> holds every finger now on the screen. At <code>touchend</code> the finger has left, so its position is in <code>changedTouches</code>. Newer code often uses <b>pointer events</b>, which handle mouse, pen and finger in one way.</p>
+<p>Good design matters as much as code. Make buttons about 48 pixels high with space between them. Never hide something important behind a hover effect.</p>
+</topic>
+
+<topic title="Offline storage">
+<p class="lead">You enter a metro tunnel and the signal dies. A good page still shows what you saw before and keeps what you typed. For that, it must store data on the phone.</p>
+<table><thead><tr><th>Tool</th><th>Keeps</th><th>How long</th></tr></thead><tbody>
+<tr><th>localStorage</th><td>Small text, key and value</td><td>Until deleted, even after the browser closes</td></tr>
+<tr><th>sessionStorage</th><td>Small text, key and value</td><td>Until the tab is closed</td></tr>
+<tr><th>IndexedDB</th><td>Large structured data, objects, files</td><td>Until deleted</td></tr>
+<tr><th>Service worker with Cache</th><td>Whole pages, styles, images</td><td>Until the code or browser removes them</td></tr></tbody></table>
+<pre><code>localStorage.setItem("city", "Lahore");
+const c = localStorage.getItem("city");   // "Lahore"
+localStorage.removeItem("city");</code></pre>
+<p>Web storage holds only strings, about 5 MB for a site. To save an object, turn it into text with <code>JSON.stringify</code> and read it back with <code>JSON.parse</code>.</p>
+<p>A <b>service worker</b> is a script that sits between the page and the network. It can answer a request from its own cache.</p>
+<figure><svg class="dia" viewBox="0 0 720 230" role="img" aria-label="The page asks the service worker, which answers from the cache or from the network">
+<use href="#browser" x="40" y="50" width="84" height="84"/><text x="82" y="158" text-anchor="middle" class="b">Page</text>
+<path class="line" d="M140 82h132m-8-7 8 7-8 7M272 106H140m8-7-8 7 8 7"/><text x="206" y="68" text-anchor="middle" class="sm">request</text><text x="206" y="130" text-anchor="middle" class="sm">answer</text>
+<rect class="fill" x="284" y="58" width="164" height="72" rx="12"/><text x="366" y="90" text-anchor="middle" class="b">Service worker</text><text x="366" y="112" text-anchor="middle" class="sm">decides</text>
+<path class="line" d="M454 80 570 46m-10.500-4 10.500 4-7 9"/><path class="dash" d="M454 108 570 150"/><path class="thin" d="m559 154 11-4-6-10"/>
+<use href="#disk" x="584" y="14" width="60" height="60"/><text x="614" y="94" text-anchor="middle" class="b">Cache</text><use href="#cloud" x="584" y="122" width="60" height="60"/><text x="614" y="204" text-anchor="middle" class="b">Network</text>
+<text x="505" y="42" text-anchor="middle" class="sm">works offline</text><text x="488" y="162" text-anchor="middle" class="sm">only if online</text></svg><figcaption>The service worker can answer from the cache, so the page opens even with no signal.</figcaption></figure>
+<box type="note"><p>Older books teach the <b>application cache</b> with a manifest file (<code>&lt;html manifest="..."&gt;</code>). Browsers have removed it. Service workers replaced it, and they need HTTPS.</p></box>
+<check><q>A quiz page must remember answers while the tab is open and forget them when it closes. Which storage fits?</q><a>sessionStorage. localStorage would keep the answers after the tab is closed.</a></check>
+</topic>
+
+<topic title="Geolocation">
+<p class="lead">A food site wants to show restaurants near you. It must first ask your permission, and then ask the phone where it is.</p>
+<pre><code>navigator.geolocation.getCurrentPosition(
+  pos =&gt; {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+    show(lat, lng);
+  },
+  err =&gt; alert("No location: " + err.message),
+  { enableHighAccuracy: true, timeout: 10000 }
+);</code></pre>
+<p>You pass two functions. The first runs on success, the second on failure. The call returns at once and the answer comes later. The option <code>enableHighAccuracy</code> may use GPS, which is more exact but uses more battery. Use <code>watchPosition()</code> when you need updates as the user moves.</p>
+<box type="example"><p>A ride-hailing web page calls <code>getCurrentPosition()</code> once to set your pick-up point. A running tracker calls <code>watchPosition()</code>, because the place changes every second. If you refuse permission, a good page lets you type the address.</p></box>
+<p>The browser protects the user. The page must use HTTPS, and the user must agree before any position is given.</p>
+</topic>
+
+<recap><li>HTML5 gives phones media, input types, touch, storage and geolocation without plugins.</li><li>The viewport tag with width=device-width makes the page as wide as the screen.</li><li>A media query applies CSS only when a condition such as min-width is true.</li><li>Mobile first means: write phone styles first, then add rules for wider screens.</li><li>Touch events are touchstart, touchmove, touchend and touchcancel.</li><li>localStorage stays after closing. sessionStorage ends with the tab. IndexedDB is for large data.</li><li>A service worker answers requests from a cache, so pages open offline.</li><li>Geolocation needs HTTPS and the user's permission.</li></recap>
+
+<mcq><q>What does width=device-width do in the viewport tag?</q><a>Makes the page width equal to the screen width</a><a>Makes every image 100% wide</a><a>Stops the user from zooming</a><a>Turns the screen to landscape</a><why>It tells the browser not to assume a wide desktop page.</why></mcq>
+<mcq><q>Which storage loses its data when the tab is closed?</q><a>sessionStorage</a><a>localStorage</a><a>IndexedDB</a><a>Cache storage</a><why>sessionStorage lives only as long as the tab session. The others stay on the device.</why></mcq>
+<mcq><q>Which input type opens a phone number keypad?</q><a>tel</a><a>text</a><a>date</a><a>range</a><why>type="tel" tells the phone that a telephone number is expected.</why></mcq>
+<mcq><q>Which rule applies its styles to screens of 600 px and wider?</q><a>@media (min-width: 600px)</a><a>@media (max-width: 600px)</a><a>@media (orientation: 600px)</a><a>@media (device: 600px)</a><why>min-width means this width or more. max-width means this width or less.</why></mcq>
+<mcq><q>During touchend, where is the position of the lifted finger found?</q><a>changedTouches</a><a>touches</a><a>coords</a><a>targetWidth</a><why>The finger is no longer on the screen, so it is not in touches. It is in changedTouches.</why></mcq>
+<mcq><q>A news page must open its saved articles with no network. Which feature makes this possible?</q><a>A service worker with a cache</a><a>A media query with a breakpoint</a><a>The viewport meta tag</a><a>The canvas element</a><why>The service worker catches the request and returns the stored copy.</why></mcq>
+
+<short marks="3"><q>What is the viewport? Write the viewport tag and explain its two parts.</q><p>The viewport is the area in which the browser lays out a page. The tag is <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>. The first part makes the page as wide as the device screen. The second part opens it with no zoom.</p></short>
+<short marks="3"><q>What is a media query? Give an example.</q><p>A media query is a CSS rule that applies styles only when a condition about the device is true, such as its width or orientation. Example: <code>@media (min-width: 600px) { .card { width: 50%; } }</code> shows two cards in a row on screens of 600 px or more.</p></short>
+<short marks="3"><q>Differentiate between localStorage and sessionStorage.</q><p>Both store small key and value pairs as strings in the browser. localStorage keeps the data until the user or the code deletes it, even after the browser closes. sessionStorage keeps it only until the tab is closed. Use localStorage for a chosen theme and sessionStorage for a half-filled form.</p></short>
+<short marks="3"><q>How does a web page get the user's location in HTML5?</q><p>The page calls <code>navigator.geolocation.getCurrentPosition()</code> with a success function and an error function. The browser asks the user for permission. If the user agrees, the success function receives the latitude and longitude. The page must be served over HTTPS.</p></short>
+<short marks="2"><q>Why is hover a bad choice on touch screens?</q><p>A finger cannot rest over an item without touching it, so there is no real hover state. Anything shown only on hover may never be seen by a phone user.</p></short>
+
+<long marks="10"><q>Explain the features of HTML5 that support mobile web applications. Include code where suitable.</q><plan><li>Define HTML5 in two lines and say why it suits phones.</li><li>Layout: viewport tag and media query, with code.</li><li>Input: touch events and input types.</li><li>Offline: compare storage options in a table.</li><li>Location: geolocation with permission.</li><li>End with one limit of web apps.</li></plan>
+<p>HTML5 is the modern version of HTML. Together with CSS3 and JavaScript it builds mobile web apps that run on any platform without plugins.</p>
+<p><b>1. Viewport and media queries.</b> The viewport tag makes the page as wide as the screen. Media queries then change the layout by width.</p>
+<pre><code>&lt;meta name="viewport"
+      content="width=device-width, initial-scale=1"&gt;
+
+@media (min-width: 600px) { .card { width: 50%; } }</code></pre>
+<p><b>2. Touch and input.</b> The events touchstart, touchmove and touchend report fingers. Input types such as tel, email and date open the right keyboard.</p>
+<p><b>3. Offline storage.</b></p><table><thead><tr><th>Tool</th><th>Use</th></tr></thead><tbody><tr><th>localStorage</th><td>Small strings that stay after closing</td></tr><tr><th>sessionStorage</th><td>Small strings until the tab closes</td></tr><tr><th>IndexedDB</th><td>Large structured data</td></tr><tr><th>Service worker</th><td>Cached pages that open with no network</td></tr></tbody></table>
+<p><b>4. Geolocation.</b> <code>navigator.geolocation.getCurrentPosition()</code> gives latitude and longitude after the user agrees.</p>
+<p><b>5. Media.</b> The audio, video and canvas elements play and draw without a plugin.</p>
+<p>One code base therefore serves all phones. The limit is that a web app has less speed and less device access than a native app.</p></long>
+
+<card><q>Viewport</q><a>The area in which the browser lays out a web page.</a></card>
+<card><q>Media query</q><a>A CSS rule that applies only when a device condition is true.</a></card>
+<card><q>Breakpoint</q><a>The screen width at which a layout changes.</a></card>
+<card><q>Mobile first</q><a>Writing phone styles first, then adding rules for wider screens.</a></card>
+<card><q>localStorage</q><a>Browser storage for small strings that stay until deleted.</a></card>
+<card><q>sessionStorage</q><a>Browser storage for small strings that ends when the tab closes.</a></card>
+<card><q>Service worker</q><a>A script between page and network that can answer from a cache.</a></card>
+<card><q>Three main touch events</q><a>touchstart, touchmove, touchend.</a></card>
+<card><q>Geolocation API</q><a>Browser feature that gives latitude and longitude after permission.</a></card>
+<card><q>Semantic tag</q><a>A tag whose name tells the meaning of its content, such as nav.</a></card>

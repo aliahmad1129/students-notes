@@ -1,0 +1,217 @@
+<title>Cache mapping, disks and the x86</title>
+<bigidea>The cache is small, so many memory blocks must share its lines. Mapping rules decide where each block may go. On disks, time is lost in moving parts, and RAID uses many disks to gain speed and safety.</bigidea>
+<before>Week 2 told you why cache works and how to find the average access time. Week 3 showed the parts of a disk. This week goes deeper and is full of calculations, so keep a pencil ready.</before>
+<goals>
+<li>split an address into tag, line or set, and word</li>
+<li>compare direct, associative and set-associative mapping</li>
+<li>trace LRU and FIFO replacement and explain write policies</li>
+<li>calculate disk access time</li>
+<li>describe the RAID levels</li>
+<li>describe x86 registers and the x86 instruction format</li>
+</goals>
+
+<topic title="Lines, blocks and tags" covers="Cache memory">
+<p class="lead">A hostel has 256 rooms, but 4096 students want to use them in turn. You need a rule for who may use which room, and a name card on each door to show who is inside now.</p>
+<p>Main memory is divided into <b>blocks</b>. The cache is divided into <b>lines</b> of the same size. Many blocks share each line, so every line also keeps a <b>tag</b>, which tells which block is there now.</p>
+<p>We use one system in this whole topic:</p>
+<ul>
+<li>main memory = 64 KB, so an address has <b>16 bits</b> (2<sup>16</sup> = 65,536)</li>
+<li>block size = 16 bytes, so the <b>word field</b> has 4 bits (2<sup>4</sup> = 16)</li>
+<li>cache = 4 KB, so there are 4096 / 16 = <b>256 lines</b></li>
+<li>memory has 65,536 / 16 = 4096 blocks</li>
+</ul>
+<p>In these questions the word field selects one byte inside the block, because memory is byte-addressable.</p>
+</topic>
+
+<topic title="Three mapping methods" covers="Cache memory">
+<p class="lead">Direct mapping gives each student one fixed room. Associative mapping lets a student take any free room. Set-associative mapping gives a fixed corridor, and any room in it.</p>
+<ul>
+<li><b>Direct mapping:</b> line = block number mod number of lines. Simple and cheap, only one tag to check. But two blocks that share a line push each other out.</li>
+<li><b>Associative mapping:</b> a block can go in any line. Very flexible, but the hardware must compare all tags at the same time, which is expensive.</li>
+<li><b>Set-associative mapping:</b> the cache is divided into sets of k lines (k-way). Set = block number mod number of sets. The block can go in any of the k lines of that set. Only k tags are compared.</li>
+</ul>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="A 16-bit address split in three ways: direct 4, 8, 4 bits; four-way set associative 6, 6, 4 bits; associative 12 and 4 bits">
+<text x="10" y="62" class="b">Direct</text>
+<rect class="c1" x="160" y="36" width="130" height="44" rx="8.8"/>
+<text x="225" y="63.5" text-anchor="middle" class="b ong">Tag 4</text>
+<rect class="c0" x="294" y="36" width="236" height="44" rx="8.8"/>
+<text x="412" y="63.5" text-anchor="middle" class="b ong">Line 8</text>
+<rect class="c2" x="534" y="36" width="126" height="44" rx="8.8"/>
+<text x="597" y="63.5" text-anchor="middle" class="b ong">Word 4</text>
+<text x="10" y="142" class="b">4-way set</text>
+<rect class="c1" x="160" y="116" width="188" height="44" rx="8.8"/>
+<text x="254" y="143.5" text-anchor="middle" class="b ong">Tag 6</text>
+<rect class="c0" x="352" y="116" width="178" height="44" rx="8.8"/>
+<text x="441" y="143.5" text-anchor="middle" class="b ong">Set 6</text>
+<rect class="c2" x="534" y="116" width="126" height="44" rx="8.8"/>
+<text x="597" y="143.5" text-anchor="middle" class="b ong">Word 4</text>
+<text x="10" y="222" class="b">Associative</text>
+<rect class="c1" x="160" y="196" width="370" height="44" rx="8.8"/>
+<text x="345" y="223.5" text-anchor="middle" class="b ong">Tag 12</text>
+<rect class="c2" x="534" y="196" width="126" height="44" rx="8.8"/>
+<text x="597" y="223.5" text-anchor="middle" class="b ong">Word 4</text>
+<text x="410" y="20" text-anchor="middle" class="sm">one 16-bit address</text></svg>
+<figcaption>The word field never changes. When the cache offers more freedom, the tag becomes longer and the line or set field becomes shorter.</figcaption></figure>
+<h3>Worked example: address B7A7</h3>
+<p>In binary, B7A7 is 1011 0111 1010 0111.</p>
+<table><thead><tr><th>Mapping</th><th>How the fields are found</th><th>Result for B7A7</th></tr></thead><tbody>
+<tr><th>Direct</th><td>256 lines = 2<sup>8</sup>, so tag = 16 - 8 - 4 = 4</td><td>Tag 1011 (11), line 0111 1010 (122), word 0111 (7)</td></tr>
+<tr><th>4-way set</th><td>256 / 4 = 64 sets = 2<sup>6</sup>, so tag = 6</td><td>Tag 101101 (45), set 111010 (58), word 7</td></tr>
+<tr><th>Associative</th><td>No line field, so tag = 12</td><td>Tag B7A, word 7</td></tr></tbody></table>
+<p>Check: the block number is B7A = 2938. 2938 mod 256 = 122 and 2938 mod 64 = 58. Both agree.</p>
+<box type="exam"><p>In <b>direct mapping</b> each block maps to exactly one line. In <b>associative mapping</b> a block can be loaded into any line. <b>k-way set-associative mapping</b> is a compromise: a block maps to one set, but to any of the k lines in that set.</p></box>
+<check><q>The same cache is now 2-way. How many bits are the tag and set fields?</q><a>256 / 2 = 128 sets, so the set field has 7 bits. Tag = 16 - 7 - 4 = 5 bits.</a></check>
+</topic>
+
+<topic title="Replacement and write policies" covers="Cache memory">
+<p class="lead">When the hostel is full, somebody must leave before a new student can enter. Who?</p>
+<p>Direct mapping has no choice: only one line is possible. The other two need a <b>replacement algorithm</b>:</p>
+<ul>
+<li><b>LRU</b> (least recently used): remove the block that was not used for the longest time. Usually the best choice.</li>
+<li><b>FIFO</b> (first in, first out): remove the block that entered first.</li>
+<li><b>LFU</b> (least frequently used): remove the block with the fewest uses.</li>
+<li><b>Random:</b> remove any block. It is only slightly worse in practice.</li>
+</ul>
+<p>Blocks 1, 2, 3, 1, 4, 1, 2 are requested. The set has 3 lines and uses LRU:</p>
+<figure>
+<table class="cells"><thead><tr><th>Request</th><th>1</th><th>2</th><th>3</th><th>1</th><th>4</th><th>1</th><th>2</th></tr></thead><tbody>
+<tr><th>Line 1</th><td class="x">1</td><td>1</td><td>1</td><td class="c">1</td><td>1</td><td class="c">1</td><td>1</td></tr>
+<tr><th>Line 2</th><td></td><td class="x">2</td><td>2</td><td>2</td><td class="x">4</td><td>4</td><td>4</td></tr>
+<tr><th>Line 3</th><td></td><td></td><td class="x">3</td><td>3</td><td>3</td><td>3</td><td class="x">2</td></tr>
+<tr><th>Result</th><td>miss</td><td>miss</td><td>miss</td><td>hit</td><td>miss</td><td>hit</td><td>miss</td></tr></tbody></table>
+<figcaption>LRU gives 2 hits. When 4 arrives, block 2 is the oldest in use, so it leaves. FIFO would remove block 1 there, and would give only 1 hit.</figcaption></figure>
+<p>When the CPU <b>writes</b> to the cache, main memory still has the old value. There are two policies:</p>
+<table><thead><tr><th></th><th>Write through</th><th>Write back</th></tr></thead><tbody>
+<tr><th>When is memory updated?</th><td>On every write</td><td>Only when the block is replaced</td></tr>
+<tr><th>Good side</th><td>Memory is always correct</td><td>Less traffic on the bus</td></tr>
+<tr><th>Bad side</th><td>A lot of memory traffic</td><td>Memory is out of date for some time</td></tr></tbody></table>
+<p>Write back keeps a <b>dirty bit</b> for each line. It is set when the line is changed. A line with dirty bit 0 can be removed without writing it to memory.</p>
+</topic>
+
+<topic title="Disk access time" covers="External memory">
+<p class="lead">A bus journey has three parts: walk to the stop, wait for the bus, then ride. Reading from a disk also has three parts.</p>
+<figure><ol class="flow"><li><b>Seek time</b><span>move the arm to the track</span></li><li><b>Rotational delay</b><span>wait for the sector, half a turn on average</span></li><li><b>Transfer time</b><span>read the data as it passes</span></li></ol>
+<figcaption>Seek time plus rotational delay is called the access time. Then the transfer begins.</figcaption></figure>
+<p><b>T = Ts + 1/(2r) + b/(rN)</b>, where Ts = average seek time, r = rotations per second, b = bytes to read and N = bytes on a track.</p>
+<p><b>Worked example.</b> A disk turns at 7200 rpm. Average seek time is 8 ms, and each track has 500 sectors. Find the time to read one sector.</p>
+<ul>
+<li>One rotation = 60,000 ms / 7200 = 8.33 ms</li>
+<li>Rotational delay = 8.33 / 2 = 4.17 ms</li>
+<li>Transfer of 1 sector = 8.33 / 500 = 0.017 ms</li>
+<li>Total = 8 + 4.17 + 0.017 = <b>12.18 ms</b></li>
+</ul>
+<p>Now read 100 sectors. If they lie side by side on one track: 8 + 4.17 + 1.67 = <b>13.83 ms</b>. If they are in random places: 100 × 12.18 = <b>1218 ms</b>. Sequential access is about 88 times faster, because the arm moves only once.</p>
+<box type="mistake"><p>Do not forget the <b>half</b> in rotational delay. On average the disk makes half a turn, not a full turn. Also change rpm to a time per rotation first.</p></box>
+<check><q>A disk turns at 6000 rpm. What is the average rotational delay?</q><a>One rotation = 60,000 / 6000 = 10 ms, so the average delay is 5 ms.</a></check>
+</topic>
+
+<topic title="RAID" covers="External memory">
+<p class="lead">Keep your thesis on one USB drive, and one accident can destroy it. <b>RAID</b> (redundant array of independent disks) uses several disks as one, for speed, for safety, or for both.</p>
+<p><b>Striping</b> spreads data over all the disks, so they work in parallel. <b>Mirroring</b> keeps a full copy. <b>Parity</b> is the XOR of the data on the other disks.</p>
+<p>Parity example: disks hold 1011, 0110 and 1100. Parity = 1011 ⊕ 0110 ⊕ 1100 = <b>0001</b>. If the second disk fails: 1011 ⊕ 1100 ⊕ 0001 = 0110. The lost data is back.</p>
+<table><thead><tr><th>Level</th><th>Idea</th><th>Disks for N data disks</th><th>Survives</th></tr></thead><tbody>
+<tr><th>0</th><td>Striping only, no redundancy</td><td>N</td><td>No failure</td></tr>
+<tr><th>1</th><td>Mirroring</td><td>2N</td><td>One disk of each pair</td></tr>
+<tr><th>2</th><td>Hamming code, bit level (not used now)</td><td>N + m</td><td>One disk</td></tr>
+<tr><th>3</th><td>Bit-level striping, one parity disk</td><td>N + 1</td><td>One disk</td></tr>
+<tr><th>4</th><td>Block-level striping, one parity disk</td><td>N + 1</td><td>One disk</td></tr>
+<tr><th>5</th><td>Block-level striping, parity spread over all disks</td><td>N + 1</td><td>One disk</td></tr>
+<tr><th>6</th><td>As level 5, but two different parities</td><td>N + 2</td><td>Any two disks</td></tr></tbody></table>
+<figure>
+<table class="cells"><thead><tr><th>RAID 5</th><th>Disk 1</th><th>Disk 2</th><th>Disk 3</th><th>Disk 4</th></tr></thead><tbody>
+<tr><th>Stripe 1</th><td class="a">block 0</td><td class="a">block 1</td><td class="a">block 2</td><td class="b">parity</td></tr>
+<tr><th>Stripe 2</th><td class="a">block 3</td><td class="a">block 4</td><td class="b">parity</td><td class="a">block 5</td></tr>
+<tr><th>Stripe 3</th><td class="a">block 6</td><td class="b">parity</td><td class="a">block 7</td><td class="a">block 8</td></tr>
+<tr><th>Stripe 4</th><td class="b">parity</td><td class="a">block 9</td><td class="a">block 10</td><td class="a">block 11</td></tr></tbody></table>
+<figcaption>Parity moves from disk to disk, so no single disk becomes a bottleneck, as it does in RAID 4.</figcaption></figure>
+<box type="trick"><p><b>0</b> = zero safety. <b>1</b> = one full copy. <b>5</b> = one parity, moving. <b>6</b> = five plus one more parity.</p></box>
+</topic>
+
+<topic title="Intel x86: registers and instruction format" covers="Intel instruction set and formats">
+<p class="lead">The x86 family began in 1978 with the 8086. New chips still run old programs, so the instruction set kept growing. It is the main example of a CISC design with variable-length instructions.</p>
+<table><thead><tr><th>32-bit x86 registers</th><th>Number</th><th>Use</th></tr></thead><tbody>
+<tr><th>General: EAX, EBX, ECX, EDX, ESP, EBP, ESI, EDI</th><td>8</td><td>Data and addresses (ESP is the stack pointer)</td></tr>
+<tr><th>Segment: CS, DS, SS, ES, FS, GS</th><td>6</td><td>Select memory segments</td></tr>
+<tr><th>EFLAGS</th><td>1</td><td>Condition codes and control bits</td></tr>
+<tr><th>EIP</th><td>1</td><td>Instruction pointer, the x86 name for the PC</td></tr></tbody></table>
+<p>An instruction is between 1 and 15 bytes long. Only the opcode is always present:</p>
+<figure><svg class="dia" viewBox="0 0 720 210" role="img" aria-label="Fields of an x86 instruction: prefixes, opcode, ModR/M, SIB, displacement and immediate, with their sizes in bytes">
+<rect class="box" x="10" y="60" width="108" height="60" rx="10"/>
+<text x="64" y="95.5" text-anchor="middle" class="b">Prefixes</text>
+<rect class="solid" x="122" y="60" width="108" height="60" rx="10"/>
+<text x="176" y="95.5" text-anchor="middle" class="b onsolid">Opcode</text>
+<rect class="c1" x="234" y="60" width="108" height="60" rx="10"/>
+<text x="288" y="95.5" text-anchor="middle" class="b ong">ModR/M</text>
+<rect class="c1" x="346" y="60" width="90" height="60" rx="10"/>
+<text x="391" y="95.5" text-anchor="middle" class="b ong">SIB</text>
+<rect class="c0" x="440" y="60" width="134" height="60" rx="10"/>
+<text x="507" y="95.5" text-anchor="middle" class="b ong">Displacement</text>
+<rect class="c2" x="578" y="60" width="130" height="60" rx="10"/>
+<text x="643" y="95.5" text-anchor="middle" class="b ong">Immediate</text>
+<text x="64" y="146" text-anchor="middle" class="sm">0 to 4</text>
+<text x="176" y="146" text-anchor="middle" class="sm">1 to 3</text>
+<text x="288" y="146" text-anchor="middle" class="sm">0 or 1</text>
+<text x="391" y="146" text-anchor="middle" class="sm">0 or 1</text>
+<text x="507" y="146" text-anchor="middle" class="sm">0, 1, 2 or 4</text>
+<text x="643" y="146" text-anchor="middle" class="sm">0, 1, 2 or 4</text>
+<text x="360" y="36" text-anchor="middle" class="sm">one x86 instruction</text>
+<text x="360" y="184" text-anchor="middle" class="sm">size of each field in bytes</text></svg>
+<figcaption>ModR/M selects the registers and the addressing mode. SIB adds scale, index and base when they are needed.</figcaption></figure>
+<p>The most general address is: <b>EA = base + index × scale + displacement</b>, where scale is 1, 2, 4 or 8. Example: base EBX = 1000, index ESI = 5, scale 4, displacement 20. EA = 1000 + 5 × 4 + 20 = <b>1040</b>. This is perfect for element 5 of an array of 4-byte integers. The segment base is then added to give the linear address.</p>
+<p>Besides normal instructions, x86 has string instructions, CALL and RET, and <b>SIMD</b> groups such as MMX and SSE, which work on many small data items at once.</p>
+<box type="example"><p>A university form has optional parts: "fill section C only if you live in a hostel". An x86 instruction is the same. Short jobs use a short form, and only complex ones fill in all parts.</p></box>
+<check><q>Which field of an x86 instruction can never be missing?</q><a>The opcode. Without it the CPU does not know what to do.</a></check>
+</topic>
+
+<recap>
+<li>Word bits come from the block size. Line bits come from the number of lines. The rest is the tag.</li>
+<li>Direct: one possible line. Associative: any line. Set-associative: any line of one set.</li>
+<li>LRU removes the block that was not used for the longest time.</li>
+<li>Write through updates memory on every write. Write back waits until replacement and uses a dirty bit.</li>
+<li>Disk time = seek + half a rotation + transfer.</li>
+<li>RAID 0 stripes, 1 mirrors, 5 spreads parity, 6 has two parities.</li>
+<li>x86 is CISC: variable-length instructions of 1 to 15 bytes. EA = base + index × scale + displacement.</li>
+</recap>
+
+<mcq><q>In which mapping method can a block go into only one line?</q><a>Direct mapping</a><a>Associative mapping</a><a>2-way set-associative mapping</a><a>4-way set-associative mapping</a><why>In direct mapping, line = block number mod number of lines, so there is no choice.</why></mcq>
+<mcq><q>Which RAID level has no redundancy?</q><a>RAID 0</a><a>RAID 1</a><a>RAID 5</a><a>RAID 6</a><why>RAID 0 only stripes the data. If one disk fails, data is lost.</why></mcq>
+<mcq><q>What does the dirty bit show?</q><a>The line was changed after it was loaded</a><a>The line contains an error</a><a>The line is the oldest in its set</a><a>The line is empty</a><why>In write back, only changed lines must be written to memory when they are replaced.</why></mcq>
+<mcq><q>A disk turns at 15,000 rpm. What is the average rotational delay?</q><a>2 ms</a><a>4 ms</a><a>8 ms</a><a>1 ms</a><why>One rotation = 60,000 / 15,000 = 4 ms. Half of it is 2 ms.</why></mcq>
+<mcq><q>A direct-mapped cache has 128 lines of 32 bytes. Addresses have 20 bits. How long is the tag?</q><a>8 bits</a><a>7 bits</a><a>5 bits</a><a>13 bits</a><why>Word = 5 bits, line = 7 bits, so tag = 20 - 7 - 5 = 8 bits.</why></mcq>
+<mcq><q>In x86, base = 2000, index = 3, scale = 8 and displacement = 16. What is the effective address?</q><a>2040</a><a>2027</a><a>2043</a><a>2019</a><why>2000 + 3 × 8 + 16 = 2040.</why></mcq>
+
+<short marks="4"><q>Compare direct, associative and set-associative mapping.</q><p>Direct: each block has one fixed line. It is simple and cheap, but blocks that share a line replace each other often. Associative: a block can go in any line, so the hit ratio is good, but all tags must be compared at once. Set-associative: a block goes to one set, and to any line in it. It needs only a few comparators and gives a good hit ratio, so it is common in practice.</p></short>
+<short marks="3"><q>Differentiate between write through and write back.</q><p>In write through, every write updates both cache and main memory. Memory is always correct, but there is much bus traffic. In write back, only the cache is updated. The changed block is written to memory when it is replaced, using a dirty bit. This reduces traffic, but memory is out of date for some time.</p></short>
+<short marks="4"><q>A cache has 512 lines and a block size of 32 bytes. Memory is 1 MB. Find the fields for direct mapping.</q><p>1 MB = 2<sup>20</sup>, so the address has 20 bits. Word field: 32 = 2<sup>5</sup>, so 5 bits. Line field: 512 = 2<sup>9</sup>, so 9 bits. Tag = 20 - 9 - 5 = 6 bits.</p></short>
+<short marks="3"><q>A disk has an average seek time of 6 ms, turns at 10,000 rpm and has 400 sectors per track. Find the average time to read one sector.</q><p>One rotation = 60,000 / 10,000 = 6 ms. Rotational delay = 3 ms. Transfer = 6 / 400 = 0.015 ms. Total = 6 + 3 + 0.015 = 9.015 ms.</p></short>
+<short marks="3"><q>How does RAID 5 differ from RAID 4?</q><p>Both use block-level striping with parity equal to one disk, and both survive one disk failure. RAID 4 keeps all the parity on one disk, which becomes a bottleneck, because every write uses it. RAID 5 spreads the parity over all disks, so the load is shared.</p></short>
+
+<long marks="10"><q>Explain the three cache mapping techniques. For a 64 KB memory, a 4 KB cache and 16-byte blocks, find the address fields for each (use 4-way for set-associative) and map the address B7A7.</q><plan>
+<li>Find address bits, word bits and number of lines first.</li>
+<li>For each method: rule, fields, one good point and one bad point.</li>
+<li>Write the address in binary and cut it into fields.</li>
+<li>Finish with a comparison table.</li>
+</plan>
+<p>64 KB = 2<sup>16</sup>, so the address has 16 bits. A block has 16 = 2<sup>4</sup> bytes, so word = 4 bits. Lines = 4096 / 16 = 256 = 2<sup>8</sup>.</p>
+<p><b>Direct:</b> line = block mod 256. Fields: tag 4, line 8, word 4. <b>Associative:</b> any line. Fields: tag 12, word 4. <b>4-way:</b> sets = 256 / 4 = 64 = 2<sup>6</sup>. Fields: tag 6, set 6, word 4.</p>
+<p>B7A7 = 1011 0111 1010 0111.</p>
+<table><thead><tr><th></th><th>Direct</th><th>4-way</th><th>Associative</th></tr></thead><tbody>
+<tr><th>Tag</th><td>1011 = 11</td><td>101101 = 45</td><td>B7A</td></tr>
+<tr><th>Line or set</th><td>01111010 = 122</td><td>111010 = 58</td><td>none</td></tr>
+<tr><th>Word</th><td>7</td><td>7</td><td>7</td></tr>
+<tr><th>Tags compared</th><td>1</td><td>4</td><td>256</td></tr>
+<tr><th>Good point</th><td>Simple, cheap</td><td>Good balance</td><td>Highest freedom</td></tr>
+<tr><th>Bad point</th><td>Conflict misses</td><td>Needs replacement logic</td><td>Expensive hardware</td></tr></tbody></table>
+<p>Set-associative mapping is used most often, because it gives almost the hit ratio of associative mapping with much less hardware.</p>
+</long>
+
+<card><q>Tag</q><a>The part of the address stored with a cache line to show which block it holds.</a></card>
+<card><q>Direct mapping</q><a>Line = block number mod number of lines.</a></card>
+<card><q>k-way set-associative</q><a>A block maps to one set and can use any of its k lines.</a></card>
+<card><q>LRU</q><a>Replace the block that was not used for the longest time.</a></card>
+<card><q>Write back</q><a>Memory is updated only when a changed block is replaced.</a></card>
+<card><q>Dirty bit</q><a>Shows that a cache line was changed.</a></card>
+<card><q>Seek time</q><a>Time to move the disk arm to the correct track.</a></card>
+<card><q>Rotational delay</q><a>Time for the sector to come under the head, half a rotation on average.</a></card>
+<card><q>RAID 5</q><a>Block striping with parity spread over all disks.</a></card>
+<card><q>ModR/M</q><a>The x86 byte that selects registers and the addressing mode.</a></card>

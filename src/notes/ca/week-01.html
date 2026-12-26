@@ -1,0 +1,190 @@
+<title>How computers evolved</title>
+<bigidea>Almost every computer still follows one old plan: keep the program and the data together in memory, and let a processor work through the instructions. What changed over the years is how small, fast and hot the parts became.</bigidea>
+<before>You use a phone or laptop every day. This week opens the box and asks two things: what are the main parts, and what limits their speed?</before>
+<goals>
+<li>tell computer architecture from computer organization</li>
+<li>draw and explain the von Neumann structure</li>
+<li>list the computer generations with their technology</li>
+<li>state Moore's law and use it in a calculation</li>
+<li>explain the memory gap and the power wall</li>
+</goals>
+
+<topic title="Architecture and organization">
+<p class="lead">When you drive a car, you care about the steering wheel and pedals. The mechanic cares about the engine. A computer also has these two views.</p>
+<p><b>Computer architecture</b> is what the programmer can see: the instructions, the size of data types, the ways to address memory and the I/O methods. <b>Computer organization</b> is how the hardware makes those things work: control signals, connections between parts, and the memory technology.</p>
+<p>Example: "the computer has a multiply instruction" is architecture. "Multiply is done by a special multiply circuit" or "by repeated use of the adder" is organization. One architecture can have many organizations. This is why an old program can still run on a new processor of the same family.</p>
+<p>Seen from outside, every computer does only four things. These are its <b>functions</b>:</p>
+<figure><div class="quad"><div><b>Data processing</b><p>Do arithmetic and logic on data</p></div><div><b>Data storage</b><p>Keep data for a short or long time</p></div><div><b>Data movement</b><p>Move data to and from the outside world</p></div><div><b>Control</b><p>Manage the other three, as the instructions say</p></div></div>
+<figcaption>Everything a computer does is a mix of these four functions.</figcaption></figure>
+<box type="exam"><p><b>Computer architecture</b> refers to the attributes of a system that are visible to a programmer, such as the instruction set. <b>Computer organization</b> refers to the operational units and their interconnections that realize the architecture.</p></box>
+<check><q>A company builds a new chip with a faster memory connection. Old programs run without change. Did the architecture or the organization change?</q><a>The organization. The programmer still sees the same instructions, so the architecture is the same.</a></check>
+</topic>
+
+<topic title="The von Neumann structure" covers="Computer system evolution">
+<p class="lead">The first electronic computers, like ENIAC, were programmed by setting switches and plugging cables. To run a new program, people had to rewire the machine. John von Neumann and his team proposed a better idea: store the program in memory, just like data.</p>
+<p>This is the <b>stored-program concept</b>. To change the program, you only change the contents of memory. The first design planned this way was the <b>IAS computer</b> at Princeton.</p>
+<figure><svg class="dia" viewBox="0 0 720 285" role="img" aria-label="Von Neumann structure: input output, main memory, and a CPU that holds the control unit and the arithmetic and logic unit">
+<rect class="fill" x="210" y="40" width="300" height="230" rx="10"/>
+<text x="360" y="28" text-anchor="middle" class="b">CPU (processor)</text>
+<rect class="box" x="240" y="60" width="240" height="80" rx="10"/>
+<text x="360" y="95" text-anchor="middle" class="b">ALU</text>
+<text x="360" y="116" text-anchor="middle" class="sm">arithmetic and logic unit</text>
+<rect class="solid" x="240" y="170" width="240" height="80" rx="10"/>
+<text x="360" y="205" text-anchor="middle" class="b onsolid">Control unit</text>
+<text x="360" y="226" text-anchor="middle" class="sm onsolid">directs all parts</text>
+<use href="#ram" x="580" y="60" width="100" height="100"/>
+<text x="630" y="178" text-anchor="middle" class="b">Main memory</text>
+<text x="630" y="200" text-anchor="middle" class="sm">program and data</text>
+<use href="#monitor" x="35" y="60" width="100" height="100"/>
+<text x="85" y="178" text-anchor="middle" class="b">I/O equipment</text>
+<text x="85" y="200" text-anchor="middle" class="sm">input and output</text>
+<path class="line" d="M145 105L202 105M193.3 112.2L202 105L193.3 97.8M153.7 97.8L145 105L153.7 112.2"/>
+<path class="line" d="M518 105L574 105M565.3 112.2L574 105L565.3 97.8M526.7 97.8L518 105L526.7 112.2"/>
+<path class="line" d="M360 144L360 166M352.8 157.3L360 166L367.2 157.3M367.2 152.7L360 144L352.8 152.7"/></svg>
+<figcaption>Four main parts. Program and data share one main memory, and the control unit directs everything.</figcaption></figure>
+<ul>
+<li><b>Main memory</b> stores both instructions and data.</li>
+<li>The <b>ALU</b> does calculations and comparisons.</li>
+<li>The <b>control unit</b> reads instructions from memory and makes them happen.</li>
+<li><b>I/O equipment</b> connects the computer to the outside world.</li>
+</ul>
+<p>Inside the CPU are a few very fast storage places called <b>registers</b>. The important ones are the <b>PC</b> (address of the next instruction), <b>IR</b> (the instruction being done now), <b>MAR</b> (memory address), <b>MBR</b> (data going to or coming from memory) and <b>AC</b> (accumulator, which holds results).</p>
+<box type="exam"><p>The <b>von Neumann architecture</b> has three key ideas. (1) Data and instructions are stored in a single read-write memory. (2) Memory is addressed by location, whatever type of data is there. (3) Execution is sequential, one instruction after the next, unless an instruction changes the order.</p></box>
+<box type="trick"><p>Three ideas of von Neumann: <b>SAS</b>. <b>S</b>ame memory for both, <b>A</b>ddress by location, <b>S</b>equential execution.</p></box>
+<check><q>Why is the shared path between CPU and memory called the von Neumann bottleneck?</q><a>Instructions and data must both travel on the same path, so the CPU often waits for memory.</a></check>
+</topic>
+
+<topic title="Computer generations" covers="Computer system evolution">
+<p class="lead">Computers are grouped into <b>generations</b>. A new generation begins when the basic electronic part changes to a smaller, faster and cheaper one.</p>
+<table><thead><tr><th>Generation</th><th>Years (about)</th><th>Technology</th><th>Typical speed, operations per second</th></tr></thead><tbody>
+<tr><th>First</th><td>1946 to 1957</td><td>Vacuum tubes</td><td>40,000</td></tr>
+<tr><th>Second</th><td>1958 to 1964</td><td>Transistors</td><td>200,000</td></tr>
+<tr><th>Third</th><td>1965 to 1971</td><td>Integrated circuits (SSI, MSI)</td><td>1 million</td></tr>
+<tr><th>Fourth</th><td>1972 to 1977</td><td>Large-scale integration (LSI)</td><td>10 million</td></tr>
+<tr><th>Fifth</th><td>1978 to 1991</td><td>Very large-scale integration (VLSI)</td><td>100 million</td></tr>
+<tr><th>Sixth</th><td>1991 onwards</td><td>Ultra large-scale integration (ULSI)</td><td>1 billion and more</td></tr></tbody></table>
+<p>A <b>vacuum tube</b> is a glass bulb that is big, hot and fails often. A <b>transistor</b> does the same switching job in a tiny solid piece of silicon. An <b>integrated circuit (IC)</b> puts many transistors on one chip. The words LSI, VLSI and ULSI only tell you how many fit: thousands, then hundreds of thousands, then many millions.</p>
+<p>Another important step came in 1971, when Intel made the 4004. It was the first chip to hold all the parts of a CPU. Such a chip is a <b>microprocessor</b>.</p>
+<box type="note"><p>Books do not agree on the exact years, and some stop at a "fifth generation" of artificial intelligence. This table follows Stallings. In the exam, the technology matters more than the year.</p></box>
+<check><q>Which change marks the start of the third generation?</q><a>Integrated circuits replaced separate transistors.</a></check>
+</topic>
+
+<topic title="Moore's law" covers="Computer system evolution">
+<p class="lead">In 1965 Gordon Moore, who later co-founded Intel, noticed a simple pattern: the number of transistors on a chip kept doubling at a steady rate.</p>
+<p>He first saw a doubling every year. The rate later slowed, and today people usually quote a doubling <b>about every two years</b>. Some books, including Stallings, also mention 18 months. Use the number given in the question.</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="Bar chart: relative number of transistors doubles every two years, from 1 to 32 in ten years">
+<path class="thin" d="M60 220L680 220"/>
+<rect class="c0" x="80" y="215" width="70" height="5" rx="1"/>
+<rect class="c0" x="180" y="210" width="70" height="10" rx="2"/>
+<rect class="c0" x="280" y="200" width="70" height="20" rx="4"/>
+<rect class="c0" x="380" y="180" width="70" height="40" rx="8"/>
+<rect class="c0" x="480" y="140" width="70" height="80" rx="10"/>
+<rect class="c1" x="580" y="60" width="70" height="160" rx="10"/>
+<text x="115" y="205" text-anchor="middle" class="b">1</text>
+<text x="215" y="200" text-anchor="middle" class="b">2</text>
+<text x="315" y="190" text-anchor="middle" class="b">4</text>
+<text x="415" y="170" text-anchor="middle" class="b">8</text>
+<text x="515" y="130" text-anchor="middle" class="b">16</text>
+<text x="615" y="50" text-anchor="middle" class="b">32</text>
+<text x="115" y="244" text-anchor="middle" class="sm">start</text>
+<text x="215" y="244" text-anchor="middle" class="sm">2 years</text>
+<text x="315" y="244" text-anchor="middle" class="sm">4 years</text>
+<text x="415" y="244" text-anchor="middle" class="sm">6 years</text>
+<text x="515" y="244" text-anchor="middle" class="sm">8 years</text>
+<text x="615" y="244" text-anchor="middle" class="sm">10 years</text></svg>
+<figcaption>Doubling every two years looks slow at first. After ten years it gives 32 times as many transistors.</figcaption></figure>
+<p><b>Worked example.</b> A chip has 100 million transistors. How many fit after 10 years, if the number doubles every 2 years? There are 10 / 2 = 5 doublings. So 100 million × 2<sup>5</sup> = 100 × 32 = <b>3,200 million</b>, or 3.2 billion.</p>
+<p>Smaller transistors gave four benefits: lower cost per circuit, shorter wires and so higher speed, less power for each transistor, and fewer connections between chips.</p>
+<box type="mistake"><p>Moore's law is about the <b>number of transistors</b> on a chip. It does not say that the clock speed or the performance doubles. Also, it is an observation, not a law of physics, and progress has become slower and more expensive in recent years.</p></box>
+<check><q>The count doubles every 2 years. How many times more transistors are there after 6 years?</q><a>6 / 2 = 3 doublings, so 2 × 2 × 2 = 8 times.</a></check>
+</topic>
+
+<topic title="The performance gap between CPU and memory" covers="Performance and other issues">
+<p class="lead">A fast cook is of no use if the helper brings vegetables slowly. In a computer, the CPU is the cook and main memory is the helper.</p>
+<p>For many years processor speed grew much faster than the speed of main memory. So the CPU spends time waiting. Fixing this is called <b>performance balance</b>: adjusting the design so that no part holds back the others.</p>
+<p>Common ways to balance the system:</p>
+<ul>
+<li>fetch more bits at one time by using wider memory chips and wider buses</li>
+<li>place small, fast <b>cache</b> memories between the CPU and main memory</li>
+<li>use faster and better organized connections between the parts</li>
+<li>keep the CPU busy with other work while it waits</li>
+</ul>
+<box type="example"><p>At a university cafeteria, one student at the counter takes orders very fast, but the kitchen is slow. Hiring a faster order-taker does not help. Keeping ready samosas at the counter does. Cache works like that ready tray.</p></box>
+</topic>
+
+<topic title="The power wall" covers="Performance and other issues">
+<p class="lead">For decades there was an easy way to get speed: raise the clock rate. Around 2004 this stopped, because chips became too hot.</p>
+<p>Most of the power of a chip is used when transistors switch on and off. This <b>dynamic power</b> is given by:</p>
+<p><b>Power ∝ capacitive load × voltage² × clock frequency</b></p>
+<p>Engineers raised the frequency and lowered the voltage at the same time, so the power stayed under control. But the voltage cannot go much lower. Transistors begin to leak current and stop working reliably. This limit is the <b>power wall</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 290" role="img" aria-label="Over time, the number of transistors keeps rising, but clock rate becomes flat after about 2004">
+<path class="line" d="M80 240L660 240"/>
+<path class="line" d="M80 240L80 30"/>
+<path class="dash" d="M390 40L390 240"/>
+<path class="line" d="M90 230C230 205 320 170 390 135S560 65 640 45"/>
+<path class="line bad" d="M90 234C230 220 320 190 390 160S500 146 640 144"/>
+<text x="520" y="50" text-anchor="middle" class="b">transistors on a chip</text>
+<text x="570" y="172" text-anchor="middle" class="b">clock rate</text>
+<text x="390" y="28" text-anchor="middle" class="sm">power wall</text>
+<text x="390" y="264" text-anchor="middle" class="sm">about 2004</text>
+<text x="130" y="264" text-anchor="middle" class="sm">1980</text>
+<text x="635" y="264" text-anchor="middle" class="sm">later</text></svg>
+<figcaption>A simple sketch, not to scale. Transistors kept growing, but the clock rate became almost flat.</figcaption></figure>
+<p><b>Worked example.</b> A new chip lowers both voltage and frequency by 15%. New power = 0.85² × 0.85 = 0.85³ = <b>0.61</b> of the old power. A small loss of speed saves about 39% of the power.</p>
+<p>This is why designers changed direction. In place of one very fast core, they put several cores on one chip, each at a moderate clock rate. You will study multicore in weeks 6 and 17.</p>
+<box type="exam"><p>The <b>power wall</b> is the limit on raising clock frequency because the chip can no longer be cooled at a reasonable cost. It pushed the industry from faster single processors to <b>multicore</b> processors.</p></box>
+<check><q>Voltage is halved and everything else stays the same. What happens to dynamic power?</q><a>It becomes one quarter, because power depends on the square of the voltage.</a></check>
+</topic>
+
+<recap>
+<li>Architecture is what the programmer sees. Organization is how the hardware does it.</li>
+<li>A computer has four functions: data processing, storage, movement and control.</li>
+<li>Von Neumann: program and data in one memory, addressed by location, executed in sequence.</li>
+<li>Generations: vacuum tubes, transistors, ICs, LSI, VLSI, ULSI.</li>
+<li>Moore's law: the number of transistors on a chip doubles about every two years.</li>
+<li>Processors became faster much more quickly than main memory, so caches and wider buses are used.</li>
+<li>Dynamic power depends on capacitive load × voltage² × frequency. The power wall led to multicore chips.</li>
+</recap>
+
+<mcq><q>Which technology was used in first generation computers?</q><a>Vacuum tubes</a><a>Transistors</a><a>Integrated circuits</a><a>Microprocessors</a><why>First generation machines (about 1946 to 1957) were built from vacuum tubes.</why></mcq>
+<mcq><q>In the von Neumann design, the program is stored</q><a>in the same memory as the data</a><a>in a separate memory for programs</a><a>in the control unit wiring</a><a>in the registers of the ALU</a><why>One read-write memory holds both instructions and data. This is the stored-program concept.</why></mcq>
+<mcq><q>Which of these is an organization issue, not an architecture issue?</q><a>Whether multiply uses a special circuit or the adder</a><a>Whether the machine has a multiply instruction</a><a>The number of bits used for an integer</a><a>The addressing modes a program can use</a><why>How the hardware does the job is organization. The other three are visible to the programmer.</why></mcq>
+<mcq><q>What does Moore's law describe?</q><a>The number of transistors on a chip over time</a><a>The clock speed of a processor over time</a><a>The speed of main memory over time</a><a>The power used by a chip over time</a><why>Moore observed that the transistor count doubles at a steady rate.</why></mcq>
+<mcq><q>A chip has 50 million transistors. The count doubles every 2 years. How many are there after 8 years?</q><a>800 million</a><a>400 million</a><a>200 million</a><a>1600 million</a><why>There are 8 / 2 = 4 doublings. 50 million × 16 = 800 million.</why></mcq>
+<mcq><q>Why did designers move to multicore chips after about 2004?</q><a>Higher clock rates produced too much heat</a><a>Transistors stopped becoming smaller</a><a>Main memory became faster than the CPU</a><a>Programs no longer needed a control unit</a><why>The power wall stopped the growth of clock rates, so extra transistors were used for more cores.</why></mcq>
+
+<short marks="3"><q>Differentiate between computer architecture and computer organization.</q><p>Computer architecture means the attributes visible to the programmer, such as the instruction set, data sizes and addressing methods. Computer organization means the hardware units and connections that make the architecture work, such as control signals and memory technology. Example: having a multiply instruction is architecture. Using a special multiplier circuit for it is organization.</p></short>
+<short marks="2"><q>What is the stored-program concept?</q><p>The program is kept in main memory in the same form as data. The CPU fetches the instructions one by one and executes them. To run another program, only the memory contents are changed, not the wiring.</p></short>
+<short marks="3"><q>State Moore's law. Give two effects of it.</q><p>Moore's law says that the number of transistors on a chip doubles about every two years. As a result, the cost of each circuit falls. Shorter distances between parts also raise the speed. Computers become smaller and use less power per transistor.</p></short>
+<short marks="3"><q>What is the power wall?</q><p>Dynamic power is proportional to capacitive load × voltage² × frequency. Raising the clock frequency raises the power and the heat. The voltage cannot be lowered much more, so the frequency cannot keep rising. This limit is the power wall, and it led to multicore processors.</p></short>
+<short marks="2"><q>What is meant by performance balance?</q><p>It means matching the speeds of the processor, main memory, I/O and connections, so that no part waits too long for another. Caches and wider buses between the CPU and memory are examples.</p></short>
+
+<long marks="10"><q>Draw and explain the von Neumann structure. Then describe the generations of computers.</q><plan>
+<li>Say what the stored-program concept is.</li>
+<li>Draw the four parts and the arrows between them.</li>
+<li>Explain each part in one line, then give the three key ideas.</li>
+<li>Give the generations in a table with the technology.</li>
+<li>End with one line on what stayed the same.</li>
+</plan>
+<p>The von Neumann machine uses the stored-program concept. Program and data are both kept in main memory, so a new program needs no rewiring.</p>
+<figure><ol class="flow"><li><b>I/O equipment</b><span>brings data in and sends results out</span></li><li><b>Main memory</b><span>holds program and data</span></li><li><b>Control unit</b><span>fetches and interprets instructions</span></li><li><b>ALU</b><span>does arithmetic and logic</span></li></ol>
+<figcaption>In the exam, draw these four as boxes, with the control unit and ALU inside one large box named CPU.</figcaption></figure>
+<p>Three key ideas: (1) one read-write memory holds data and instructions, (2) memory is addressed by location, (3) execution is sequential unless an instruction changes it. The CPU also has registers: PC, IR, MAR, MBR and AC.</p>
+<table><thead><tr><th>Generation</th><th>Technology</th><th>Main change</th></tr></thead><tbody>
+<tr><th>First</th><td>Vacuum tubes</td><td>Large, hot, stored-program machines</td></tr>
+<tr><th>Second</th><td>Transistors</td><td>Smaller and cheaper, high-level languages</td></tr>
+<tr><th>Third</th><td>Integrated circuits</td><td>Many transistors on one chip, computer families</td></tr>
+<tr><th>Later</th><td>LSI, VLSI, ULSI</td><td>Microprocessors, semiconductor memory, multicore</td></tr></tbody></table>
+<p>The technology changed in each generation, but most computers still follow the von Neumann plan.</p>
+</long>
+
+<card><q>Computer architecture</q><a>The attributes of a computer that a programmer can see, such as the instruction set.</a></card>
+<card><q>Computer organization</q><a>The hardware units and connections that make the architecture work.</a></card>
+<card><q>Stored-program concept</q><a>Keeping the program in memory together with the data.</a></card>
+<card><q>Von Neumann bottleneck</q><a>The CPU waits because instructions and data share one path to memory.</a></card>
+<card><q>PC</q><a>Program counter: the register that holds the address of the next instruction.</a></card>
+<card><q>MAR and MBR</q><a>MAR holds the memory address. MBR holds the word read from or written to memory.</a></card>
+<card><q>Third generation technology</q><a>Integrated circuits.</a></card>
+<card><q>Moore's law</q><a>The number of transistors on a chip doubles about every two years.</a></card>
+<card><q>Dynamic power</q><a>Proportional to capacitive load × voltage² × clock frequency.</a></card>
+<card><q>Power wall</q><a>The limit on clock rate caused by too much heat.</a></card>

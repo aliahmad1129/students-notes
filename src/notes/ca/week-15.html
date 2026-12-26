@@ -1,0 +1,201 @@
+<title>The control unit</title>
+<bigidea>The control unit is the conductor of the CPU orchestra. It plays no instrument itself, but it tells every part when to act. It can be built as a fixed circuit (hardwired) or as a small program (microprogrammed).</bigidea>
+<before>Week 5 showed how data moves between PC, MAR, MBR and IR in the instruction cycle. Week 11 said that RISC uses hardwired control and CISC often uses microprogramming. Now you see who gives the orders, and how.</before>
+<goals>
+<li>write the micro-operations of the fetch cycle</li>
+<li>list the inputs and outputs of a control unit</li>
+<li>explain how hardwired control makes its signals</li>
+<li>explain how a microprogrammed control unit works</li>
+<li>compare horizontal and vertical microinstructions</li>
+</goals>
+
+<topic title="Micro-operations" covers="Hardwired control">
+<p class="lead">"Make tea" is one order, but it has small steps: fill the pot, light the stove, add the leaves. One machine instruction also has small steps, and each step is called a <b>micro-operation</b>.</p>
+<p>A micro-operation is the smallest action of the CPU, such as moving one register to another. A group of micro-operations that happen at the same time takes one clock step: t1, t2, t3 and so on. This is the <b>fetch cycle</b>:</p>
+<pre><code>t1:  MAR &lt;- (PC)
+t2:  MBR &lt;- Memory
+     PC  &lt;- (PC) + I        ; I = instruction length
+t3:  IR  &lt;- (MBR)</code></pre>
+<p>Two micro-operations can share a step only if they do not disturb each other. In t2, reading memory and increasing the PC use different paths, so they can happen together.</p>
+<p>Now the execute cycle of <code>ADD R1, X</code>, which adds memory word X to register R1:</p>
+<pre><code>t1:  MAR &lt;- (IR(address))
+t2:  MBR &lt;- Memory
+t3:  R1  &lt;- (R1) + (MBR)</code></pre>
+<p>So fetch plus execute needs six clock steps here.</p>
+<box type="exam"><p>A <b>micro-operation</b> is an elementary CPU operation, performed during one clock pulse. The execution of a program is a sequence of instruction cycles, each made of subcycles (fetch, indirect, execute, interrupt), and each subcycle is made of micro-operations.</p></box>
+<check><q>Can <code>MAR &lt;- (PC)</code> and <code>MBR &lt;- Memory</code> be in the same step?</q><a>No. Memory needs the address in MAR first, so the read must come after it.</a></check>
+</topic>
+
+<topic title="Inputs and outputs of the control unit" covers="Hardwired control">
+<p class="lead">A traffic police officer looks at the road, the clock and his orders. Then he raises his hand to stop one side and let the other go. The control unit also looks at some inputs and gives signals.</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="The control unit takes the instruction register, flags, clock and bus control signals as inputs, and sends control signals inside the CPU and to the system bus">
+<rect class="solid" x="285" y="40" width="150" height="200" rx="10"/>
+<text x="360" y="145.5" text-anchor="middle" class="b onsolid">Control unit</text>
+<rect class="c0" x="20" y="40" width="170" height="40" rx="8"/>
+<text x="105" y="65.5" text-anchor="middle" class="b ong">Instruction register</text>
+<rect class="c0" x="20" y="93" width="170" height="40" rx="8"/>
+<text x="105" y="118.5" text-anchor="middle" class="b ong">Flags</text>
+<rect class="c0" x="20" y="146" width="170" height="40" rx="8"/>
+<text x="105" y="171.5" text-anchor="middle" class="b ong">Clock</text>
+<rect class="c0" x="20" y="200" width="170" height="40" rx="8"/>
+<text x="105" y="225.5" text-anchor="middle" class="b ong">Signals from bus</text>
+<path class="line" d="M194 60L279 60M270.3 67.2L279 60L270.3 52.8"/>
+<path class="line" d="M194 113L279 113M270.3 120.2L279 113L270.3 105.8"/>
+<path class="line" d="M194 166L279 166M270.3 173.2L279 166L270.3 158.8"/>
+<path class="line" d="M194 220L279 220M270.3 227.2L279 220L270.3 212.8"/>
+<rect class="c2" x="530" y="70" width="180" height="50" rx="10"/>
+<text x="620" y="90" text-anchor="middle" class="b ong">Inside the CPU</text>
+<text x="620" y="111" text-anchor="middle" class="sm ong">registers, ALU</text>
+<rect class="c2" x="530" y="160" width="180" height="50" rx="10"/>
+<text x="620" y="180" text-anchor="middle" class="b ong">To the system bus</text>
+<text x="620" y="201" text-anchor="middle" class="sm ong">memory, I/O</text>
+<path class="line" d="M439 95L524 95M515.3 102.2L524 95L515.3 87.8"/>
+<path class="line" d="M439 185L524 185M515.3 192.2L524 185L515.3 177.8"/>
+<text x="105" y="24" text-anchor="middle" class="sm">inputs</text>
+<text x="620" y="24" text-anchor="middle" class="sm">control signals out</text></svg>
+<figcaption>Four inputs on the left, two groups of outputs on the right.</figcaption></figure>
+<ul>
+<li><b>Instruction register:</b> the opcode tells which micro-operations are needed.</li>
+<li><b>Flags:</b> show the result of the last ALU operation, needed for conditional branches.</li>
+<li><b>Clock:</b> tells when to do the next step.</li>
+<li><b>Signals from the bus:</b> interrupt requests and acknowledgements.</li>
+</ul>
+<p>The control unit has two tasks. <b>Sequencing:</b> choose the right order of steps. <b>Execution:</b> cause each step to happen by opening the right gates.</p>
+<check><q>Why does the control unit need the flags?</q><a>To decide a conditional branch, such as "jump if zero".</a></check>
+</topic>
+
+<topic title="Hardwired control" covers="Hardwired control">
+<p class="lead">A doorbell has a fixed circuit: press the button and it rings. A hardwired control unit is a much larger fixed circuit of the same kind.</p>
+<p>In a <b>hardwired</b> implementation the control unit is a combinational logic circuit. Its input signals are changed directly into control signals by gates. Three parts help it:</p>
+<ul>
+<li>a <b>decoder</b> turns the opcode into one active line for each instruction</li>
+<li>a <b>timing generator</b> gives the steps T1, T2, T3 one after another</li>
+<li>a <b>logic block</b> combines them to make each control signal</li>
+</ul>
+<p>Each control signal has a Boolean equation. Two bits P and Q show the current subcycle: 00 fetch, 01 indirect, 10 execute, 11 interrupt. The signal C5, which reads memory into MBR, is needed in T2 of fetch, in T2 of indirect, and in T2 of execute for instructions that read an operand from memory:</p>
+<pre><code>C5 = P'·Q'·T2 + P'·Q·T2 + P·Q'·(LDA + ADD + AND)·T2</code></pre>
+<p>Read it as a sentence: "turn on C5 if it is fetch and T2, or indirect and T2, or execute of LDA, ADD or AND and T2". A real CPU has a very large number of such equations.</p>
+<p><b>Good:</b> very fast. <b>Bad:</b> complex to design and test, and hard to change. A new instruction may need a new circuit.</p>
+<check><q>A design error is found in a hardwired control unit after the chips are made. How can it be corrected?</q><a>Usually only by changing the circuit, which means making new chips.</a></check>
+</topic>
+
+<topic title="Microprogrammed control" covers="Microprogrammed control">
+<p class="lead">In place of a fixed circuit, write the orders on a list and let a small machine read the list line by line. The tea recipe is now a paper, and you can change the paper.</p>
+<p>In 1951 Maurice Wilkes proposed this idea. Every step becomes one line, called a <b>microinstruction</b>. It says which control signals are on in this step, and where the next microinstruction is. A sequence of them is a <b>microprogram</b>, also called <b>firmware</b>. It is stored in a small, fast memory inside the CPU, the <b>control memory</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 280" role="img" aria-label="Sequencing logic loads the control address register, which reads the control memory into the control buffer register, which sends out control signals">
+<rect class="c0" x="10" y="40" width="150" height="60" rx="10"/>
+<text x="85" y="65" text-anchor="middle" class="b ong">Sequencing</text>
+<text x="85" y="86" text-anchor="middle" class="sm ong">logic</text>
+<rect class="c1" x="200" y="40" width="150" height="60" rx="10"/>
+<text x="275" y="65" text-anchor="middle" class="b ong">CAR</text>
+<text x="275" y="86" text-anchor="middle" class="sm ong">address</text>
+<rect class="solid" x="390" y="40" width="150" height="60" rx="10"/>
+<text x="465" y="65" text-anchor="middle" class="b onsolid">Control memory</text>
+<text x="465" y="86" text-anchor="middle" class="sm onsolid">microprograms</text>
+<rect class="c2" x="390" y="160" width="150" height="60" rx="10"/>
+<text x="465" y="185" text-anchor="middle" class="b ong">CBR</text>
+<text x="465" y="206" text-anchor="middle" class="sm ong">microinstruction</text>
+<rect class="box" x="590" y="160" width="120" height="60" rx="10"/>
+<text x="650" y="195.5" text-anchor="middle" class="b">Decoder</text>
+<path class="line" d="M164 70L194 70M185.3 77.2L194 70L185.3 62.8"/>
+<path class="line" d="M354 70L384 70M375.3 77.2L384 70L375.3 62.8"/>
+<path class="line" d="M465 104L465 154M457.8 145.3L465 154L472.2 145.3"/>
+<path class="line" d="M544 190L584 190M575.3 197.2L584 190L575.3 182.8"/>
+<path class="line" d="M650 224L650 254M642.8 245.3L650 254L657.2 245.3"/>
+<text x="560" y="268" text-anchor="middle" class="sm">control signals out</text>
+<path class="line" d="M386 190L85 190L85 106M92.2 114.7L85 106L77.8 114.7"/>
+<text x="240" y="178" text-anchor="middle" class="sm">address of the next one</text>
+<text x="85" y="24" text-anchor="middle" class="sm">gets IR, flags, clock</text></svg>
+<figcaption>The loop on the left repeats in every clock cycle: address, read, act, choose the next address.</figcaption></figure>
+<p>The steps in each cycle are:</p>
+<ul>
+<li>The sequencing logic puts an address in the <b>control address register (CAR)</b> and gives a read signal.</li>
+<li>The microinstruction is read into the <b>control buffer register (CBR)</b>.</li>
+<li>The CBR produces the control signals and the information for the next address.</li>
+<li>The sequencing logic loads a new address in CAR. It is one of three: the next address in order, a jump to another routine, or the start of the routine for the opcode in IR.</li>
+</ul>
+<box type="exam"><p>In a <b>microprogrammed control unit</b>, the control signals for each step are stored as microinstructions in a control memory. Executing an instruction means running its microprogram.</p></box>
+<box type="example"><p>A football coach can train a player to react without thinking, which is quick but fixed. Or he can give a play book. Reading the book takes longer, but tomorrow he can write a new page. The first is hardwired and the second is microprogrammed.</p></box>
+<check><q>Which CPU registers do CAR and CBR remind you of?</q><a>CAR works like MAR (address) and CBR works like MBR (the word that was read), but for the control memory.</a></check>
+</topic>
+
+<topic title="Horizontal and vertical microinstructions" covers="Microprogrammed control">
+<p class="lead">You can write "lamp 1 on, lamp 2 off, lamp 3 off" for every lamp. Or you can write only "lamp number 1". The second is shorter, but someone must decode it.</p>
+<p>A <b>horizontal</b> microinstruction has one bit for each control signal. It is wide, needs little decoding and can start many actions at the same time. A <b>vertical</b> microinstruction uses short codes for groups of actions. It is narrow, but it needs decoders and gives less parallelism.</p>
+<p><b>Worked example.</b> A CPU has 40 control signals. They form four groups with 7, 15, 3 and 15 signals. In each group at most one signal is on.</p>
+<figure>
+<table class="cells"><thead><tr><th>Group</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Total</th></tr></thead><tbody>
+<tr><th>Signals (horizontal bits)</th><td class="a">7</td><td class="a">15</td><td class="a">3</td><td class="a">15</td><td class="d">40</td></tr>
+<tr><th>Coded bits (vertical)</th><td class="b">3</td><td class="b">4</td><td class="b">2</td><td class="b">4</td><td class="d">13</td></tr></tbody></table>
+<figcaption>Each code must also have one value for "nothing on". So 7 signals need 8 codes, which is 3 bits.</figcaption></figure>
+<p>With 512 microinstructions, horizontal control memory needs 512 × 40 = 20,480 bits. Vertical needs only 512 × 13 = <b>6,656 bits</b>. (We counted only the control bits, not the bits for the next address.)</p>
+<box type="trick"><p><b>Horizontal</b> is wide like the horizon: many bits, many actions at once. <b>Vertical</b> is thin like a pole: few bits, but it needs a decoder.</p></box>
+<check><q>A group has 12 signals, at most one on at a time. How many coded bits are needed?</q><a>12 signals + 1 for "none" = 13 codes. 2 to the power 4 = 16, so 4 bits.</a></check>
+</topic>
+
+<topic title="Which one is better?" covers="Hardwired control; Microprogrammed control">
+<p class="lead">The choice is speed against flexibility.</p>
+<table><thead><tr><th></th><th>Hardwired</th><th>Microprogrammed</th></tr></thead><tbody>
+<tr><th>Control signals come from</th><td>Logic gates</td><td>Control memory</td></tr>
+<tr><th>Speed</th><td>Faster</td><td>Slower, because each step reads control memory</td></tr>
+<tr><th>Design</th><td>Complex and hard to test</td><td>Regular and easier</td></tr>
+<tr><th>Changes</th><td>Need a new circuit</td><td>Change the microprogram</td></tr>
+<tr><th>Suits</th><td>RISC, simple instructions</td><td>CISC, complex instructions</td></tr></tbody></table>
+<box type="mistake"><p>"Microprogramming" is not the same as writing programs for a microprocessor. A microprogram works <b>below</b> machine language. It tells the CPU how to carry out one machine instruction.</p></box>
+<p>Modern x86 processors use both. Common, simple instructions are decoded by hardwired logic. Rare, complex ones are taken from a microcode memory. Small errors can often be corrected by a microcode update.</p>
+</topic>
+
+<recap>
+<li>An instruction is a sequence of micro-operations, one group per clock step.</li>
+<li>Fetch: MAR gets PC. MBR gets memory and PC increases. IR gets MBR.</li>
+<li>Inputs of the control unit: IR, flags, clock, bus signals. Outputs: signals inside the CPU and to the bus.</li>
+<li>Hardwired control uses gates and Boolean equations. It is fast but hard to change.</li>
+<li>Microprogrammed control reads microinstructions from control memory. It is flexible but slower.</li>
+<li>CAR holds the address of the microinstruction. CBR holds the microinstruction.</li>
+<li>Horizontal: one bit per signal, wide. Vertical: coded fields, narrow, needs decoding.</li>
+</recap>
+
+<mcq><q>What is the first micro-operation of the fetch cycle?</q><a>MAR &lt;- (PC)</a><a>IR &lt;- (MBR)</a><a>MBR &lt;- Memory</a><a>PC &lt;- (PC) + 1</a><why>The address of the next instruction must reach MAR before memory can be read.</why></mcq>
+<mcq><q>Where are microinstructions stored?</q><a>Control memory</a><a>Main memory</a><a>The instruction register</a><a>The register file</a><why>Control memory is a small, fast memory inside the control unit.</why></mcq>
+<mcq><q>What is the main advantage of hardwired control?</q><a>Speed</a><a>Easy changes</a><a>Regular design</a><a>Small number of gates for complex instruction sets</a><why>Signals come directly from logic gates, with no control memory to read.</why></mcq>
+<mcq><q>Which register holds the address of the next microinstruction to read?</q><a>CAR</a><a>CBR</a><a>MAR</a><a>PC</a><why>The control address register works for control memory as MAR works for main memory.</why></mcq>
+<mcq><q>A horizontal microinstruction has which property?</q><a>One bit for each control signal</a><a>One code for each group of signals</a><a>A short word that needs much decoding</a><a>Only one signal active at a time</a><why>It is wide and allows many operations in parallel.</why></mcq>
+<mcq><q>A group has 20 control signals, at most one active at a time. How many bits does a coded field need?</q><a>5</a><a>20</a><a>4</a><a>6</a><why>20 signals and one "none" code make 21 codes. 2 to the power 5 = 32 is enough, and 16 is not.</why></mcq>
+
+<short marks="3"><q>Write the micro-operations of the fetch cycle.</q><p>t1: MAR &lt;- (PC).</p><p>t2: MBR &lt;- Memory, and PC &lt;- (PC) + I.</p><p>t3: IR &lt;- (MBR).</p><p>The two operations in t2 can happen together, because they do not use the same path.</p></short>
+<short marks="3"><q>What are the inputs and outputs of a control unit?</q><p>Inputs: instruction register (opcode), flags, clock and control signals from the bus. Outputs: control signals inside the CPU, which move data between registers and start ALU functions, and control signals to the system bus for memory and I/O.</p></short>
+<short marks="4"><q>Differentiate between hardwired and microprogrammed control.</q><p>Hardwired control makes the signals with fixed logic gates. It is fast, but it is complex and hard to change, and it suits RISC. Microprogrammed control stores the signals as microinstructions in a control memory. It is slower, because each step reads this memory, but it is easier to design and change, and it suits CISC.</p></short>
+<short marks="3"><q>Compare horizontal and vertical microinstructions.</q><p>A horizontal microinstruction has one bit per control signal. It is long, needs little decoding and allows high parallelism. A vertical microinstruction codes groups of signals into short fields. It is short and saves control memory, but it needs decoders and allows less parallelism.</p></short>
+<short marks="2"><q>What is a microprogram?</q><p>It is a sequence of microinstructions stored in control memory. It produces the control signals that carry out one machine instruction. It is also called firmware.</p></short>
+
+<long marks="10"><q>What is the function of a control unit? Explain hardwired and microprogrammed implementations with diagrams, and compare them.</q><plan>
+<li>State the two tasks: sequencing and execution.</li>
+<li>List inputs and outputs.</li>
+<li>Hardwired: draw IR to decoder, timing generator and logic block. Give one equation.</li>
+<li>Microprogrammed: draw the loop of sequencing logic, CAR, control memory and CBR.</li>
+<li>Compare in a table.</li>
+</plan>
+<p>The control unit makes the CPU carry out micro-operations. It has two tasks: sequencing (the right order) and execution (causing each micro-operation). Its inputs are the instruction register, flags, clock and bus signals. Its outputs are control signals inside the CPU and to the system bus.</p>
+<p><b>Hardwired.</b> A decoder changes the opcode into separate lines. A timing generator gives T1, T2, T3. A logic block combines them. Example: C5 = P'·Q'·T2 + P'·Q·T2 + P·Q'·(LDA + ADD + AND)·T2.</p>
+<figure><ol class="flow"><li><b>IR</b><span>opcode</span></li><li><b>Decoder</b><span>one line per instruction</span></li><li><b>Logic block</b><span>also gets T1, T2, T3 and flags</span></li><li><b>Control signals</b><span>to CPU and bus</span></li></ol>
+<figcaption>Hardwired control: signals pass through gates only.</figcaption></figure>
+<p><b>Microprogrammed.</b> The signals are stored in a control memory. In each clock cycle, the sequencing logic loads an address in CAR, the microinstruction is read into CBR, and CBR sends out the control signals and the next address information.</p>
+<figure><ol class="flow"><li><b>Sequencing logic</b><span>chooses the address</span></li><li><b>CAR</b><span>holds the address</span></li><li><b>Control memory</b><span>is read</span></li><li><b>CBR</b><span>gives signals and the next address</span></li></ol>
+<figcaption>Microprogrammed control: signals are read from a memory, step after step.</figcaption></figure>
+<table><thead><tr><th></th><th>Hardwired</th><th>Microprogrammed</th></tr></thead><tbody>
+<tr><th>Speed</th><td>Fast</td><td>Slower</td></tr>
+<tr><th>Change</th><td>Difficult</td><td>Easy</td></tr>
+<tr><th>Design and testing</th><td>Complex</td><td>Regular, simple</td></tr>
+<tr><th>Used in</th><td>RISC</td><td>CISC</td></tr></tbody></table>
+</long>
+
+<card><q>Micro-operation</q><a>An elementary CPU operation done in one clock step.</a></card>
+<card><q>Sequencing</q><a>Choosing the correct order of micro-operations.</a></card>
+<card><q>Hardwired control</q><a>Control signals are made by a fixed logic circuit.</a></card>
+<card><q>Microprogrammed control</q><a>Control signals are read from a control memory.</a></card>
+<card><q>Microinstruction</q><a>One line of a microprogram: control signals plus next address information.</a></card>
+<card><q>Control memory</q><a>The small, fast memory that stores microprograms.</a></card>
+<card><q>CAR</q><a>Control address register: address of the next microinstruction.</a></card>
+<card><q>CBR</q><a>Control buffer register: the microinstruction just read.</a></card>
+<card><q>Horizontal microinstruction</q><a>One bit per control signal. Wide, highly parallel.</a></card>
+<card><q>Vertical microinstruction</q><a>Coded fields. Narrow, needs decoding.</a></card>

@@ -1,0 +1,144 @@
+<title>iOS architecture and frameworks</title>
+<bigidea>iOS is built in four layers, from Core OS near the hardware up to Cocoa Touch near the user. Each app lives alone in its own sandbox and moves between a few clear states.</bigidea>
+<before>Last week you drew the Android stack and the activity lifecycle. iOS solves the same problems with different names, so keep the Android picture in mind and compare.</before>
+<goals><li>draw the four iOS layers and give examples from each</li><li>say what a framework is and name the important ones</li><li>explain MVC with a simple app</li><li>describe the five app states</li><li>explain why iOS uses a sandbox</li></goals>
+
+<topic title="What iOS is">
+<p class="lead">Android runs on phones from many companies. iOS runs only on devices from one company, Apple. The same company makes the phone, the system and the store.</p>
+<p><b>iOS</b> is Apple's operating system for the iPhone. The iPad now uses a close relative named iPadOS. Its core is called Darwin and comes from the same family as macOS, which has Unix roots.</p>
+<p>You write iOS apps in <b>Swift</b>, or in the older <b>Objective-C</b>. The IDE is <b>Xcode</b>, which runs only on a Mac. You can test in the Simulator on the Mac or on a real iPhone.</p>
+<table><thead><tr><th></th><th>Android</th><th>iOS</th></tr></thead><tbody>
+<tr><th>Base</th><td>Linux kernel</td><td>Darwin, with the XNU kernel</td></tr>
+<tr><th>Languages</th><td>Kotlin, Java</td><td>Swift, Objective-C</td></tr>
+<tr><th>One screen is managed by</th><td>Activity or fragment</td><td>View controller</td></tr>
+<tr><th>Devices</th><td>Many makers</td><td>Apple only</td></tr></tbody></table>
+</topic>
+
+<topic title="The four layers of iOS" covers="iOS architecture">
+<p class="lead">Think of a house. The foundation carries the house, pipes and wires run inside the walls, the TV and speakers give pleasure, and the guests see only the living room. iOS has the same four levels.</p>
+<figure><svg class="dia" viewBox="0 0 720 340" role="img" aria-label="Four iOS layers: Cocoa Touch, Media, Core Services, Core OS, above the hardware">
+<text x="56" y="44" text-anchor="middle" class="sm">near user</text><path class="line" d="M56 62v214m-7-8 7 8 7-8"/><text x="56" y="300" text-anchor="middle" class="sm">near hardware</text>
+<rect class="c0" x="120" y="10" width="590" height="62" rx="10"/><text x="415" y="36" text-anchor="middle" class="b ong">Cocoa Touch</text><text x="415" y="58" text-anchor="middle" class="ong">UIKit, touch and gestures, MapKit, notifications</text>
+<rect class="c1" x="120" y="82" width="590" height="62" rx="10"/><text x="415" y="108" text-anchor="middle" class="b ong">Media</text><text x="415" y="130" text-anchor="middle" class="ong">Core Graphics, Core Animation, Core Audio, AVFoundation</text>
+<rect class="c2" x="120" y="154" width="590" height="62" rx="10"/><text x="415" y="180" text-anchor="middle" class="b ong">Core Services</text><text x="415" y="202" text-anchor="middle" class="ong">Foundation, Core Data, Core Location, networking</text>
+<rect class="c3" x="120" y="226" width="590" height="62" rx="10"/><text x="415" y="252" text-anchor="middle" class="b ong">Core OS</text><text x="415" y="274" text-anchor="middle" class="ong">kernel, drivers, security, files, Core Bluetooth</text>
+<rect class="box" x="120" y="298" width="590" height="34" rx="8"/><text x="415" y="321" text-anchor="middle">iPhone hardware</text></svg><figcaption>The higher the layer, the easier and more visual the code. The lower the layer, the closer to the hardware.</figcaption></figure>
+<ul><li><b>Cocoa Touch</b> is the top layer. It gives buttons, screens, touch, gestures, maps and push notifications. You use it in every app.</li>
+<li><b>Media</b> handles graphics, animation, sound and video.</li>
+<li><b>Core Services</b> gives basic services that have no picture of their own: strings, dates and collections, database, location and network.</li>
+<li><b>Core OS</b> is the lowest layer. It manages memory, processes, files, security and power, and talks to the hardware.</li></ul>
+<p>Apple advises you to start from the highest layer that can do the job. For example, use a ready button from UIKit instead of drawing a rectangle with Core Graphics. You write less code and get fewer errors.</p>
+<box type="trick"><p>From top to bottom: <b>C</b>ats <b>M</b>ake <b>S</b>trange <b>O</b>rders. <b>C</b>ocoa Touch, <b>M</b>edia, Core <b>S</b>ervices, Core <b>O</b>S.</p></box>
+<box type="exam"><p>The <b>iOS architecture</b> has four abstraction layers. <b>Cocoa Touch</b> provides the user interface and touch. <b>Media</b> provides graphics, audio and video. <b>Core Services</b> provides fundamental services such as data, location and networking. <b>Core OS</b> provides low-level services such as memory, files and security, close to the hardware.</p></box>
+<check><q>An app plays a video, finds the user's city and shows a button. Name the layer behind each feature.</q><a>Video: Media (AVFoundation). City: Core Services (Core Location). Button: Cocoa Touch (UIKit).</a></check>
+</topic>
+
+<topic title="Frameworks and a first view controller" covers="iOS framework">
+<p class="lead">You do not buy one screw at a time when you build a shelf. You buy a kit. A framework is a kit for one kind of job.</p>
+<p>In iOS, a <b>framework</b> is a folder that packs together a code library, its header information and its resources. You bring it in with one line, such as <code>import UIKit</code>.</p>
+<table><thead><tr><th>Framework</th><th>Use</th><th>Layer</th></tr></thead><tbody>
+<tr><th>UIKit</th><td>Windows, views, buttons, tables</td><td>Cocoa Touch</td></tr>
+<tr><th>MapKit</th><td>Shows a map in the app</td><td>Cocoa Touch</td></tr>
+<tr><th>AVFoundation</th><td>Plays and records audio and video</td><td>Media</td></tr>
+<tr><th>Foundation</th><td>Strings, dates, arrays, files, web requests</td><td>Core Services</td></tr>
+<tr><th>Core Data</th><td>Saves and finds app objects on the device</td><td>Core Services</td></tr>
+<tr><th>Core Location</th><td>Position and heading of the device</td><td>Core Services</td></tr></tbody></table>
+<p>Here is a small screen that counts taps:</p>
+<pre><code>import UIKit
+
+class CounterViewController: UIViewController {
+  @IBOutlet weak var label: UILabel!
+  var count = 0
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    label.text = "0"
+  }
+  @IBAction func plusTapped(_ sender: UIButton) {
+    count += 1
+    label.text = "\(count)"
+  }
+}</code></pre>
+<p>An <b>outlet</b> connects a variable to a view drawn in the interface file, so the code can change it. An <b>action</b> connects a tap to a method, so the view can call the code. The method <code>viewDidLoad()</code> runs once, after the view is loaded. It is similar to <code>onCreate()</code> in Android.</p>
+<p>In 2019 Apple added <b>SwiftUI</b>, a newer framework that describes the screen in Swift code alone. The course books teach UIKit, and many apps still use it.</p>
+</topic>
+
+<topic title="Model, View, Controller">
+<p class="lead">In a restaurant, the cook prepares food, the table shows it, and the waiter carries messages between them. The cook never walks to the table. MVC divides an app in the same way.</p>
+<figure><svg class="dia" viewBox="0 0 720 230" role="img" aria-label="The controller stands between the model and the view and passes messages both ways">
+<use href="#database" x="50" y="50" width="84" height="84"/><text x="92" y="160" text-anchor="middle" class="b">Model</text><text x="92" y="182" text-anchor="middle" class="sm">data and rules</text><text x="92" y="202" text-anchor="middle" class="sm">count = 5</text>
+<path class="line" d="M272 78H152m8-7-8 7 8 7M152 108h120m-8-7 8 7-8 7"/><text x="212" y="64" text-anchor="middle" class="sm">change the data</text><text x="212" y="132" text-anchor="middle" class="sm">data has changed</text>
+<rect class="fill" x="286" y="52" width="148" height="80" rx="12"/><text x="360" y="98" text-anchor="middle" class="b">Controller</text><text x="360" y="160" text-anchor="middle" class="sm">UIViewController</text><text x="360" y="182" text-anchor="middle" class="sm">decides what to do</text>
+<path class="line" d="M448 78h120m-8-7 8 7-8 7M568 108H448m8-7-8 7 8 7"/><text x="508" y="64" text-anchor="middle" class="sm">show new text</text><text x="508" y="132" text-anchor="middle" class="sm">button tapped</text>
+<use href="#phone" x="586" y="50" width="84" height="84"/><text x="628" y="160" text-anchor="middle" class="b">View</text><text x="628" y="182" text-anchor="middle" class="sm">label and button</text></svg><figcaption>There is no arrow between the model and the view. Every message passes through the controller.</figcaption></figure>
+<ul><li><b>Model:</b> the data and the rules for it. It knows nothing about the screen.</li><li><b>View:</b> what the user sees and touches. It keeps no data of its own.</li><li><b>Controller:</b> receives the user's action, updates the model, then updates the view.</li></ul>
+<p>The gain is freedom to change. You can redesign the view and leave the model alone. You can also test the model without a screen.</p>
+<box type="mistake"><p>Do not write database or calculation code inside the view controller only because it is easy. The controller grows too large, and people joke that MVC then means "massive view controller". Data rules belong in the model.</p></box>
+<check><q>In a counter app, which part stores the number, which part shows it and which part reacts to the tap?</q><a>The model stores the number. The view (a label) shows it. The controller reacts to the tap, changes the model and updates the label.</a></check>
+</topic>
+
+<topic title="App states">
+<p class="lead">An app is not simply open or closed. Between these two there are steps, and the system decides how much CPU time the app gets at each step.</p>
+<figure><svg class="dia" viewBox="0 0 720 366" role="img" aria-label="iOS app states: not running, inactive, active, background, suspended and the moves between them">
+<rect class="box" x="216" y="10" width="494" height="124" rx="14"/><text x="694" y="36" text-anchor="end" class="b">On the screen</text>
+<rect class="box" x="216" y="194" width="494" height="124" rx="14"/><text x="236" y="304" class="b">Not on the screen</text>
+<rect class="c4" x="10" y="138" width="140" height="52" rx="10"/><text x="80" y="169" text-anchor="middle" class="ong">Not running</text>
+<rect class="c1" x="236" y="56" width="150" height="52" rx="10"/><text x="311" y="87" text-anchor="middle" class="ong">Inactive</text>
+<rect class="solid" x="536" y="56" width="150" height="52" rx="10"/><text x="611" y="87" text-anchor="middle" class="b onsolid">Active</text>
+<rect class="c0" x="236" y="214" width="150" height="52" rx="10"/><text x="311" y="245" text-anchor="middle" class="ong">Background</text>
+<rect class="c3" x="536" y="214" width="150" height="52" rx="10"/><text x="611" y="245" text-anchor="middle" class="ong">Suspended</text>
+<path class="line" d="M80 132V82h150m-8-7 8 7-8 7"/><text x="150" y="70" text-anchor="middle" class="sm">launch</text>
+<path class="line" d="M392 74h138m-8-7 8 7-8 7M530 94H392m8-7-8 7 8 7"/><text x="461" y="62" text-anchor="middle" class="sm">ready</text><text x="461" y="118" text-anchor="middle" class="sm">a call comes in</text>
+<path class="line" d="M296 114v94m-7-8 7 8 7-8M326 208v-94m-7 8 7-8 7 8"/><text x="284" y="169" text-anchor="end" class="sm">hidden</text><text x="340" y="169" class="sm">opened again</text>
+<path class="line" d="M392 232h138m-8-7 8 7-8 7M530 252H392m8-7-8 7 8 7"/><text x="461" y="220" text-anchor="middle" class="sm">no work left</text><text x="461" y="276" text-anchor="middle" class="sm">woken up</text>
+<path class="line" d="M611 272v82H80V196m-7 8 7-8 7 8"/><text x="340" y="343" text-anchor="middle" class="sm">removed from memory, with no warning</text></svg><figcaption>Every launch passes through inactive to active. A suspended app can be removed at any moment.</figcaption></figure>
+<table><thead><tr><th>State</th><th>Meaning</th></tr></thead><tbody>
+<tr><th>Not running</th><td>Not started, or ended</td></tr>
+<tr><th>Inactive</th><td>On the screen but receives no touches, for example during a call alert</td></tr>
+<tr><th>Active</th><td>On the screen and in use</td></tr>
+<tr><th>Background</th><td>Not on the screen but still runs code for a short time</td></tr>
+<tr><th>Suspended</th><td>In memory but runs no code</td></tr></tbody></table>
+<p>So save the user's work when the app enters the background. After suspension you may get no other chance.</p>
+<box type="example"><p>You are filling in a form and press Home. The app is inactive for a moment, then in the background, where it saves the form. Seconds later it is suspended. If you open a heavy game now, iOS may remove the suspended app to free memory.</p></box>
+<check><q>What is the main difference between background and suspended?</q><a>In the background the app still runs code. When suspended it stays in memory but runs no code.</a></check>
+</topic>
+
+<topic title="The sandbox">
+<p class="lead">Each student in a hostel has a locked room. You can arrange your own room freely, but you cannot open your neighbour's door. For shared things, you ask the warden.</p>
+<p>In iOS every app is installed in its own private area, called its <b>sandbox</b>. The app can read and write only there. It cannot open the files of another app or change the system.</p>
+<figure><ul class="tree"><li><b>Sandbox of one app</b><ul><li><b>App bundle:</b> code, images, read only</li><li><b>Documents:</b> files the user made, backed up</li><li><b>Library:</b> settings and caches</li><li><b>tmp:</b> short-lived files, may be deleted</li></ul></li></ul><figcaption>An app sees these folders and no others.</figcaption></figure>
+<p>For shared things such as photos, contacts, camera or location, the app must ask, and the user decides. If one app is attacked, the damage stays inside its sandbox. Android also isolates apps: each gets its own Linux user ID.</p>
+</topic>
+
+<recap><li>iOS layers from top to bottom: Cocoa Touch, Media, Core Services, Core OS.</li><li>UIKit is in Cocoa Touch, AVFoundation in Media, Foundation and Core Data in Core Services.</li><li>A framework packs a library with its resources for one kind of job.</li><li>In MVC the controller stands between the model and the view.</li><li>App states: not running, inactive, active, background, suspended.</li><li>A suspended app is in memory but runs no code, and it can be removed without warning.</li><li>The sandbox lets an app use only its own files. Shared data needs permission.</li></recap>
+
+<mcq><q>Which is the top layer of the iOS architecture?</q><a>Cocoa Touch</a><a>Core Services</a><a>Core OS</a><a>Media</a><why>Cocoa Touch holds UIKit and touch handling, which are closest to the user.</why></mcq>
+<mcq><q>Core Location belongs to which layer?</q><a>Core Services</a><a>Media</a><a>Cocoa Touch</a><a>Core OS</a><why>Location is a basic service with no picture of its own, so it sits in Core Services.</why></mcq>
+<mcq><q>In MVC, which part talks to both of the others?</q><a>Controller</a><a>Model</a><a>View</a><a>Delegate</a><why>The controller passes user actions to the model and results to the view.</why></mcq>
+<mcq><q>An app is in memory but runs no code. What is its state?</q><a>Suspended</a><a>Background</a><a>Inactive</a><a>Not running</a><why>A background app still runs code for a short time. A suspended one does not.</why></mcq>
+<mcq><q>What does the sandbox prevent?</q><a>One app reading another app's private files</a><a>An app from using its own Documents folder</a><a>A user from installing two apps</a><a>An app from showing a map</a><why>Every app is limited to its own area, which protects the user's data.</why></mcq>
+<mcq><q>A developer wants a normal button. By Apple's advice, which should be used?</q><a>UIKit, because it is the highest layer that does the job</a><a>Core Graphics, because it is faster to write</a><a>Core OS, because it is close to the hardware</a><a>Core Data, because it keeps the button</a><why>Start at the highest layer. It needs less code and gives standard behaviour.</why></mcq>
+
+<short marks="4"><q>List the four layers of iOS and name one framework or service in each.</q><ul><li>Cocoa Touch: UIKit.</li><li>Media: AVFoundation.</li><li>Core Services: Core Location.</li><li>Core OS: Core Bluetooth, along with kernel and security services.</li></ul></short>
+<short marks="3"><q>What is a framework in iOS? Give two examples.</q><p>A framework is a package that contains a code library, its headers and its resources for one kind of job. An app imports it to reuse ready code. UIKit builds the user interface, and MapKit shows maps.</p></short>
+<short marks="3"><q>Explain the difference between the inactive and background states.</q><p>An inactive app is still on the screen but receives no touch events, for example when a call alert appears. A background app is no longer on the screen but still runs code for a short time, for example to save data. Inactive is the short step between active and background.</p></short>
+<short marks="3"><q>What is the iOS app sandbox and why is it used?</q><p>The sandbox is the private area in which an app is installed and stores its files. The app cannot read other apps' files or change the system. It is used for security and privacy, because an attacked app cannot harm the rest of the phone.</p></short>
+<short marks="3"><q>What are IBOutlet and IBAction?</q><p>An IBOutlet connects a variable in the view controller to a view in the interface file, so code can change the view. An IBAction connects an event of a view, such as a button tap, to a method, so the view can call the code.</p></short>
+
+<long marks="10"><q>Explain the architecture of iOS with a diagram. Compare it briefly with the Android architecture.</q><plan><li>One line on iOS and its layered design.</li><li>Draw four layers, Cocoa Touch on top.</li><li>Explain each layer: purpose and two examples.</li><li>Compare with Android in a small table.</li></plan>
+<p>iOS is Apple's operating system for the iPhone. It is built in four layers. Upper layers are easier to use and rely on the lower ones.</p>
+<figure><ol class="layers"><li><b>Cocoa Touch</b><span>UIKit, MapKit, gestures, notifications</span></li><li><b>Media</b><span>Core Graphics, Core Animation, AVFoundation</span></li><li><b>Core Services</b><span>Foundation, Core Data, Core Location</span></li><li><b>Core OS</b><span>kernel, files, security, power</span></li></ol><figcaption>The four layers of iOS above the hardware.</figcaption></figure>
+<ul><li><b>Cocoa Touch</b> builds the user interface and handles touch. Every app uses it.</li><li><b>Media</b> gives graphics, animation, audio and video.</li><li><b>Core Services</b> gives basic services for data, location and network.</li><li><b>Core OS</b> manages memory, processes, files and security, and talks to the hardware.</li></ul>
+<table><thead><tr><th></th><th>iOS</th><th>Android</th></tr></thead><tbody><tr><th>Kernel</th><td>XNU (Darwin)</td><td>Linux</td></tr><tr><th>UI classes</th><td>UIKit in Cocoa Touch</td><td>View System in the framework</td></tr><tr><th>App code runs as</th><td>Native machine code</td><td>.dex code on ART</td></tr><tr><th>App isolation</th><td>Sandbox</td><td>Own Linux user ID and process</td></tr></tbody></table>
+<p>Both systems are layered and both isolate apps. The main difference is that iOS supports only Apple hardware, so it needs no public layer for many hardware makers like the Android HAL.</p></long>
+
+<card><q>iOS layers, top to bottom</q><a>Cocoa Touch, Media, Core Services, Core OS.</a></card>
+<card><q>UIKit</q><a>The Cocoa Touch framework for windows, views and touch.</a></card>
+<card><q>Foundation</q><a>The framework for strings, dates, collections, files and web requests.</a></card>
+<card><q>MVC</q><a>A design that separates data (model), screen (view) and logic between them (controller).</a></card>
+<card><q>Five iOS app states</q><a>Not running, inactive, active, background, suspended.</a></card>
+<card><q>Suspended</q><a>The app is in memory but runs no code.</a></card>
+<card><q>Sandbox</q><a>The private area of one app, closed to all other apps.</a></card>
+<card><q>IBOutlet</q><a>A link from code to a view, so that code can change the view.</a></card>
+<card><q>IBAction</q><a>A link from a user event to a method in the code.</a></card>
+<card><q>Xcode</q><a>Apple's IDE for iOS apps. It runs on a Mac.</a></card>

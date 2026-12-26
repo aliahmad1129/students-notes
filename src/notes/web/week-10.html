@@ -1,0 +1,176 @@
+<title>SOAP, REST, WML and XSL</title>
+<bigidea>Programs also need to use the Web, not only people. SOAP and REST are two ways for programs to talk. WML and XSL show XML at work in two other jobs: pages for old phones and changing data into pages.</bigidea>
+<before>In week 7 you learned to write XML with namespaces. In week 8 you met WAP and heard about WML. This week uses both.</before>
+<goals><li>draw and write a SOAP message</li><li>explain REST and its constraints</li><li>match HTTP methods with create, read, update and delete</li><li>write a WML deck with two cards</li><li>use XSLT to change XML into HTML</li></goals>
+
+<topic title="SOAP: an envelope for programs" covers="SOAP">
+<p class="lead">When an office sends an official letter, it uses an envelope, a cover note for the clerk and the letter itself. SOAP packs a message between two programs in the same way.</p>
+<p>A <b>web service</b> is a function on a server that other programs can call through web protocols. <b>SOAP</b> is a protocol for these calls. Every message is an XML document. The name first meant Simple Object Access Protocol, but since version 1.2 it is only a name.</p>
+<figure><svg class="dia" viewBox="0 0 720 236" role="img" aria-label="A SOAP envelope holds an optional header and a compulsory body, and the body may hold a fault">
+<use href="#mail" x="40" y="60" width="100" height="100"/><text x="90" y="178" text-anchor="middle" class="b">HTTP POST</text><text x="90" y="198" text-anchor="middle" class="sm">usually carries it</text><path class="line" d="M162 110H214M206 102l8 8-8 8"/>
+<rect class="fill" x="226" y="10" width="480" height="216" rx="14"/><text x="244" y="36" class="b">Envelope</text><text x="330" y="36" class="sm">the root element, compulsory</text>
+<rect class="c1" x="244" y="50" width="444" height="58" rx="10"/><text x="466" y="75" text-anchor="middle" class="b ong">Header</text><text x="466" y="95" text-anchor="middle" class="ong">optional: login, transaction number</text>
+<rect class="c0" x="244" y="118" width="444" height="94" rx="10"/><text x="262" y="146" class="b ong">Body</text><text x="262" y="170" class="ong">compulsory: the call or</text><text x="262" y="192" class="ong">the answer</text><rect class="box" x="490" y="134" width="180" height="62" rx="10"/><text x="580" y="161" text-anchor="middle" class="b">Fault</text><text x="580" y="181" text-anchor="middle" class="sm">only if there is an error</text></svg><figcaption>The parts of a SOAP message. Only the envelope and the body must always be there.</figcaption></figure>
+<p>Here is a complete request. A program asks for the grade of one student:</p>
+<pre><code>POST /grades HTTP/1.1
+Host: api.example.com
+Content-Type: application/soap+xml; charset=utf-8
+Content-Length: 351
+
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;env:Envelope xmlns:env="http://www.w3.org/2003/05/soap-envelope"&gt;
+  &lt;env:Header&gt;
+    &lt;a:token xmlns:a="http://example.com/auth"&gt;x7Kd9&lt;/a:token&gt;
+  &lt;/env:Header&gt;
+  &lt;env:Body&gt;
+    &lt;g:GetGrade xmlns:g="http://example.com/grades"&gt;
+      &lt;g:studentId&gt;s101&lt;/g:studentId&gt;
+    &lt;/g:GetGrade&gt;
+  &lt;/env:Body&gt;
+&lt;/env:Envelope&gt;</code></pre>
+<p>The answer comes back in another envelope, for example with <code>&lt;g:grade&gt;A&lt;/g:grade&gt;</code> in its body. SOAP uses HTTP most often, but it can also travel over SMTP and other protocols. A SOAP body can be used in two styles. In <b>RPC style</b> it looks like a function call with its arguments, as above. In <b>document style</b> it carries a complete business document, such as an order form.</p>
+<p>If something goes wrong, for example the student does not exist, the body carries a <b>Fault</b>. A fault has a <b>code</b>, which says whose mistake it was (Sender or Receiver in SOAP 1.2), and a <b>reason</b> in words that people can read.</p>
+<box type="exam"><p><b>SOAP</b> is an XML-based protocol for exchanging structured messages between programs. A message has a root <b>Envelope</b>, an optional <b>Header</b>, a compulsory <b>Body</b> and, in case of an error, a <b>Fault</b> inside the body.</p></box>
+<check><q>Where would you put a security token, and where the student number that you ask about?</q><a>The token goes in the Header, because it is information about the message. The student number goes in the Body, because it is part of the call.</a></check>
+</topic>
+
+<topic title="REST: use HTTP as it is" covers="REST">
+<p class="lead">SOAP puts its own envelope inside HTTP. REST asks, "Why? HTTP already has addresses, methods and status codes. Let us just use them."</p>
+<p><b>REST</b> means <b>Representational State Transfer</b>. It is an <b>architectural style</b>, not a protocol. Roy Fielding described it in 2000. In REST everything is a <b>resource</b> with its own URL. The client gets a <b>representation</b> of it, often JSON or XML, and uses HTTP methods to act on it:</p>
+<table><thead><tr><th>Job</th><th>Method</th><th>Example</th><th>Usual answer</th></tr></thead><tbody>
+<tr><th>Create</th><td>POST</td><td>POST /students</td><td>201 Created</td></tr>
+<tr><th>Read</th><td>GET</td><td>GET /students/101</td><td>200 OK</td></tr>
+<tr><th>Update</th><td>PUT</td><td>PUT /students/101</td><td>200 or 204</td></tr>
+<tr><th>Delete</th><td>DELETE</td><td>DELETE /students/101</td><td>204 No Content</td></tr></tbody></table>
+<p>Here is a full exchange. There is no envelope. The status code itself says that all went well.</p>
+<pre><code>GET /students/101 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 34
+
+{"id":101,"name":"Sana","gpa":3.7}</code></pre>
+<p>REST has six <b>constraints</b>, that is, design rules:</p>
+<ol><li><b>Client-server:</b> user interface and data are separate.</li><li><b>Stateless:</b> each request carries everything the server needs. The server keeps no memory of the client's last request.</li><li><b>Cacheable:</b> a response says whether it may be cached.</li><li><b>Uniform interface:</b> all resources are used in the same way, by URL and standard methods.</li><li><b>Layered system:</b> proxies and gateways may stand in the middle.</li><li><b>Code on demand:</b> the server may send scripts. This one is optional.</li></ol>
+<box type="trick"><p>Client-server, Stateless, Cacheable, Uniform, Layered, Code: "<b>C</b>lever <b>S</b>tudents <b>C</b>an <b>U</b>se <b>L</b>ibraries <b>C</b>arefully".</p></box>
+<table><thead><tr><th></th><th>SOAP</th><th>REST</th></tr></thead><tbody>
+<tr><th>What it is</th><td>A protocol</td><td>An architectural style</td></tr>
+<tr><th>Data format</th><td>XML only</td><td>JSON, XML, HTML, text</td></tr>
+<tr><th>URL shows</th><td>One service address, action in the message</td><td>One address for each resource</td></tr>
+<tr><th>Message size</th><td>Larger</td><td>Smaller</td></tr>
+<tr><th>Good for</th><td>Strict contracts, message security</td><td>Web and mobile apps, public APIs</td></tr></tbody></table>
+<box type="mistake"><p>Do not put verbs in REST addresses. <code>GET /deleteStudent?id=101</code> is wrong. The URL names the thing, and the method names the action: <code>DELETE /students/101</code>.</p></box>
+<check><q>Write the REST request that lists all books, and the one that removes book 7.</q><a>GET /books and DELETE /books/7.</a></check>
+</topic>
+
+<topic title="WML: decks and cards" covers="WML">
+<p class="lead">A slow network makes every page visit painful. So why not send several small screens in one file? That is the idea of WML.</p>
+<p><b>WML</b> is the <b>Wireless Markup Language</b> of WAP 1.x, for the first phones with web access. One WML file is a <b>deck</b>. A deck holds one or more <b>cards</b>, and a card is about one screen of content. The phone loads the whole deck once. Then moving from card to card needs no network.</p>
+<figure><svg class="dia" viewBox="0 0 720 224" role="img" aria-label="A deck with two cards, a link goes to the second card and the back key returns">
+<use href="#phone" x="30" y="44" width="100" height="100"/><text x="80" y="162" text-anchor="middle" class="b">Phone</text><text x="80" y="182" text-anchor="middle" class="sm">loads the deck once</text>
+<rect class="fill" x="190" y="10" width="520" height="196" rx="16"/><text x="208" y="34" class="b">Deck</text><text x="256" y="34" class="sm">one WML file</text>
+<rect class="box" x="212" y="50" width="180" height="136" rx="10"/><rect class="box" x="512" y="50" width="180" height="136" rx="10"/>
+<text x="302" y="80" text-anchor="middle" class="b">card id="home"</text><text x="302" y="112" text-anchor="middle">Welcome.</text><text x="302" y="138" text-anchor="middle">Fees</text><path class="thin" d="M284 143H320"/>
+<text x="602" y="80" text-anchor="middle" class="b">card id="fees"</text><text x="602" y="112" text-anchor="middle">Last date:</text><text x="602" y="134" text-anchor="middle">15 March</text>
+<path class="line" d="M398 98H506M498 90l8 8-8 8"/><text x="452" y="86" text-anchor="middle" class="sm">#fees</text><path class="line" d="M506 146H398M406 138l-8 8 8 8"/><text x="452" y="168" text-anchor="middle" class="sm">Back</text></svg><figcaption>One download, two screens. The link #fees moves inside the deck, so the phone does not contact the server.</figcaption></figure>
+<pre><code>&lt;?xml version="1.0"?&gt;
+&lt;!DOCTYPE wml PUBLIC "-//WAPFORUM//DTD WML 1.1//EN"
+  "http://www.wapforum.org/DTD/wml_1.1.xml"&gt;
+&lt;wml&gt;
+  &lt;card id="home" title="Uni Info"&gt;
+    &lt;p&gt;Welcome.&lt;br/&gt;
+      &lt;a href=&quot;#fees"&gt;Fees&lt;/a&gt;&lt;/p&gt;
+  &lt;/card&gt;
+  &lt;card id="fees" title="Fees"&gt;
+    &lt;p&gt;Last date: 15 March&lt;/p&gt;
+    &lt;do type="prev" label="Back"&gt;&lt;prev/&gt;&lt;/do&gt;
+  &lt;/card&gt;
+&lt;/wml&gt;</code></pre>
+<p>Text must be inside <code>&lt;p&gt;</code>. The <code>&lt;do&gt;</code> element connects an action to a phone key, and <code>&lt;prev/&gt;</code> goes back. WML also has variables, written <code>$(name)</code>, which cards can share. Its small script language is <b>WMLScript</b>.</p>
+<p>WML is no longer used. Phones moved to XHTML MP and then to HTML5.</p>
+<check><q>A deck has five cards. How many times does the phone contact the server while the user visits all five?</q><a>Once, to load the deck. The other moves happen inside the phone.</a></check>
+</topic>
+
+<topic title="XSL: from XML to a page" covers="XSL">
+<p class="lead">You have a list of marks in XML. The teacher wants an HTML list, and the office wants a printed report. You do not type the data twice. You write rules that change its form.</p>
+<p><b>XSL</b> is the <b>eXtensible Stylesheet Language</b>. It has three parts:</p>
+<ul><li><b>XSLT</b> changes one XML document into another form, such as HTML, text or other XML.</li><li><b>XPath</b> selects parts of the document, like a path to a folder.</li><li><b>XSL-FO</b> describes printed pages, for example for PDF.</li></ul>
+<figure><svg class="dia" viewBox="0 0 720 212" role="img" aria-label="The XSLT processor takes the XML data and the stylesheet and makes an HTML page">
+<use href="#document" x="60" y="8" width="60" height="60"/><text x="90" y="86" text-anchor="middle" class="sm">marks.xml (data)</text><use href="#document" x="60" y="112" width="60" height="60"/><text x="90" y="190" text-anchor="middle" class="sm">list.xsl (rules)</text><use href="#gear" x="318" y="52" width="84" height="84"/><text x="360" y="154" text-anchor="middle" class="b">XSLT processor</text><text x="360" y="174" text-anchor="middle" class="sm">applies the templates</text><use href="#browser" x="578" y="52" width="84" height="84"/><text x="620" y="154" text-anchor="middle" class="b">Result</text><text x="620" y="174" text-anchor="middle" class="sm">HTML page</text>
+<path class="line" d="M140 42L300 82M290.3 87.8L300.0 82.0L294.2 72.3"/><path class="line" d="M140 142L300 108M293.8 117.5L300.0 108.0L290.5 101.8"/><path class="line" d="M424 95H560M552 87l8 8-8 8"/></svg><figcaption>The data and the rules are separate files. With another stylesheet, the same data becomes a different output.</figcaption></figure>
+<p>The data:</p>
+<pre><code>&lt;marks&gt;
+  &lt;student&gt;&lt;name&gt;Ali&lt;/name&gt;&lt;gpa&gt;3.1&lt;/gpa&gt;&lt;/student&gt;
+  &lt;student&gt;&lt;name&gt;Sana&lt;/name&gt;&lt;gpa&gt;3.7&lt;/gpa&gt;&lt;/student&gt;
+&lt;/marks&gt;</code></pre>
+<p>The stylesheet:</p>
+<pre><code>&lt;xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"&gt;
+  &lt;xsl:template match="/"&gt;
+    &lt;ul&gt;
+      &lt;xsl:for-each select="marks/student"&gt;
+        &lt;xsl:sort select="gpa" order="descending"/&gt;
+        &lt;li&gt;
+          &lt;xsl:value-of select="name"/&gt;:
+          &lt;xsl:value-of select="gpa"/&gt;
+        &lt;/li&gt;
+      &lt;/xsl:for-each&gt;
+    &lt;/ul&gt;
+  &lt;/xsl:template&gt;
+&lt;/xsl:stylesheet&gt;</code></pre>
+<p>The result, without the extra spaces: <code>&lt;ul&gt;&lt;li&gt;Sana: 3.7&lt;/li&gt;&lt;li&gt;Ali: 3.1&lt;/li&gt;&lt;/ul&gt;</code></p>
+<ul><li><code>xsl:template match="/"</code> starts at the root of the document.</li><li><code>xsl:for-each</code> repeats for every student.</li><li><code>xsl:sort</code> puts the highest GPA first.</li><li><code>xsl:value-of</code> writes the text of an element.</li></ul>
+<p>The program that does this work is an <b>XSLT processor</b>. It can run on the server or as a separate tool. Old browsers could also run XSLT, but this support is being removed, so today the change is normally made before the page is sent.</p>
+<box type="example"><p>A result office keeps one XML file. One stylesheet makes the web page, another makes the SMS text, and a third makes the notice board list. When a mark is corrected in the XML, all three are made again without editing.</p></box>
+<check><q>In the stylesheet above, what changes if you remove the xsl:sort line?</q><a>The students appear in document order: Ali first, then Sana.</a></check>
+</topic>
+
+<recap><li>A web service is a function that other programs call through web protocols.</li><li>A SOAP message has an Envelope, an optional Header, a Body and possibly a Fault.</li><li>REST is a style that uses resources, URLs and HTTP methods.</li><li>POST creates, GET reads, PUT updates, DELETE deletes.</li><li>The REST constraints: client-server, stateless, cacheable, uniform interface, layered, code on demand.</li><li>A WML file is a deck of cards. The phone loads the deck once.</li><li>XSL has XSLT to transform, XPath to select and XSL-FO to print.</li></recap>
+
+<mcq><q>Which part of a SOAP message is optional?</q><a>Header</a><a>Envelope</a><a>Body</a><a>The root element</a><why>Envelope is the root and Body is compulsory. The header is used only when needed.</why></mcq>
+<mcq><q>What is REST?</q><a>An architectural style that uses HTTP directly</a><a>An XML protocol with a compulsory envelope</a><a>A programming language for mobile phones</a><a>A database that is used by web servers</a><why>REST is a set of design constraints. It is not a protocol or a product.</why></mcq>
+<mcq><q>Which HTTP request follows REST style for reading student 101?</q><a>GET /students/101</a><a>POST /getStudent?id=101</a><a>GET /readStudent/101</a><a>PUT /students/101</a><why>The URL names the resource, and the method GET means read.</why></mcq>
+<mcq><q>In WML, what is a deck?</q><a>One file that contains one or more cards</a><a>One screen that contains one or more keys</a><a>A gateway that connects a phone to HTTP</a><a>A script that runs when a card is opened</a><why>A deck is the unit that is downloaded. Cards are the screens inside it.</why></mcq>
+<mcq><q>Which part of XSL selects nodes in an XML document?</q><a>XPath</a><a>XSL-FO</a><a>XSD</a><a>WSDL</a><why>XSLT uses XPath expressions such as marks/student to find the parts to work on.</why></mcq>
+<mcq><q>A server must remember what a client did in its last request to understand the next one. Which REST constraint is broken?</q><a>Stateless</a><a>Cacheable</a><a>Layered system</a><a>Code on demand</a><why>In REST each request must contain all the information needed to understand it.</why></mcq>
+
+<short marks="3"><q>Draw or list the structure of a SOAP message and explain each part.</q><p>Envelope is the root element and marks the XML as a SOAP message. Header is optional and carries extra information such as login data. Body is compulsory and contains the call or the answer. Fault appears inside the body when an error occurs, with a code and a reason.</p></short>
+<short marks="4"><q>Give four differences between SOAP and REST.</q><p>1. SOAP is a protocol, and REST is an architectural style. 2. SOAP uses only XML, but REST can use JSON, XML or text. 3. SOAP normally uses one service address with the action in the message, while REST gives each resource its own URL and uses HTTP methods. 4. SOAP messages are larger and more formal. REST is lighter and suits web and mobile apps.</p></short>
+<short marks="3"><q>List the six constraints of REST.</q><p>The constraints are client-server, stateless, cacheable, uniform interface, layered system and code on demand. Code on demand is optional. Stateless means that every request has all the information the server needs.</p></short>
+<short marks="3"><q>What is WML? Explain the terms deck and card.</q><p>WML is the Wireless Markup Language, an XML language for pages on early mobile phones in WAP 1.x. A deck is one WML file. It contains one or more cards, and each card is about one screen. The phone downloads the full deck at once, so moving between its cards needs no network.</p></short>
+<short marks="2"><q>Name the three parts of XSL with their uses.</q><p>XSLT transforms XML into HTML, text or other XML. XPath selects parts of an XML document. XSL-FO describes the layout of printed pages, such as PDF.</p></short>
+
+<long marks="10"><q>What is XSLT? Write an XML document of three books and an XSLT stylesheet that shows titles and prices in an HTML table. Explain the main elements.</q><plan><li>Define XSL and XSLT and name the processor.</li><li>Write the XML with one root element.</li><li>Write the stylesheet: template, table, for-each, value-of.</li><li>Explain each xsl element in one line and give the output.</li></plan>
+<p>XSLT is the part of XSL that transforms an XML document into another form, such as HTML. An XSLT processor reads the XML and the stylesheet and writes the result. The data and its presentation stay separate.</p>
+<pre><code>&lt;books&gt;
+  &lt;book&gt;&lt;title&gt;Web Basics&lt;/title&gt;&lt;price&gt;800&lt;/price&gt;&lt;/book&gt;
+  &lt;book&gt;&lt;title&gt;Learn XML&lt;/title&gt;&lt;price&gt;650&lt;/price&gt;&lt;/book&gt;
+  &lt;book&gt;&lt;title&gt;CSS Guide&lt;/title&gt;&lt;price&gt;500&lt;/price&gt;&lt;/book&gt;
+&lt;/books&gt;</code></pre>
+<pre><code>&lt;xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"&gt;
+  &lt;xsl:template match="/"&gt;
+    &lt;table&gt;
+      &lt;tr&gt;&lt;th&gt;Title&lt;/th&gt;&lt;th&gt;Price&lt;/th&gt;&lt;/tr&gt;
+      &lt;xsl:for-each select="books/book"&gt;
+        &lt;tr&gt;
+          &lt;td&gt;&lt;xsl:value-of select="title"/&gt;&lt;/td&gt;
+          &lt;td&gt;&lt;xsl:value-of select="price"/&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;/xsl:for-each&gt;
+    &lt;/table&gt;
+  &lt;/xsl:template&gt;
+&lt;/xsl:stylesheet&gt;</code></pre>
+<ul><li><b>xsl:stylesheet</b> is the root and gives the version and the XSL namespace.</li><li><b>xsl:template match="/"</b> is the rule for the document root. Its content is written to the output.</li><li><b>xsl:for-each</b> repeats its content for every book found by the XPath books/book.</li><li><b>xsl:value-of</b> writes the text of the selected element.</li></ul><p>The output is a table with a heading row and three rows:</p><table><thead><tr><th>Title</th><th>Price</th></tr></thead><tbody><tr><td>Web Basics</td><td>800</td></tr><tr><td>Learn XML</td><td>650</td></tr><tr><td>CSS Guide</td><td>500</td></tr></tbody></table></long>
+
+<card><q>Web service</q><a>A function on a server that other programs call through web protocols.</a></card>
+<card><q>SOAP</q><a>An XML protocol for messages between programs: envelope, header, body, fault.</a></card>
+<card><q>REST</q><a>An architectural style that uses resources, URLs and HTTP methods.</a></card>
+<card><q>Stateless (REST)</q><a>Each request carries everything the server needs to understand it.</a></card>
+<card><q>Representation</q><a>The form of a resource that is sent, such as JSON or XML.</a></card>
+<card><q>WML deck and card</q><a>A deck is one file. A card is one screen inside it.</a></card>
+<card><q>XSLT</q><a>A language that transforms XML into HTML, text or other XML.</a></card>
+<card><q>XPath</q><a>A path language that selects parts of an XML document.</a></card>
+<card><q>XSL-FO</q><a>The part of XSL that describes printed pages.</a></card>

@@ -1,0 +1,161 @@
+<title>SGML and HTML5</title>
+<bigidea>Markup adds meaning to plain text. SGML gave the rules for making markup languages, and HTML became the most famous one. HTML5 gives you tags that say what each part of a page is.</bigidea>
+<before>In weeks 3 and 4 you saw how a page travels from server to browser. Now you look at the page itself: the language in which it is written, and where that language came from.</before>
+<goals><li>explain what markup is and why SGML was made</li><li>read a small DTD</li><li>describe how SGML, HTML, XML and XHTML are related</li><li>structure a page with HTML5 semantic elements</li><li>build a form with HTML5 input types and checks</li></goals>
+
+<topic title="Markup and SGML" covers="SGML">
+<p class="lead">When a teacher checks your essay, she writes notes on it: "heading", "new paragraph", "make this bold". These notes are not part of the essay. They tell someone how to treat it. That is markup.</p>
+<p><b>Markup</b> is extra text that describes the parts of a document. A <b>tag</b> such as <code>&lt;title&gt;</code> is markup. The words between the tags are the content.</p>
+<p>In the 1960s every printing company had its own codes. A document made for one machine was useless on another. IBM made GML to solve this. It grew into <b>SGML</b>, the <b>Standard Generalized Markup Language</b>, which became an ISO standard in 1986 (ISO 8879).</p>
+<p>SGML has two main ideas:</p>
+<ul><li><b>Describe, do not decorate.</b> Write "this is a chapter title", not "print this in 18 point". The look is decided later, so one document can be printed, shown or read aloud.</li><li><b>Define your own language.</b> SGML has no fixed tags. It is a <b>meta-language</b>, a language for making other markup languages.</li></ul>
+<p>An SGML document has three parts:</p>
+<figure><ol class="flow"><li><b>SGML declaration</b><span>character set and basic settings</span></li><li><b>DTD</b><span>which tags are allowed, and in what order</span></li><li><b>Document instance</b><span>the real text with its tags</span></li></ol><figcaption>The three parts of an SGML document. The DTD is the rule book, and the instance must follow it.</figcaption></figure>
+<box type="exam"><p><b>SGML</b> is an international standard meta-language for defining markup languages. It separates the structure of a document from its presentation. The structure is defined in a <b>Document Type Definition (DTD)</b>. HTML was defined as an application of SGML.</p></box>
+<check><q>Why is SGML called a meta-language?</q><a>It does not give ready tags. It gives the rules with which you create a new markup language such as HTML.</a></check>
+</topic>
+
+<topic title="Reading a DTD">
+<p class="lead">A recipe says "two eggs, then flour, and sugar if you like". A <b>DTD</b> is a recipe for a document. It says which elements must be there, which may be there, and in what order.</p>
+<p>Here is a DTD for a notice board, in SGML style:</p>
+<pre><code>&lt;!ELEMENT notice - - (title, date?, para+)&gt;
+&lt;!ELEMENT title  - - (#PCDATA)&gt;
+&lt;!ELEMENT date   - - (#PCDATA)&gt;
+&lt;!ELEMENT para   - O (#PCDATA)&gt;
+&lt;!ATTLIST notice type (exam|event) "event"&gt;</code></pre>
+<p>Read the first line as: a notice has one title, then an optional date, then one or more paragraphs. <code>#PCDATA</code> means parsed character data, that is, normal text.</p>
+<table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody>
+<tr><th>a, b</th><td>a, then b, in this order</td></tr><tr><th>a | b</th><td>either a or b</td></tr><tr><th>a?</th><td>zero or one time (optional)</td></tr><tr><th>a*</th><td>zero or more times</td></tr><tr><th>a+</th><td>one or more times</td></tr></tbody></table>
+<p>The two marks <code>- O</code> belong to SGML only. The first is for the start tag and the second for the end tag. A dash means the tag is required. The letter O means it may be <b>omitted</b>. That is why old HTML allowed <code>&lt;p&gt;</code> without <code>&lt;/p&gt;</code>. XML removed this freedom.</p>
+<p>The <code>ATTLIST</code> line says that <code>notice</code> has an attribute called <code>type</code>. Its value can be exam or event, and event is used if nothing is written.</p>
+<check><q>With this DTD, is a notice with a title and a date, but no paragraph, allowed?</q><a>No. para+ needs at least one paragraph. The date is the optional part.</a></check>
+</topic>
+
+<topic title="The markup family">
+<p class="lead">SGML is the grandparent. It was powerful but very large, so its children became simpler.</p>
+<figure><svg class="dia" viewBox="0 0 720 306" role="img" aria-label="SGML leads to HTML 4.01 and to XML, XML leads to XHTML, WML, SVG and SOAP, and HTML5 follows HTML 4.01">
+<rect class="solid" x="240" y="10" width="190" height="56" rx="10"/><text x="335" y="34" text-anchor="middle" class="b onsolid">SGML</text><text x="335" y="54" text-anchor="middle" class="onsolid">the meta-language</text>
+<path class="line" d="M290 72L160 120M164.7 109.7L160.0 120.0L170.3 124.7"/><path class="line" d="M380 72L510 120M499.7 124.7L510.0 120.0L505.3 109.7"/>
+<rect class="fill" x="20" y="126" width="220" height="58" rx="10"/><text x="130" y="151" text-anchor="middle" class="b">HTML 4.01</text><text x="130" y="171" text-anchor="middle" class="sm">an application of SGML</text><rect class="fill" x="420" y="126" width="220" height="58" rx="10"/><text x="530" y="151" text-anchor="middle" class="b">XML</text><text x="530" y="171" text-anchor="middle" class="sm">a simpler subset of SGML</text>
+<path class="dash" d="M130 190V234"/><path class="thin" d="M122 226l8 8 8-8"/><rect class="c1" x="20" y="240" width="220" height="58" rx="10"/><text x="130" y="265" text-anchor="middle" class="b ong">HTML5</text><text x="130" y="285" text-anchor="middle" class="ong">its own parsing rules</text>
+<path class="line" d="M490 190L372 234M376.7 223.7L372.0 234.0L382.3 238.7"/><path class="line" d="M516 190L466 234M466.7 222.7L466.0 234.0L477.3 234.7"/><path class="line" d="M544 190L556 234M546.2 228.4L556.0 234.0L561.6 224.2"/><path class="line" d="M570 190L646 234M635.1 236.9L646.0 234.0L643.1 223.1"/>
+<rect class="c0" x="320" y="240" width="90" height="58" rx="10"/><text x="365" y="274" text-anchor="middle" class="b ong">XHTML</text><rect class="c0" x="424" y="240" width="82" height="58" rx="10"/><text x="465" y="274" text-anchor="middle" class="b ong">WML</text><rect class="c0" x="520" y="240" width="78" height="58" rx="10"/><text x="559" y="274" text-anchor="middle" class="b ong">SVG</text><rect class="c0" x="612" y="240" width="84" height="58" rx="10"/><text x="654" y="274" text-anchor="middle" class="b ong">SOAP</text></svg><figcaption>HTML 4.01 was made with SGML. XML is a smaller version of SGML for making new languages, and XHTML is HTML written in XML.</figcaption></figure>
+<ul><li><b>HTML</b> was defined as an SGML application up to version 4.01 (1999). It has a fixed set of tags for web pages.</li><li><b>XML</b> (1998) is a subset of SGML. It keeps the power to define new tags but has short, strict rules.</li><li><b>XHTML</b> (2000) is HTML written again with XML rules.</li><li><b>HTML5</b> has its own parsing rules. It does not use an SGML DTD.</li></ul>
+<box type="mistake"><p>XML did not come from HTML. Both come from SGML. HTML is a <b>language</b> with fixed tags. XML and SGML are <b>meta-languages</b> for making languages.</p></box>
+</topic>
+
+<topic title="HTML5: tags with meaning" covers="HTML5 languages and applications">
+<p class="lead">If every box in a kitchen has the label "box", you must open all of them to find the sugar. Old web pages were like this, full of <code>&lt;div&gt;</code>. HTML5 gives each box a useful name.</p>
+<p>HTML5 became a W3C Recommendation in 2014. Today it is kept as a "living standard" by the WHATWG group, so there is no HTML6. A <b>semantic element</b> is a tag whose name tells the meaning of its content.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="The same page built with div elements and with semantic HTML5 elements">
+<text x="175" y="22" text-anchor="middle" class="b">Before HTML5</text><text x="545" y="22" text-anchor="middle" class="b">With HTML5</text>
+<rect class="box" x="10" y="36" width="330" height="42" rx="10"/><text x="175" y="62" text-anchor="middle" class="b">&lt;div&gt;</text><rect class="box" x="10" y="84" width="330" height="38" rx="10"/><text x="175" y="108" text-anchor="middle" class="b">&lt;div&gt;</text><rect class="box" x="10" y="128" width="216" height="116" rx="10"/><text x="118" y="191" text-anchor="middle" class="b">&lt;div&gt;</text><rect class="box" x="232" y="128" width="108" height="116" rx="10"/><text x="286" y="191" text-anchor="middle" class="b">&lt;div&gt;</text><rect class="box" x="10" y="250" width="330" height="42" rx="10"/><text x="175" y="276" text-anchor="middle" class="b">&lt;div&gt;</text>
+<rect class="c0" x="380" y="36" width="330" height="42" rx="10"/><text x="545" y="62" text-anchor="middle" class="b ong">&lt;header&gt;</text><rect class="c1" x="380" y="84" width="330" height="38" rx="10"/><text x="545" y="108" text-anchor="middle" class="b ong">&lt;nav&gt;</text><rect class="fill" x="380" y="128" width="216" height="116" rx="10"/><text x="396" y="151" class="b">&lt;main&gt;</text><rect class="c2" x="392" y="164" width="192" height="68" rx="10"/><text x="488" y="203" text-anchor="middle" class="b ong">&lt;article&gt;</text><rect class="c3" x="602" y="128" width="108" height="116" rx="10"/><text x="656" y="191" text-anchor="middle" class="b ong">&lt;aside&gt;</text><rect class="c4" x="380" y="250" width="330" height="42" rx="10"/><text x="545" y="276" text-anchor="middle" class="b ong">&lt;footer&gt;</text>
+<path class="line" d="M346 186H374M366 178l8 8-8 8"/></svg><figcaption>Both pages can look the same. On the right, a search engine or a screen reader also knows what each part is.</figcaption></figure>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;CS Department&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;&lt;h1&gt;CS Department&lt;/h1&gt;&lt;/header&gt;
+  &lt;nav&gt;&lt;a href="/news"&gt;News&lt;/a&gt; &lt;a href="/fees"&gt;Fees&lt;/a&gt;&lt;/nav&gt;
+  &lt;main&gt;
+    &lt;article&gt;
+      &lt;h2&gt;Exam dates&lt;/h2&gt;
+      &lt;p&gt;First paper:
+        &lt;time datetime="2026-01-19"&gt;19 January&lt;/time&gt;&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;&lt;p&gt;Contact the office for help.&lt;/p&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>Use <code>&lt;article&gt;</code> for something that makes sense alone, such as a news item. Use <code>&lt;section&gt;</code> for a part of a larger thing, with its own heading. Use <code>&lt;aside&gt;</code> for related but less important content. Use <code>&lt;div&gt;</code> only when no other tag fits.</p>
+<box type="trick"><p>Ask one question: "Could I cut this out and post it alone on a notice board?" If yes, it is an <b>article</b>. If it needs the rest of the page, it is a <b>section</b>.</p></box>
+<check><q>Give two benefits of using nav and main instead of div.</q><a>Screen readers can jump to these parts, and search engines understand the page better. The code is also easier for people to read.</a></check>
+</topic>
+
+<topic title="HTML5 forms">
+<p class="lead">A form is how a user talks back to the server. HTML5 lets the browser check simple mistakes before anything is sent.</p>
+<pre><code>&lt;form action="/register" method="post"&gt;
+  &lt;label for="n"&gt;Name&lt;/label&gt;
+  &lt;input id="n" name="name" type="text" required&gt;
+  &lt;label for="e"&gt;Email&lt;/label&gt;
+  &lt;input id="e" name="email" type="email" required&gt;
+  &lt;label for="s"&gt;Semester&lt;/label&gt;
+  &lt;input id="s" name="sem" type="number" min="1" max="8"&gt;
+  &lt;button type="submit"&gt;Register&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<p><code>action</code> is the URL that receives the data. <code>method</code> is GET or POST. When you press the button, the browser collects each control as <code>name=value</code>:</p>
+<pre><code>name=Sana&amp;email=sana%40example.com&amp;sem=5</code></pre>
+<p>The sign @ became <code>%40</code>, because special characters are encoded.</p>
+<table><thead><tr><th>New in HTML5</th><th>Examples</th></tr></thead><tbody>
+<tr><th>Input types</th><td>email, url, tel, number, range, date, time, color, search</td></tr>
+<tr><th>Checks</th><td>required, min, max, pattern</td></tr>
+<tr><th>Help for the user</th><td>placeholder, autofocus, autocomplete, datalist</td></tr></tbody></table>
+<p>Browser checks help honest users. They are not security. An attacker can send any request without your form, so the server must check everything again.</p>
+<box type="note" title="id is not name"><p><code>id</code> connects the control with its label, CSS and scripts. <code>name</code> is what the server receives. A control without a <code>name</code> is not sent at all.</p></box>
+<check><q>A student types abc in the email box and presses Register. What happens in an HTML5 browser?</q><a>The browser shows an error message and does not send the form, because abc is not in email format.</a></check>
+</topic>
+
+<topic title="More than documents: HTML5 as a platform">
+<p class="lead">Earlier, a page needed a plug-in such as Flash to play a video or draw a game. HTML5 put these abilities in the browser itself.</p>
+<figure><div class="quad"><div><b>Media</b><p>&lt;audio&gt; and &lt;video&gt; play sound and film without a plug-in.</p></div><div><b>Graphics</b><p>&lt;canvas&gt; is a drawing area for scripts. SVG pictures can be placed in the page.</p></div><div><b>Storage</b><p>localStorage keeps data in the browser, even after it is closed.</p></div><div><b>Device and network</b><p>Geolocation, drag and drop, Web Workers and WebSocket.</p></div></div><figcaption>Four groups of HTML5 features. Together they turn the browser into a platform for applications.</figcaption></figure>
+<table><thead><tr><th></th><th>HTML 4.01</th><th>HTML5</th></tr></thead><tbody>
+<tr><th>Doctype</th><td>Long, names a DTD</td><td><code>&lt;!DOCTYPE html&gt;</code></td></tr>
+<tr><th>Based on</th><td>SGML</td><td>Its own parsing rules</td></tr>
+<tr><th>Layout</th><td>div and tables</td><td>Semantic elements</td></tr>
+<tr><th>Audio, video</th><td>Need a plug-in</td><td>Built in</td></tr>
+<tr><th>Removed</th><td>font, center and frames exist</td><td>Not allowed, use CSS</td></tr></tbody></table>
+<box type="example"><p>An online class page can play the lecture with &lt;video&gt;, keep your place with localStorage and show a drawing board with &lt;canvas&gt;. Ten years earlier, each of these needed extra software.</p></box>
+</topic>
+
+<recap><li>Markup describes the parts of a text. A tag is markup, and the words are content.</li><li>SGML (ISO 8879, 1986) is a meta-language. A DTD defines the allowed structure.</li><li>In a DTD, ? is optional, * is zero or more, + is one or more.</li><li>HTML up to 4.01 is an SGML application. XML is a subset of SGML.</li><li>HTML5 semantic elements include header, nav, main, article, section, aside and footer.</li><li>Form data is sent as name=value pairs. The name attribute matters, not the id.</li><li>HTML5 adds input types, audio, video, canvas and local storage.</li></recap>
+
+<mcq><q>SGML is best described as</q><a>a meta-language for defining markup languages</a><a>a scripting language for web browsers</a><a>a protocol for sending web pages</a><a>a style language for printed pages</a><why>SGML has no fixed tags. It gives the rules for defining languages such as HTML.</why></mcq>
+<mcq><q>In a DTD, what does (title, para+) mean?</q><a>One title, then one or more paragraphs</a><a>One title, then zero or more paragraphs</a><a>A title or a paragraph, in any order</a><a>An optional title, then one paragraph</a><why>A comma means order, and + means at least one.</why></mcq>
+<mcq><q>Which language is a simplified subset of SGML?</q><a>XML</a><a>CSS</a><a>HTML5</a><a>JavaScript</a><why>XML kept the power to define tags but removed many options of SGML.</why></mcq>
+<mcq><q>Which HTML5 element is best for a news story that makes sense alone?</q><a>&lt;article&gt;</a><a>&lt;aside&gt;</a><a>&lt;section&gt;</a><a>&lt;span&gt;</a><why>An article is a complete, independent piece. A section is part of something larger.</why></mcq>
+<mcq><q>A text box has id="city" but no name attribute. What reaches the server when the form is sent?</q><a>Nothing for this text box</a><a>city= followed by the typed text</a><a>The typed text without any label</a><a>An error with status code 400</a><why>The browser sends only controls that have a name.</why></mcq>
+<mcq><q>Which statement about HTML5 is correct?</q><a>It does not use an SGML DTD</a><a>It must follow all rules of XML</a><a>It removed all kinds of input types</a><a>It needs a plug-in to play a video</a><why>HTML5 defines its own parsing rules, and its short doctype names no DTD.</why></mcq>
+
+<short marks="3"><q>What is SGML? Name the three parts of an SGML document.</q><p>SGML is the Standard Generalized Markup Language, an ISO standard meta-language for defining markup languages. It describes structure and leaves presentation to other tools. The three parts of a document are the SGML declaration, the Document Type Definition (DTD) and the document instance.</p></short>
+<short marks="2"><q>What is a DTD?</q><p>A Document Type Definition is a set of rules for one type of document. It says which elements and attributes are allowed, their order and how many times they can appear. A document that follows its DTD is called valid.</p></short>
+<short marks="3"><q>What are semantic elements? Give four examples from HTML5.</q><p>Semantic elements have names that describe the meaning of their content. Examples are header, nav, article and footer. They help screen readers, search engines and programmers. A div has no such meaning.</p></short>
+<short marks="4"><q>Write an HTML5 form that takes an email and a birth date and sends them with POST to /join.</q><p>Both controls need a name so that their values are sent. The type attributes let the browser check the values.</p>
+<pre><code>&lt;form action="/join" method="post"&gt;
+  &lt;label for="em"&gt;Email&lt;/label&gt;
+  &lt;input id="em" name="email" type="email" required&gt;
+  &lt;label for="bd"&gt;Birth date&lt;/label&gt;
+  &lt;input id="bd" name="birth" type="date" required&gt;
+  &lt;button type="submit"&gt;Join&lt;/button&gt;
+&lt;/form&gt;</code></pre></short>
+<short marks="3"><q>How are SGML, HTML, XML and XHTML related?</q><p>SGML is the parent meta-language. HTML up to 4.01 is a language defined with SGML. XML is a simpler subset of SGML that is also a meta-language. XHTML is HTML written again under the rules of XML.</p></short>
+
+<long marks="10"><q>Explain the new features of HTML5. Compare HTML5 with HTML 4.01 and write a page that uses semantic elements.</q><plan><li>Introduce HTML5 in two lines.</li><li>List features in groups: semantics, forms, media, graphics, storage.</li><li>Compare with HTML 4.01 in a table.</li><li>Write a short, correct page.</li></plan>
+<p>HTML5 is the present form of the language of web pages. It gives meaning to page parts and brings application features into the browser.</p><ul><li><b>Semantic elements:</b> header, nav, main, article, section, aside, footer.</li><li><b>Forms:</b> types such as email, date and number, and checks such as required and pattern.</li><li><b>Media:</b> audio and video without a plug-in.</li><li><b>Graphics:</b> canvas for drawing with scripts, and inline SVG.</li><li><b>Storage and APIs:</b> localStorage, geolocation and WebSocket.</li></ul><table><thead><tr><th></th><th>HTML 4.01</th><th>HTML5</th></tr></thead><tbody><tr><th>Doctype</th><td>Long, with a DTD</td><td>Short, no DTD</td></tr><tr><th>Structure</th><td>Mostly div</td><td>Semantic elements</td></tr><tr><th>Media</th><td>Plug-ins</td><td>Built in</td></tr><tr><th>Form checks</th><td>Need a script</td><td>Built in for simple checks</td></tr></tbody></table>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;My blog&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;&lt;h1&gt;My blog&lt;/h1&gt;&lt;/header&gt;
+  &lt;nav&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/nav&gt;
+  &lt;main&gt;
+    &lt;article&gt;&lt;h2&gt;First post&lt;/h2&gt;&lt;p&gt;Hello.&lt;/p&gt;&lt;/article&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;&lt;p&gt;Written by Ali&lt;/p&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>The semantic tags do not change the look by themselves. CSS does that. They tell browsers, search engines and screen readers what each part is.</p></long>
+
+<card><q>Markup</q><a>Extra text, such as tags, that describes the parts of a document.</a></card>
+<card><q>SGML</q><a>Standard Generalized Markup Language, a meta-language (ISO 8879, 1986).</a></card>
+<card><q>Meta-language</q><a>A language used to define other languages.</a></card>
+<card><q>DTD</q><a>Document Type Definition: the allowed elements, attributes, order and counts.</a></card>
+<card><q>DTD symbols ? * +</q><a>Zero or one, zero or more, one or more.</a></card>
+<card><q>#PCDATA</q><a>Parsed character data, that is, normal text inside an element.</a></card>
+<card><q>Semantic element</q><a>A tag whose name tells the meaning of its content, such as nav.</a></card>
+<card><q>article and section</q><a>An article makes sense alone. A section is part of something larger.</a></card>
+<card><q>name attribute</q><a>The name under which a form value is sent to the server.</a></card>
+<card><q>canvas</q><a>An HTML5 drawing area that is controlled by a script.</a></card>

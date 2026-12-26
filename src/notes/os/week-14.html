@@ -1,0 +1,166 @@
+<title>Free space management</title>
+<bigidea>When you save a file, the OS must find empty blocks on the disk at once. So it keeps a record of the free blocks. There are four ways to keep it.</bigidea>
+<before>In week 13 you saw how a directory finds a file. Now a new file arrives. This week answers one question: which blocks of the disk are free?</before>
+<goals><li>explain why the OS keeps a free-space list</li><li>read and size a bit vector</li><li>explain linked list, grouping and counting with one example</li><li>compare the four methods</li></goals>
+
+<topic title="Blocks and the free-space list" covers="Free space management">
+<p class="lead">A bus company keeps a chart of empty seats. When you buy a ticket, a seat is marked as taken. When you cancel, it is free again. A disk works the same way.</p>
+<p>The disk is divided into <b>blocks</b> of equal size, for example 4 KB. A file uses one or more blocks. Disk space is limited, so the blocks of deleted files must be used again. To do this, the OS keeps a <b>free-space list</b>.</p>
+<ul><li><b>Create a file:</b> search the list for enough free blocks, give them to the file, and remove them from the list.</li><li><b>Delete a file:</b> add its blocks to the list again.</li></ul>
+<box type="exam"><p>The <b>free-space list</b> records all free disk blocks, that is, blocks not allocated to any file or directory. It can be implemented as a <b>bit vector, linked list, grouping</b> or <b>counting</b>.</p></box>
+<p>In spite of its name, it is not always a list. We will use one small disk for all four methods. It has 16 blocks, and 8 of them are free:</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 190" role="img" aria-label="A disk with 16 blocks. Blocks 2, 3, 4, 8, 9, 10, 11 and 15 are free">
+<rect class="solid" x="16" y="50" width="42" height="56" rx="0"/><text x="37" y="83" text-anchor="middle" class="b onsolid">0</text>
+<rect class="solid" x="59" y="50" width="42" height="56" rx="0"/><text x="80" y="83" text-anchor="middle" class="b onsolid">1</text>
+<rect class="box" x="102" y="50" width="43" height="56" rx="0"/><text x="123.5" y="83" text-anchor="middle" class="b">2</text>
+<rect class="box" x="145" y="50" width="43" height="56" rx="0"/><text x="166.5" y="83" text-anchor="middle" class="b">3</text>
+<rect class="box" x="188" y="50" width="43" height="56" rx="0"/><text x="209.5" y="83" text-anchor="middle" class="b">4</text>
+<rect class="solid" x="231" y="50" width="42" height="56" rx="0"/><text x="252" y="83" text-anchor="middle" class="b onsolid">5</text>
+<rect class="solid" x="274" y="50" width="42" height="56" rx="0"/><text x="295" y="83" text-anchor="middle" class="b onsolid">6</text>
+<rect class="solid" x="317" y="50" width="42" height="56" rx="0"/><text x="338" y="83" text-anchor="middle" class="b onsolid">7</text>
+<rect class="box" x="360" y="50" width="43" height="56" rx="0"/><text x="381.5" y="83" text-anchor="middle" class="b">8</text>
+<rect class="box" x="403" y="50" width="43" height="56" rx="0"/><text x="424.5" y="83" text-anchor="middle" class="b">9</text>
+<rect class="box" x="446" y="50" width="43" height="56" rx="0"/><text x="467.5" y="83" text-anchor="middle" class="b">10</text>
+<rect class="box" x="489" y="50" width="43" height="56" rx="0"/><text x="510.5" y="83" text-anchor="middle" class="b">11</text>
+<rect class="solid" x="532" y="50" width="42" height="56" rx="0"/><text x="553" y="83" text-anchor="middle" class="b onsolid">12</text>
+<rect class="solid" x="575" y="50" width="42" height="56" rx="0"/><text x="596" y="83" text-anchor="middle" class="b onsolid">13</text>
+<rect class="solid" x="618" y="50" width="42" height="56" rx="0"/><text x="639" y="83" text-anchor="middle" class="b onsolid">14</text>
+<rect class="box" x="661" y="50" width="43" height="56" rx="0"/><text x="682.5" y="83" text-anchor="middle" class="b">15</text>
+<rect class="solid" x="200" y="132" width="24" height="24" rx="0"/>
+<text x="232" y="149" class="sm">used by a file</text>
+<rect class="box" x="400" y="132" width="24" height="24" rx="0"/>
+<text x="432" y="149" class="sm">free</text>
+</svg>
+<figcaption>Our example disk. The free blocks are 2, 3, 4, 8, 9, 10, 11 and 15.</figcaption></figure>
+<check><q>A file with 3 blocks is deleted from this disk. How many free blocks are there now?</q><a>8 + 3 = 11.</a></check>
+</topic>
+
+<topic title="How files use the blocks">
+<p class="lead">To judge a method, you must know how files take blocks. There are three ways, called <b>allocation methods</b>.</p>
+<table><thead><tr><th>Method</th><th>Idea</th><th>Good side</th><th>Bad side</th></tr></thead><tbody>
+<tr><th>Contiguous</th><td>All blocks side by side</td><td>Fast reading</td><td>External fragmentation, hard to grow</td></tr>
+<tr><th>Linked</th><td>Each block points to the next</td><td>Any free block can be used</td><td>Only sequential access is fast</td></tr>
+<tr><th>Indexed</th><td>One index block holds all the pointers</td><td>Direct access, no external fragmentation</td><td>The index block uses space</td></tr></tbody></table>
+<p>Contiguous allocation needs several free blocks <b>in a row</b>. Linked and indexed allocation can use any free blocks. So a free-space method that shows rows of free blocks is more useful for contiguous allocation.</p>
+</topic>
+
+<topic title="Method 1: bit vector">
+<p class="lead">Use one bit for each block. It is like a row of small lamps: lamp on means that the block is free.</p>
+<p>In a <b>bit vector</b>, or <b>bitmap</b>, bit number i belongs to block i. If the block is <b>free</b>, the bit is <b>1</b>. If it is <b>allocated</b>, the bit is <b>0</b>.</p>
+<table class="cells"><thead><tr><th>Blocks</th><th>0 to 3</th><th>4 to 7</th><th>8 to 11</th><th>12 to 15</th></tr></thead><tbody>
+<tr><td>Bits</td><td class="a">0 0 1 1</td><td class="b">1 0 0 0</td><td class="a">1 1 1 1</td><td class="b">0 0 0 1</td></tr></tbody></table>
+<p>The bit vector of our disk is <b>0011 1000 1111 0001</b>. Four ones in a row are easy to see, so it is easy to find blocks that lie together.</p>
+<p>To find the <b>first free block</b>, the CPU checks one word (a group of bits) at a time and skips the words that are 0:</p>
+<p><b>block number = (bits per word) × (number of 0-value words) + offset of the first 1 bit</b></p>
+<p>Example with words of 8 bits: 00000000 00000000 00010100. Two words are 0, and the first 1 in the third word is at offset 3. So the block is 8 × 2 + 3 = <b>19</b>.</p>
+<p><b>Size of the bitmap</b> = disk size ÷ block size, in bits. For a 16 GB disk with 4 KB blocks:</p>
+<ul><li>2<sup>34</sup> ÷ 2<sup>12</sup> = 2<sup>22</sup> blocks, so 2<sup>22</sup> bits are needed.</li><li>2<sup>22</sup> ÷ 8 = 2<sup>19</sup> bytes = <b>512 KB</b>.</li></ul>
+<p>For a 1 TB disk with 4 KB blocks it is 32 MB. The bitmap is fast only if it is kept completely in main memory.</p>
+<box type="note"><p>Silberschatz uses 1 for free and 0 for allocated. Some other books and systems use the opposite. In the exam, write in one line which one you use.</p></box>
+<check><q>A disk of 1 GB (2^30 bytes) has blocks of 1 KB. How large is its bitmap?</q><a>2<sup>30</sup> ÷ 2<sup>10</sup> = 2<sup>20</sup> bits = 2<sup>17</sup> bytes = 128 KB.</a></check>
+</topic>
+
+<topic title="Method 2: linked list">
+<p class="lead">In a treasure hunt, each note tells you where the next note is. The free blocks can do the same.</p>
+<p>Each free block stores the number of the <b>next free block</b>. The OS keeps only a pointer to the first one, the <b>head</b>. No extra space is needed, because the free blocks are empty anyway.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 130" role="img" aria-label="A chain from the head through free blocks 2, 3, 4, 8, 9, 10, 11 and 15">
+<rect class="solid" x="8" y="44" width="64" height="44" rx="10"/><text x="40" y="71" text-anchor="middle" class="b onsolid">head</text>
+<path class="line" d="M74 66L98 66M90.2 58.2L98 66L90.2 73.8"/>
+<rect class="fill" x="102" y="44" width="50" height="44" rx="10"/><text x="127" y="71" text-anchor="middle" class="b">2</text>
+<path class="line" d="M154 66L178 66M170.2 58.2L178 66L170.2 73.8"/>
+<rect class="fill" x="182" y="44" width="50" height="44" rx="10"/><text x="207" y="71" text-anchor="middle" class="b">3</text>
+<path class="line" d="M234 66L258 66M250.2 58.2L258 66L250.2 73.8"/>
+<rect class="fill" x="262" y="44" width="50" height="44" rx="10"/><text x="287" y="71" text-anchor="middle" class="b">4</text>
+<path class="line" d="M314 66L338 66M330.2 58.2L338 66L330.2 73.8"/>
+<rect class="fill" x="342" y="44" width="50" height="44" rx="10"/><text x="367" y="71" text-anchor="middle" class="b">8</text>
+<path class="line" d="M394 66L418 66M410.2 58.2L418 66L410.2 73.8"/>
+<rect class="fill" x="422" y="44" width="50" height="44" rx="10"/><text x="447" y="71" text-anchor="middle" class="b">9</text>
+<path class="line" d="M474 66L498 66M490.2 58.2L498 66L490.2 73.8"/>
+<rect class="fill" x="502" y="44" width="50" height="44" rx="10"/><text x="527" y="71" text-anchor="middle" class="b">10</text>
+<path class="line" d="M554 66L578 66M570.2 58.2L578 66L570.2 73.8"/>
+<rect class="fill" x="582" y="44" width="50" height="44" rx="10"/><text x="607" y="71" text-anchor="middle" class="b">11</text>
+<path class="line" d="M634 66L658 66M650.2 58.2L658 66L650.2 73.8"/>
+<rect class="fill" x="662" y="44" width="50" height="44" rx="10"/><text x="687" y="71" text-anchor="middle" class="b">15</text>
+<text x="380" y="118" text-anchor="middle" class="sm">each arrow is a number stored inside a free block on the disk</text>
+</svg>
+<figcaption>To take one block, use the first and move the head. To take eight blocks, you must read eight blocks from the disk.</figcaption></figure>
+<p>Taking one block is quick. Going through the whole list is slow, because each step is a disk read. It is also hard to find free blocks in a row. The FAT file system joins this idea with its table, so no separate list is needed.</p>
+</topic>
+
+<topic title="Method 3: grouping">
+<p class="lead">One address in each block is a waste, because a block can hold hundreds of addresses. So store many of them in one block.</p>
+<p>In <b>grouping</b>, the first free block stores the addresses of <b>n</b> free blocks. The first n - 1 of them are really free. The last one holds the addresses of the next n free blocks, and so on.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 214" role="img" aria-label="With n equal to 4, block 2 stores 3, 4, 8 and 9. Block 9 stores 10, 11 and 15">
+<text x="150" y="30" text-anchor="middle" class="b">Block 2 stores</text>
+<rect class="c0" x="30" y="44" width="60" height="50" rx="4"/><text x="60" y="74" text-anchor="middle" class="b ong">3</text>
+<rect class="c0" x="90" y="44" width="60" height="50" rx="4"/><text x="120" y="74" text-anchor="middle" class="b ong">4</text>
+<rect class="c0" x="150" y="44" width="60" height="50" rx="4"/><text x="180" y="74" text-anchor="middle" class="b ong">8</text>
+<rect class="c1" x="210" y="44" width="60" height="50" rx="4"/><text x="240" y="74" text-anchor="middle" class="b ong">9</text>
+<path class="line" d="M274 69L402 69M394.2 61.2L402 69L394.2 76.8"/>
+<text x="338" y="57" text-anchor="middle" class="sm">next group</text>
+<text x="530" y="30" text-anchor="middle" class="b">Block 9 stores</text>
+<rect class="c0" x="410" y="44" width="60" height="50" rx="4"/><text x="440" y="74" text-anchor="middle" class="b ong">10</text>
+<rect class="c0" x="470" y="44" width="60" height="50" rx="4"/><text x="500" y="74" text-anchor="middle" class="b ong">11</text>
+<rect class="c0" x="530" y="44" width="60" height="50" rx="4"/><text x="560" y="74" text-anchor="middle" class="b ong">15</text>
+<rect class="box" x="590" y="44" width="60" height="50" rx="10"/><text x="620" y="74" text-anchor="middle" class="b">end</text>
+<path class="thin" d="M32 106L32 114L208 114L208 106"/>
+<text x="120" y="136" text-anchor="middle" class="sm">free to use now</text>
+<path class="thin" d="M240 152L240 100M232.2 107.8L240 100L247.8 107.8"/>
+<text x="240" y="172" text-anchor="middle" class="sm">address of the next index block</text>
+<text x="340" y="204" text-anchor="middle">One disk read gives many free block numbers</text>
+</svg>
+<figcaption>Grouping with n = 4. Only two disk reads are needed to know all the free blocks.</figcaption></figure>
+</topic>
+
+<topic title="Method 4: counting">
+<p class="lead">If seats 8, 9, 10 and 11 are free, you do not say all four numbers. You say "four seats from number 8". That is counting.</p>
+<p>Often several blocks in a row are taken or freed together. So each entry stores only two things: the <b>first free block</b> and the <b>count</b> of free blocks that follow without a gap, including the first.</p>
+<table class="cells"><thead><tr><th>First block</th><th>Count</th><th>Free blocks</th></tr></thead><tbody>
+<tr><td>2</td><td>3</td><td>2, 3, 4</td></tr><tr><td>8</td><td>4</td><td>8, 9, 10, 11</td></tr><tr><td>15</td><td>1</td><td>15</td></tr></tbody></table>
+<p>Eight numbers have become three short entries. The list is short when the free blocks lie in long rows. If every second block is free, counting is worse, because each entry needs a count that is always 1.</p>
+<box type="trick"><p>The four methods: <b>"Boys Like Good Cricket"</b>. <b>B</b>it vector, <b>L</b>inked list, <b>G</b>rouping, <b>C</b>ounting.</p></box>
+<box type="mistake"><p>Do not mix up grouping and counting. <b>Grouping</b> stores many <b>addresses</b> in one block. <b>Counting</b> stores one address and a <b>number</b>.</p></box>
+<check><q>The free blocks are 5, 6, 7, 20 and 21. Write the counting entries.</q><a>(5, 3) and (20, 2).</a></check>
+</topic>
+
+<topic title="Which method is best?">
+<p class="lead">There is no single winner. It depends on the size of the disk and on how files take blocks.</p>
+<table><thead><tr><th>Method</th><th>Good side</th><th>Bad side</th></tr></thead><tbody>
+<tr><th>Bit vector</th><td>Simple, easy to find blocks in a row</td><td>Must be in main memory, large for large disks</td></tr>
+<tr><th>Linked list</th><td>No wasted space</td><td>Slow to go through, hard to find blocks in a row</td></tr>
+<tr><th>Grouping</th><td>Finds many free blocks quickly</td><td>Index blocks must be updated</td></tr>
+<tr><th>Counting</th><td>Short list if blocks are in rows</td><td>No gain if free blocks are scattered</td></tr></tbody></table>
+<box type="example"><p>A hostel warden needs to know the empty rooms. A wall chart with a mark for each room is a bit vector. A note "rooms 8 to 11 are empty" is counting. A paper in each empty room that names the next empty room is a linked list. The chart needs the most space on the wall but is the quickest to read.</p></box>
+<p>Real systems still use these ideas. For example, the ext4 file system of Linux uses bitmaps.</p>
+</topic>
+
+<recap><li>The free-space list records the blocks that no file uses.</li><li>Bit vector: one bit per block, 1 = free (Silberschatz).</li><li>First free block = bits per word × number of 0-value words + offset of the first 1 bit.</li><li>Bitmap size in bits = disk size ÷ block size.</li><li>Linked list: each free block points to the next one. No wasted space, but slow to go through.</li><li>Grouping: a free block stores the addresses of n free blocks. The last leads to the next group.</li><li>Counting: store the first block and the number of free blocks in a row.</li></recap>
+
+<mcq><q>In a bit vector (Silberschatz), what does a bit with value 1 mean?</q><a>The block is free</a><a>The block is allocated</a><a>The block is damaged</a><a>The block holds a directory</a><why>1 stands for free and 0 for allocated.</why></mcq>
+<mcq><q>Which method stores the address of the first free block and the number of free blocks that follow in a row?</q><a>Counting</a><a>Grouping</a><a>Linked list</a><a>Bit vector</a><why>Each entry is a pair: first block and count.</why></mcq>
+<mcq><q>What is the main problem of the linked free-space list?</q><a>Going through it needs one disk read for each block</a><a>It needs a large table in main memory</a><a>It cannot use blocks that are far apart</a><a>It needs one extra bit for each block</a><why>The next address is inside each free block on the disk, so every step is a slow disk read.</why></mcq>
+<mcq><q>The bit vector is 0000 0110 1000, with bit 0 on the left. Which blocks are free?</q><a>5, 6, 8</a><a>6, 7, 9</a><a>0, 1, 2, 3</a><a>4, 5, 7</a><why>Counting from 0, the ones are at positions 5, 6 and 8.</why></mcq>
+<mcq><q>A disk has 2^20 blocks. How large is its bitmap in bytes?</q><a>128 KB</a><a>1 MB</a><a>512 KB</a><a>8 KB</a><why>2<sup>20</sup> bits ÷ 8 = 2<sup>17</sup> bytes = 128 KB.</why></mcq>
+<mcq><q>Words have 16 bits. The first three words of a bitmap are 0, and in the fourth word the first 1 bit is at offset 5. What is the first free block?</q><a>53</a><a>48</a><a>21</a><a>69</a><why>16 × 3 + 5 = 53.</why></mcq>
+
+<short marks="2"><q>What is a free-space list, and why is it needed?</q><p>It is a record of all disk blocks that are not allocated to any file or directory. It is needed to find space for new files and to reuse the space of deleted files.</p></short>
+<short marks="3"><q>Explain the bit vector method with one advantage and one disadvantage.</q><p>Each block is represented by one bit: 1 if it is free and 0 if it is allocated. Advantage: it is simple, and free blocks in a row are easy to find. Disadvantage: it is efficient only if the whole vector is in main memory, and it is large for large disks.</p></short>
+<short marks="3"><q>Differentiate between grouping and counting.</q><p>In grouping, the first free block stores the addresses of n free blocks. The first n - 1 are free and the last contains the next n addresses. In counting, each entry stores the address of the first free block and the number of free blocks that follow it in a row. Counting saves space when the free blocks are contiguous.</p></short>
+<short marks="4"><q>A disk has 8 GB (2^33 bytes) and blocks of 4 KB (2^12 bytes). Calculate the number of blocks and the size of the bitmap.</q><p>Number of blocks = 2<sup>33</sup> ÷ 2<sup>12</sup> = 2<sup>21</sup> = 2,097,152. The bitmap needs one bit for each block: 2<sup>21</sup> bits = 2<sup>21</sup> ÷ 2<sup>3</sup> = 2<sup>18</sup> bytes = 256 KB.</p></short>
+
+<long marks="10"><q>What is free-space management? Explain the four methods for a disk with 16 blocks in which blocks 2, 3, 4, 8, 9, 10, 11 and 15 are free.</q><plan><li>Define the free-space list and why it is needed.</li><li>For each method: the idea, the result for this disk, one good and one bad point.</li><li>Finish with a small comparison.</li></plan>
+<p>Disk space is limited, so the space of deleted files must be used again. The OS keeps a free-space list that records all free blocks. When a file is created, blocks are taken from it. When a file is deleted, its blocks are added to it.</p>
+<ul><li><b>Bit vector.</b> One bit for each block, 1 = free and 0 = allocated. Result: 0011 1000 1111 0001. It is simple, and free blocks in a row are easy to find. But it must be kept in main memory to be fast.</li><li><b>Linked list.</b> Each free block holds the address of the next. Result: head, 2, 3, 4, 8, 9, 10, 11, 15, end. No space is wasted, but going through the list needs one disk read for each block.</li><li><b>Grouping.</b> The first free block stores the addresses of n free blocks. With n = 4, block 2 stores 3, 4, 8, 9, and block 9 stores 10, 11, 15. Many free blocks are found with few disk reads.</li><li><b>Counting.</b> Each entry stores the first block and the count. Result: (2, 3), (8, 4), (15, 1). The list is short if free blocks lie together, but there is no gain if they are scattered.</li></ul>
+<p>Bit vector and counting are good for finding contiguous space. Linked list and grouping need no separate space, because they use the free blocks themselves.</p></long>
+
+<card><q>Free-space list</q><a>A record of all disk blocks that are not allocated.</a></card>
+<card><q>Bit vector (bitmap)</q><a>One bit per block: 1 = free, 0 = allocated.</a></card>
+<card><q>First free block formula</q><a>Bits per word × number of 0-value words + offset of the first 1 bit.</a></card>
+<card><q>Bitmap size</q><a>Disk size ÷ block size, in bits. Divide by 8 for bytes.</a></card>
+<card><q>Linked free list</q><a>Each free block stores the address of the next free block.</a></card>
+<card><q>Grouping</q><a>A free block stores the addresses of n free blocks. The last one leads to the next group.</a></card>
+<card><q>Counting</q><a>Store the first free block and how many free blocks follow in a row.</a></card>
+<card><q>Contiguous allocation</q><a>A file uses blocks that lie side by side on the disk.</a></card>

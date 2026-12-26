@@ -1,0 +1,110 @@
+<title>CPU scheduling algorithms</title>
+<bigidea>Many processes want the CPU, but one core can run only one at a time. A scheduling algorithm is the rule that decides who goes next.</bigidea>
+<before>In week 2 you saw that a process moves between the ready, running and waiting states. This week answers one question: who moves from ready to running?</before>
+<goals><li>explain why an OS needs a scheduling rule</li><li>draw a Gantt chart for FCFS, SJF, SRTF and Round Robin</li><li>calculate waiting time and turnaround time</li><li>choose a suitable algorithm and give a reason</li></goals>
+
+<topic title="Why we need a scheduling rule" covers="Process scheduling algorithms">
+<p class="lead">Think of a bank with one cashier and a line of customers. Someone must decide who is served next. In a computer, the cashier is the CPU, the customers are processes, and the decision maker is the <b>CPU scheduler</b>.</p>
+<p>Processes do not use the CPU all the time. A process computes for a while, then waits for something slow, such as reading a file. The computing part is called a <b>CPU burst</b>. The waiting part is called an <b>I/O burst</b>. While one process waits, the scheduler gives the CPU to another, so the CPU stays busy.</p>
+<figure><svg class="dia" viewBox="0 0 720 230" role="img" aria-label="Processes wait in the ready queue, the scheduler picks one, and it runs on the CPU">
+<rect class="fill" x="10" y="50" width="330" height="110" rx="14"/><text x="175" y="34" text-anchor="middle" class="b">Ready queue</text>
+<use href="#document" x="30" y="66" width="62" height="62"/><use href="#browser" x="140" y="66" width="62" height="62"/><use href="#mail" x="250" y="66" width="62" height="62"/>
+<text x="61" y="150" text-anchor="middle" class="sm">P3: Word file</text><text x="171" y="150" text-anchor="middle" class="sm">P2: Browser</text><text x="281" y="150" text-anchor="middle" class="sm">P1: Email</text>
+<path class="line" d="M346 105h44M382 97l8 8-8 8"/><use href="#person" x="400" y="62" width="82" height="82"/><text x="441" y="34" text-anchor="middle" class="b">CPU scheduler</text><text x="441" y="168" text-anchor="middle" class="sm">picks who is next</text>
+<path class="line" d="M494 105h56M542 97l8 8-8 8"/><use href="#chip" x="564" y="52" width="106" height="106"/><text x="617" y="34" text-anchor="middle" class="b">CPU</text><text x="617" y="180" text-anchor="middle" class="sm">runs one at a time</text>
+<path class="dash" d="M617 192v22H175v-46"/><path class="thin" d="m168 176 7-8 7 8"/><text x="400" y="206" text-anchor="middle" class="sm">not finished? back to the queue</text></svg><figcaption>Programs wait in a line called the ready queue. The scheduler chooses one, and the CPU runs it.</figcaption></figure>
+<h3>Two ways to give out the CPU</h3>
+<table><thead><tr><th></th><th>Non-preemptive</th><th>Preemptive</th></tr></thead><tbody>
+<tr><th>Rule</th><td>A process keeps the CPU until it finishes or waits</td><td>The OS can take the CPU away in the middle</td></tr>
+<tr><th>Good side</th><td>Simple, few switches</td><td>Quick response, fair to everyone</td></tr>
+<tr><th>Bad side</th><td>One long job can block all others</td><td>More context switches, which cost time</td></tr>
+<tr><th>Examples</th><td>FCFS, basic SJF</td><td>Round Robin, SRTF</td></tr></tbody></table>
+<box type="exam"><p><b>CPU scheduling</b> is the process of selecting one process from the ready queue and giving it the CPU. In <b>preemptive</b> scheduling the OS can take the CPU back before the process finishes its burst. In <b>non-preemptive</b> scheduling it cannot.</p></box>
+<check><q>A process is running and the OS stops it to run another one. Which kind of scheduling is this?</q><a>Preemptive. The process did not finish or wait. The OS took the CPU away.</a></check>
+</topic>
+
+<topic title="How we judge an algorithm">
+<p class="lead">To say one rule is better than another, we need something to measure. There are five common measures.</p>
+<table><thead><tr><th>Measure</th><th>Simple meaning</th><th>We want it</th></tr></thead><tbody>
+<tr><th>CPU utilization</th><td>How much of the time the CPU is busy</td><td>High</td></tr>
+<tr><th>Throughput</th><td>How many processes finish per unit of time</td><td>High</td></tr>
+<tr><th>Turnaround time</th><td>Total time from arriving to finishing</td><td>Low</td></tr>
+<tr><th>Waiting time</th><td>Time spent sitting in the ready queue</td><td>Low</td></tr>
+<tr><th>Response time</th><td>Time from arriving to the first turn on the CPU</td><td>Low</td></tr></tbody></table>
+<p>You need only two formulas, and the second one uses the answer of the first:</p>
+<figure><ol class="flow"><li><b>Turnaround time</b><span>completion time minus arrival time</span></li><li><b>Waiting time</b><span>turnaround time minus burst time</span></li></ol><figcaption>Always find completion time first. You read it from the Gantt chart.</figcaption></figure>
+<box type="mistake"><p>Students often mix up waiting time and response time. Response time stops at the <b>first</b> turn on the CPU. Waiting time adds up <b>every</b> wait in the ready queue, including waits after the first turn.</p></box>
+<check><q>A process arrives at 0, finishes at 12 and needs 5 ms of CPU. How long did it wait?</q><a>Turnaround is 12 - 0 = 12. Waiting is 12 - 5 = 7 ms.</a></check>
+</topic>
+
+<topic title="First Come, First Served (FCFS)">
+<p class="lead">The process that arrives first runs first, and it keeps the CPU until it is done. It is exactly like a normal queue at a shop.</p>
+<p>Suppose three processes arrive at time 0 in the order P1, P2, P3. Their burst times are 24, 3 and 3 ms.</p>
+<figure><gantt unit="ms">P1 0-24 | P2 24-27 | P3 27-30</gantt><figcaption>FCFS. P2 and P3 need only 3 ms each, but both must wait for the long P1.</figcaption></figure>
+<ul><li>Waiting times: P1 = 0, P2 = 24, P3 = 27</li><li>Average waiting time = (0 + 24 + 27) / 3 = <b>17 ms</b></li></ul>
+<p>Now change only the order, so the short ones go first:</p>
+<figure><gantt unit="ms">P2 0-3 | P3 3-6 | P1 6-30</gantt><figcaption>Same three processes in a better order. The average wait is now (6 + 0 + 3) / 3 = 3 ms.</figcaption></figure>
+<box type="example"><p>You want to buy one bottle of water, but the person in front has a full trolley. You wait a long time for a very small job. In FCFS this problem is called the <b>convoy effect</b>: many short processes stuck behind one long process.</p></box>
+</topic>
+
+<topic title="Shortest Job First (SJF) and SRTF">
+<p class="lead">Pick the process with the smallest next CPU burst. Short jobs leave quickly, so fewer processes stay waiting.</p>
+<p>SJF gives the <b>lowest possible average waiting time</b> for a given set of processes that are all ready together. That is why books call it optimal. It comes in two versions:</p>
+<ul><li><b>Non-preemptive SJF:</b> once a process starts its burst, it finishes it.</li><li><b>Preemptive SJF</b>, also called <b>Shortest Remaining Time First (SRTF):</b> if a new process arrives with a burst shorter than what is left of the current one, the new process takes over.</li></ul>
+<h3>Worked example of SRTF</h3>
+<table class="cells"><thead><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Completion</th><th>Turnaround</th><th>Waiting</th></tr></thead><tbody>
+<tr><td>P1</td><td>0</td><td>8</td><td>17</td><td>17</td><td>9</td></tr><tr><td>P2</td><td>1</td><td>4</td><td>5</td><td>4</td><td>0</td></tr><tr><td>P3</td><td>2</td><td>9</td><td>26</td><td>24</td><td>15</td></tr><tr><td>P4</td><td>3</td><td>5</td><td>10</td><td>7</td><td>2</td></tr></tbody></table>
+<figure><gantt unit="ms">P1 0-1 | P2 1-5 | P4 5-10 | P1 10-17 | P3 17-26</gantt><figcaption>At time 1, P1 still needs 7 ms but P2 needs only 4, so P2 takes the CPU. Average waiting time = (9 + 0 + 15 + 2) / 4 = 6.5 ms.</figcaption></figure>
+<p>SJF has two problems. First, the OS cannot know the next burst length exactly, so it must guess from past bursts. Second, long processes may wait forever if short ones keep arriving. This is called <b>starvation</b>.</p>
+<box type="trick"><p>SRTF asks one question each time someone new arrives: <b>"Who is closest to finishing?"</b> That process runs next.</p></box>
+</topic>
+
+<topic title="Priority scheduling">
+<p class="lead">Each process gets a number that shows its importance. The most important ready process gets the CPU.</p>
+<p>A hospital emergency room works this way. A patient with a heart attack is treated before a patient with a small cut, even if the second one came first.</p>
+<p>The danger is starvation again: a low-priority process may never run. The cure is <b>aging</b>, which means slowly raising the priority of a process the longer it waits. In the end even the least important process gets its turn.</p>
+<box type="mistake"><p>A small number does not always mean high priority. Some systems use 0 as the highest, others use 0 as the lowest. Read the question, and if it does not say, write your assumption in the answer.</p></box>
+<check><q>Which problem does aging solve?</q><a>Starvation. A process that waits long gets a higher priority, so it runs in the end.</a></check>
+</topic>
+
+<topic title="Round Robin (RR)">
+<p class="lead">Every process gets a small, equal turn, called a <b>time quantum</b>. If it is not finished when the turn ends, it goes to the back of the line.</p>
+<p>Take the same processes as before (24, 3 and 3 ms), with a quantum of 4 ms:</p>
+<figure><gantt unit="ms">P1 0-4 | P2 4-7 | P3 7-10 | P1 10-30</gantt><figcaption>Round Robin with quantum 4. After time 10 only P1 is left, so it keeps getting the CPU.</figcaption></figure>
+<ul><li>P1 waits 10 - 4 = 6, P2 waits 4, P3 waits 7</li><li>Average waiting time = 17 / 3 = <b>5.67 ms</b></li></ul>
+<p>The size of the quantum matters a lot:</p>
+<table><thead><tr><th>Quantum</th><th>What happens</th></tr></thead><tbody><tr><th>Too large</th><td>Everyone finishes in one turn, so it becomes the same as FCFS</td></tr><tr><th>Too small</th><td>The CPU spends too much time on context switches</td></tr><tr><th>Good size</th><td>Much longer than one context switch. A common rule is that about 80% of CPU bursts should be shorter than the quantum</td></tr></tbody></table>
+<box type="exam"><p><b>Round Robin</b> is a preemptive scheduling algorithm for time-sharing systems. Each process gets the CPU for a fixed time quantum in circular order. If its burst is not finished, it is preempted and placed at the tail of the ready queue.</p></box>
+<check><q>What does Round Robin turn into if the quantum is huge?</q><a>FCFS, because every process finishes within its first turn.</a></check>
+</topic>
+
+<topic title="Multilevel queues">
+<p class="lead">Real systems have different kinds of work, so they keep several queues instead of one.</p>
+<figure><ol class="layers"><li><b>System processes</b><span>Highest priority</span></li><li><b>Interactive processes</b><span>Often Round Robin, for quick response</span></li><li><b>Batch processes</b><span>Lowest priority, often FCFS</span></li></ol><figcaption>A multilevel queue. Work in a higher queue is chosen before work in a lower one.</figcaption></figure>
+<p>In a plain <b>multilevel queue</b>, a process stays in its queue for life. In a <b>multilevel feedback queue</b>, it can move. If it uses too much CPU time it moves down, and if it waits too long it moves up. The moving up works like aging, so it prevents starvation.</p>
+</topic>
+
+<recap><li>The scheduler picks one process from the ready queue and gives it the CPU.</li><li>Turnaround = completion - arrival. Waiting = turnaround - burst.</li><li>FCFS is simple but suffers from the convoy effect.</li><li>SJF gives the lowest average waiting time, but burst lengths must be guessed and long jobs may starve.</li><li>Aging cures starvation in priority scheduling.</li><li>Round Robin gives equal turns. A very large quantum turns it into FCFS.</li></recap>
+
+<mcq><q>Which algorithm gives the lowest average waiting time when all processes arrive together?</q><a>Shortest Job First</a><a>First Come, First Served</a><a>Round Robin</a><a>Priority scheduling</a><why>Finishing short jobs first means the fewest processes are waiting at any time.</why></mcq>
+<mcq><q>What is the convoy effect?</q><a>Short processes wait behind one long process</a><a>Two processes wait for each other forever</a><a>A low-priority process never runs</a><a>The CPU switches between processes too often</a><why>It happens in FCFS, because a long process that comes first holds the CPU until it is done.</why></mcq>
+<mcq><q>Round Robin with a very large time quantum behaves like</q><a>FCFS</a><a>SJF</a><a>SRTF</a><a>Multilevel feedback queue</a><why>Every process finishes within one turn, so they simply run in order of arrival.</why></mcq>
+<mcq><q>Which technique prevents starvation in priority scheduling?</q><a>Aging</a><a>Swapping</a><a>Paging</a><a>Spooling</a><why>Aging raises the priority of a process as it waits, so it runs in the end.</why></mcq>
+<mcq><q>A process arrives at 2, has a burst of 5 and completes at 12. What is its waiting time?</q><a>5</a><a>10</a><a>7</a><a>3</a><why>Turnaround = 12 - 2 = 10. Waiting = 10 - 5 = 5.</why></mcq>
+
+<short marks="3"><q>Differentiate between preemptive and non-preemptive scheduling.</q><p>In preemptive scheduling, the OS can take the CPU away from a running process, for example when its time quantum ends. In non-preemptive scheduling, a process keeps the CPU until it finishes or starts waiting. Preemptive gives better response but has more context switches. Round Robin is preemptive, and FCFS is non-preemptive.</p></short>
+<short marks="2"><q>Define turnaround time and waiting time, with formulas.</q><p>Turnaround time is the total time from arrival to completion: completion time - arrival time. Waiting time is the time spent in the ready queue: turnaround time - burst time.</p></short>
+<short marks="3"><q>What is starvation? How does aging solve it?</q><p>Starvation is when a process waits forever because others are always chosen before it. Aging slowly increases the priority of waiting processes. After enough time, the process has the highest priority and gets the CPU.</p></short>
+<short marks="3"><q>How does the size of the time quantum affect Round Robin?</q><p>If the quantum is very large, Round Robin becomes FCFS. If it is very small, much time is lost in context switches. It should be much longer than one context switch but short enough to give a quick response.</p></short>
+
+<long marks="10"><q>Explain FCFS, SJF and Round Robin with examples. Compare them and say which one suits a time-sharing system.</q><plan><li>Define CPU scheduling in two lines.</li><li>Explain each algorithm: rule, Gantt chart, one good point, one bad point.</li><li>Compare all three in a table.</li><li>End with your choice and the reason.</li></plan>
+<p>CPU scheduling selects a process from the ready queue and gives it the CPU. Take P1 = 24, P2 = 3 and P3 = 3 ms, all arriving at time 0.</p><table><thead><tr><th></th><th>FCFS</th><th>SJF</th><th>Round Robin (q = 4)</th></tr></thead><tbody><tr><th>Rule</th><td>Order of arrival</td><td>Shortest burst first</td><td>Equal turns in a circle</td></tr><tr><th>Average wait</th><td>17 ms</td><td>3 ms</td><td>5.67 ms</td></tr><tr><th>Good point</th><td>Very simple</td><td>Lowest average wait</td><td>Fair, quick response</td></tr><tr><th>Bad point</th><td>Convoy effect</td><td>Must guess bursts, starvation</td><td>More context switches</td></tr></tbody></table><p>Round Robin suits a time-sharing system best. Every user gets the CPU again within a short, known time, so the system feels responsive to all of them.</p></long>
+
+<card><q>CPU burst</q><a>The time a process spends computing before it waits for I/O.</a></card>
+<card><q>Turnaround time</q><a>Completion time minus arrival time.</a></card>
+<card><q>Waiting time</q><a>Turnaround time minus burst time.</a></card>
+<card><q>Response time</q><a>Time from arrival until the process first gets the CPU.</a></card>
+<card><q>Convoy effect</q><a>Many short processes waiting behind one long process in FCFS.</a></card>
+<card><q>Starvation</q><a>A process waits forever because others are always chosen first.</a></card>
+<card><q>Aging</q><a>Raising the priority of a process the longer it waits.</a></card>
+<card><q>Time quantum</q><a>The fixed turn that each process gets in Round Robin.</a></card>

@@ -1,0 +1,106 @@
+<title>Mobile, AR, VR, voice and gesture</title>
+<bigidea>The computer is leaving the desk. It moves into your pocket, your room, your voice and your hands, and each move needs new design rules.</bigidea>
+<before>In week 2 the fourth paradigm was web and mobile. This week starts there and shows what comes after it.</before>
+<goals><li>apply the main rules of mobile interaction</li><li>explain ubiquitous computing</li><li>place AR and VR on the reality-virtuality continuum</li><li>describe voice and gesture interfaces with their problems</li><li>name some emerging paradigms</li></goals>
+
+<topic title="Mobile interaction" covers="Mobile interaction">
+<p class="lead">You stand in a moving bus, one hand on the rail, the phone in the other. That is the real mobile user: one thumb, small screen, half attention.</p>
+<p>A finger is much thicker than a mouse pointer, and it covers what it touches. This is known as the <b>fat finger problem</b>. So make targets large. Apple suggests at least 44 x 44 points, and Android suggests 48 x 48 dp (density-independent pixels).</p>
+<figure><svg class="dia" viewBox="0 0 720 316" role="img" aria-label="A phone screen divided into three zones by how easily a thumb reaches them">
+<rect class="box" x="60" y="10" width="170" height="296" rx="22"/><rect class="c4" x="74" y="34" width="142" height="70" rx="6"/><rect class="c1" x="74" y="110" width="142" height="74" rx="6"/><rect class="c2" x="74" y="190" width="142" height="92" rx="6"/>
+<text x="145" y="75" text-anchor="middle" class="b ong">Hard</text><text x="145" y="153" text-anchor="middle" class="b ong">Possible</text><text x="145" y="242" text-anchor="middle" class="b ong">Easy</text>
+<path class="thin" d="M236 70h54M236 148h54M236 236h54"/>
+<text x="302" y="66" class="b">Rare or risky actions</text><text x="302" y="88" class="sm">delete, settings, title</text><text x="302" y="144" class="b">Content</text><text x="302" y="166" class="sm">lists, text, pictures</text><text x="302" y="232" class="b">Main actions</text><text x="302" y="254" class="sm">navigation bar, compose button, Pay button</text></svg><figcaption>The thumb zone when you hold a phone in one hand. Main actions belong at the bottom.</figcaption></figure>
+<p>More rules for mobile:</p>
+<ul><li>One main task per screen, and little typing. Use pickers, the camera and auto-fill.</li><li>Expect interruptions. Save the state, so the user can return after a call.</li><li>Expect weak networks. Show saved content and clear messages.</li><li>Use sensors with permission: location, camera, movement.</li></ul>
+<check><q>Why is it risky to put Delete right next to Send at the bottom of the screen?</q><a>Both are in the easy zone and close together, so a thumb can hit the wrong one. Put Delete elsewhere and offer Undo.</a></check>
+</topic>
+
+<topic title="Ubiquitous computing" covers="Ubiquitous computing">
+<p class="lead">You do not think about electricity when you switch on a light. It is everywhere and invisible. Mark Weiser wanted computers to be like that.</p>
+<p><b>Ubiquitous computing</b> (ubicomp, or pervasive computing) means many small computers built into everyday objects and places, working together in the background. Weiser described it at Xerox PARC around 1991.</p>
+<p>He saw three waves:</p>
+<figure><ol class="flow"><li><b>Mainframe</b><span>many people, one computer</span></li><li><b>Personal computer</b><span>one person, one computer</span></li><li><b>Ubiquitous</b><span>one person, many computers</span></li></ol><figcaption>The ratio of people to computers turned around.</figcaption></figure>
+<p>His team built three sizes of device: <b>tabs</b> (palm), <b>pads</b> (notebook) and <b>boards</b> (wall). Today you know them as phones, tablets and smart boards.</p>
+<p>Such systems are often <b>context-aware</b>: they use place, time or activity to act without being asked. <b>Calm technology</b> stays at the edge of your attention until you need it. The Internet of Things (IoT) is the modern form.</p>
+<box type="example"><p>A classroom switches on fans and lights when the first student walks in, and turns them off when it is empty. Nobody used a computer, but several computers worked. The worry is privacy, because the room must sense who is there.</p></box>
+<check><q>Is a smart watch that switches to silent mode in a cinema context-aware?</q><a>Yes. It uses the place to change its own behaviour.</a></check>
+</topic>
+
+<topic title="Augmented and virtual reality" covers="Augmented Reality; Virtual Reality">
+<p class="lead">Take the real world and add digital things on top: that is AR. Replace the real world completely: that is VR.</p>
+<p>Milgram and Kishino (1994) placed them on one line, the <b>reality-virtuality continuum</b>. A continuum is a scale without sharp borders.</p>
+<figure><svg class="dia" viewBox="0 0 720 286" role="img" aria-label="The reality-virtuality continuum from real environment through augmented reality and augmented virtuality to virtual environment">
+<text x="360" y="22" text-anchor="middle" class="b">Mixed reality</text><path class="thin" d="M190 48V36H530V48"/>
+<use href="#person" x="54" y="66" width="76" height="76"/><use href="#phone" x="232" y="66" width="76" height="76"/><use href="#camera" x="412" y="66" width="76" height="76"/><use href="#vr" x="590" y="66" width="76" height="76"/>
+<path class="line" d="M30 166H690M38 158l-8 8 8 8M682 158l8 8-8 8"/><circle class="solid" cx="92" cy="166" r="7"/><circle class="solid" cx="270" cy="166" r="7"/><circle class="solid" cx="450" cy="166" r="7"/><circle class="solid" cx="628" cy="166" r="7"/>
+<text x="92" y="198" text-anchor="middle" class="b">Real</text><text x="92" y="216" text-anchor="middle" class="b">environment</text><text x="92" y="244" text-anchor="middle" class="sm">nothing digital</text>
+<text x="270" y="198" text-anchor="middle" class="b">Augmented</text><text x="270" y="216" text-anchor="middle" class="b">reality</text><text x="270" y="244" text-anchor="middle" class="sm">real world plus</text><text x="270" y="263" text-anchor="middle" class="sm">digital objects</text>
+<text x="450" y="198" text-anchor="middle" class="b">Augmented</text><text x="450" y="216" text-anchor="middle" class="b">virtuality</text><text x="450" y="244" text-anchor="middle" class="sm">virtual world plus</text><text x="450" y="263" text-anchor="middle" class="sm">real objects</text>
+<text x="628" y="198" text-anchor="middle" class="b">Virtual</text><text x="628" y="216" text-anchor="middle" class="b">environment</text><text x="628" y="244" text-anchor="middle" class="sm">everything digital</text></svg><figcaption>Moving right, the real part shrinks and the digital part grows. Everything between the two ends is mixed reality.</figcaption></figure>
+<table><thead><tr><th></th><th>AR</th><th>VR</th></tr></thead><tbody><tr><th>Real world</th><td>Still visible</td><td>Blocked out</td></tr><tr><th>Device</th><td>Phone, tablet, clear glasses</td><td>Closed headset, controllers</td></tr><tr><th>Main need</th><td>Match digital objects to real places (tracking)</td><td>Immersion and very fast response</td></tr><tr><th>Example</th><td>See a sofa in your room before buying</td><td>Practise surgery or flying</td></tr><tr><th>Main problem</th><td>Bad light, weak tracking, distraction</td><td>Motion sickness, no view of the room</td></tr></tbody></table>
+<p>Two words belong to VR. <b>Immersion</b> is how completely the system surrounds your senses. <b>Presence</b> is your feeling of really being there. If the picture follows your head too slowly, eyes and inner ear disagree and you feel sick. That is called <b>cybersickness</b>, so VR needs a high frame rate and low delay.</p>
+<box type="exam"><p><b>AR</b> adds digital content to the real environment in real time. <b>VR</b> replaces the real environment with a computer-generated one. On the <b>reality-virtuality continuum</b>, AR is near the real end, augmented virtuality near the virtual end, and both are <b>mixed reality</b>.</p></box>
+<box type="trick"><p><b>A</b>R <b>A</b>dds. <b>V</b>R makes the real world <b>V</b>anish.</p></box>
+<check><q>A game shows your real hands, filmed live, inside a fully virtual castle. Where is it on the continuum?</q><a>Augmented virtuality: a virtual world with something real added.</a></check>
+</topic>
+
+<topic title="Voice-based interfaces" covers="Voice-based interfaces">
+<p class="lead">Speaking is faster than typing and leaves your hands free. But a voice interface has no buttons, so how do you know what you can say?</p>
+<figure><ol class="flow"><li><b>Wake</b><span>hears its name</span></li><li><b>Recognise</b><span>speech becomes text</span></li><li><b>Understand</b><span>finds the intent</span></li><li><b>Act</b><span>does the task or asks</span></li><li><b>Reply</b><span>text becomes speech</span></li></ol><figcaption>What happens when you say, "Set an alarm for 6". A mistake in one step spoils all later steps.</figcaption></figure>
+<p>The <b>intent</b> is what you want (set an alarm). The detail (6 o'clock) is often called a <b>slot</b>. If a detail is missing, a good system asks: "Morning or evening?"</p>
+<ul><li><b>Strong for:</b> driving, cooking, blind users, people who do not read well.</li><li><b>Weak for:</b> noisy or public places, private data, long lists, accents and mixed Urdu and English.</li></ul>
+<p>Sound also disappears. You can look at a menu again, but you cannot look again at a sentence you heard. So a voice menu with nine choices overloads working memory (week 3).</p>
+<p>Design rules: keep replies short, tell users what they can say, confirm risky actions, and offer another way when recognition fails.</p>
+<check><q>A voice assistant hears "Send 500 to Ali" and there are two contacts named Ali. What should it do?</q><a>Ask which Ali, then repeat the name and the amount and wait for a yes. Sending money is a risky action.</a></check>
+</topic>
+
+<topic title="Gesture-based interaction" covers="Gesture-based interaction">
+<p class="lead">You pinch a photo to make it smaller. Nobody taught you in a class. That is a good gesture.</p>
+<p>A <b>gesture</b> is a movement of the fingers, hand or body that the system reads as a command. <b>Touch gestures</b> happen on a surface: tap, double tap, long press, swipe, pinch and spread. <b>Mid-air gestures</b> happen without touch and need a camera or sensor.</p>
+<p>Touch gestures feel natural when they copy the real world. You push a page and it moves. You spread two fingers and the photo grows with them. The object stays under your fingers, so it is direct manipulation without a mouse.</p>
+<p>Gestures have three problems. They are <b>invisible</b>, so users do not discover them. They can be started <b>by accident</b>. And mid-air gestures tire the arm, which is called <b>gorilla arm</b>.</p>
+<box type="mistake"><p>Do not hide an important function behind a gesture only. Swipe to delete is a good shortcut, but a visible Delete option must also exist.</p></box>
+</topic>
+
+<topic title="Emerging interaction paradigms" covers="Emerging interaction paradigms">
+<p class="lead">Many new ideas are leaving the laboratory. For the exam, know the name, one line and one example of each.</p>
+<p>They share one direction. The computer learns to use more human channels, such as touch, voice, body and feeling. The person needs fewer special devices and commands.</p>
+<table><thead><tr><th>Paradigm</th><th>Idea</th><th>Example</th></tr></thead><tbody>
+<tr><th>Wearable</th><td>The computer is worn on the body</td><td>Smart watch that counts steps</td></tr>
+<tr><th>Tangible</th><td>You move real objects to control data</td><td>Blocks that program a toy robot</td></tr>
+<tr><th>Haptic</th><td>Touch and vibration as output</td><td>Phone vibrates when you press a key</td></tr>
+<tr><th>Brain-computer interface</th><td>Brain signals become commands</td><td>A paralysed person moves a cursor</td></tr>
+<tr><th>Affective computing</th><td>The system senses emotion</td><td>A car notices a sleepy driver</td></tr>
+<tr><th>Multimodal</th><td>Several channels together</td><td>Say "What is this?" and point the camera</td></tr>
+<tr><th>Conversational AI</th><td>Talk in normal language</td><td>A chatbot that answers and does tasks</td></tr></tbody></table>
+<check><q>You say "call this number" while pointing at a poster with your phone. Which paradigm is this?</q><a>Multimodal interaction, because voice and camera work together.</a></check>
+</topic>
+
+<recap><li>Mobile: large targets, thumb zone, little typing, expect interruptions.</li><li>Ubiquitous computing: many hidden computers for one person. Mark Weiser, about 1991.</li><li>Continuum: real environment, AR, augmented virtuality, virtual environment.</li><li>AR adds to the real world. VR replaces it.</li><li>Immersion is what the system gives. Presence is what you feel.</li><li>Voice: wake, recognise, understand, act, reply.</li><li>Gestures are fast but invisible, so always offer a visible option too.</li></recap>
+
+<mcq><q>Who introduced the idea of ubiquitous computing?</q><a>Mark Weiser</a><a>Paul Milgram</a><a>Alan Cooper</a><a>Jakob Nielsen</a><why>Weiser worked at Xerox PARC. Milgram is known for the reality-virtuality continuum.</why></mcq>
+<mcq><q>A phone camera shows your room with a digital chair placed in it. This is</q><a>augmented reality</a><a>virtual reality</a><a>augmented virtuality</a><a>ubiquitous computing</a><why>The real room is still visible, and a digital object is added.</why></mcq>
+<mcq><q>Which order is correct on the reality-virtuality continuum, starting from the real side?</q><a>Real, augmented reality, augmented virtuality, virtual</a><a>Real, augmented virtuality, augmented reality, virtual</a><a>Augmented reality, real, virtual, augmented virtuality</a><a>Real, virtual, augmented reality, augmented virtuality</a><why>AR is mostly real. Augmented virtuality is mostly virtual.</why></mcq>
+<mcq><q>A user's feeling of really being inside a virtual world is called</q><a>presence</a><a>affordance</a><a>cybersickness</a><a>fidelity</a><why>Immersion describes the technology. Presence describes the feeling.</why></mcq>
+<mcq><q>Why should a hidden swipe gesture also have a visible button?</q><a>Users may never discover the gesture</a><a>Gestures always run slower than buttons</a><a>Touch screens cannot detect a swipe well</a><a>Buttons use less battery than gestures</a><why>Gestures have no visible sign, so many users will not know they exist.</why></mcq>
+<mcq><q>For a one-handed phone user, where should the main action button be placed?</q><a>Near the bottom of the screen</a><a>In the top left corner</a><a>In the top right corner</a><a>Behind a long press</a><why>The thumb reaches the lower part of the screen most easily.</why></mcq>
+
+<short marks="4"><q>Compare Augmented Reality and Virtual Reality.</q><p>AR keeps the real world visible and adds digital objects to it in real time, usually on a phone or clear glasses. Example: seeing furniture in your room. VR blocks out the real world and shows a computer-generated one in a closed headset. Example: a flight simulator. AR needs good tracking of real places. VR needs high frame rates to avoid sickness.</p></short>
+<short marks="3"><q>Define ubiquitous computing and give two examples.</q><p>Ubiquitous computing means many small computers built into everyday objects and places that help people in the background, without needing their attention. Examples: lights that turn on when someone enters a room, and a watch that measures heart rate.</p></short>
+<short marks="3"><q>State three problems of gesture-based interaction and one solution for each.</q><p>Gestures are invisible, so add a visible button or a hint. They can be started by accident, so offer Undo or confirmation. Mid-air gestures tire the arm, so keep them short and allow the arm to rest.</p></short>
+<short marks="4"><q>What are the strengths and weaknesses of voice-based interfaces?</q><p>Strengths: hands-free and eyes-free, fast input, helpful for blind users and people who cannot read well. Weaknesses: errors with noise and accents, no privacy in public, users do not know what they can say, and long lists are hard to follow by ear.</p></short>
+
+<long marks="10"><q>Explain the reality-virtuality continuum. Then discuss the uses and design problems of AR and VR.</q><plan><li>Name Milgram and Kishino and draw the line with four points.</li><li>Define each point in one line with an example.</li><li>Uses of AR and VR in a table.</li><li>Design problems: tracking, sickness, safety, controls. Give a remedy.</li></plan>
+<p>Milgram and Kishino (1994) described a scale from a fully real environment to a fully virtual one. The points in order are:</p><ol><li><b>Real environment:</b> nothing digital, such as looking through a window.</li><li><b>Augmented reality:</b> the real world with digital objects, such as arrows on the street seen through a phone.</li><li><b>Augmented virtuality:</b> a virtual world with real objects, such as your real hands inside a game.</li><li><b>Virtual environment:</b> everything is computer-generated.</li></ol><p>The part between the two ends is called mixed reality.</p><table><thead><tr><th>Area</th><th>AR use</th><th>VR use</th></tr></thead><tbody><tr><th>Education</th><td>3D heart on top of a book page</td><td>Visit a historic city</td></tr><tr><th>Medicine</th><td>Show veins on the skin</td><td>Practise an operation</td></tr><tr><th>Shopping</th><td>Try furniture in the room</td><td>Walk through a house before it is built</td></tr></tbody></table><p><b>Design problems and remedies:</b></p><ul><li><b>Tracking (AR):</b> objects float or shake. Use clear surfaces and tell the user to move the phone slowly.</li><li><b>Cybersickness (VR):</b> eyes and inner ear disagree. Keep a high frame rate and low delay, and let the user control the movement.</li><li><b>Safety:</b> AR distracts in traffic, and VR hides the room. Give warnings and show a border of the free area.</li><li><b>Controls:</b> new users do not know the gestures. Teach them in short steps and keep a visible menu.</li></ul></long>
+
+<card><q>Ubiquitous computing</q><a>Many small computers built into everyday places, working in the background.</a></card>
+<card><q>Context-aware</q><a>Uses place, time or activity to change its behaviour.</a></card>
+<card><q>Reality-virtuality continuum</q><a>Real environment, AR, augmented virtuality, virtual environment (Milgram and Kishino, 1994).</a></card>
+<card><q>Augmented reality</q><a>Digital content added to the real world in real time.</a></card>
+<card><q>Virtual reality</q><a>A computer-generated world that replaces the real one.</a></card>
+<card><q>Immersion vs presence</q><a>How fully the system surrounds the senses, versus the feeling of being there.</a></card>
+<card><q>Intent (voice)</q><a>What the user wants the voice system to do.</a></card>
+<card><q>Gorilla arm</q><a>Tired arms from long mid-air or vertical-screen gestures.</a></card>
+<card><q>Tangible interface</q><a>Moving real objects to control digital data.</a></card>
+<card><q>Multimodal interaction</q><a>Using several channels together, such as voice and touch.</a></card>

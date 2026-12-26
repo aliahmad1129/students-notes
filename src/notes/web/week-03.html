@@ -1,0 +1,137 @@
+<title>Web servers and virtual hosting</title>
+<bigidea>A web server listens, understands a request, finds or builds the answer and sends it back. One server can also pretend to be many websites, and the Host header makes this possible.</bigidea>
+<before>In week 1 you saw the server as one box that answers requests. In week 2 you learned about IP addresses, ports and DNS. Now you open the box and look inside.</before>
+<goals><li>explain what web server software does</li><li>list the steps of processing one request, in order</li><li>map a URL path to a file on the disk</li><li>compare IP-based and name-based virtual hosting</li><li>explain why HTTP/1.1 needs the Host header</li></goals>
+
+<topic title="What a web server is" covers="Web servers: basic operation">
+<p class="lead">Think of the enquiry desk at your university. The clerk waits at a fixed window, hears your question, checks the files and hands you a paper. Then he calls the next student. A web server does the same with web requests.</p>
+<p>The words <b>web server</b> have two meanings. It can be the software that answers HTTP requests, or the computer on which that software runs. In this course it usually means the software. Well-known examples are Apache HTTP Server, Nginx and Microsoft IIS.</p>
+<p>A web server gives two kinds of content:</p>
+<table><thead><tr><th></th><th>Static content</th><th>Dynamic content</th></tr></thead><tbody>
+<tr><th>What it is</th><td>A file that is already on the disk</td><td>Output of a program that runs now</td></tr>
+<tr><th>Server's work</th><td>Read the file and send it</td><td>Run the program and send its output</td></tr>
+<tr><th>Speed</th><td>Fast and easy to cache</td><td>Slower, needs CPU and often a database</td></tr>
+<tr><th>Example</th><td><code>logo.png</code>, <code>style.css</code></td><td>Your attendance report</td></tr></tbody></table>
+<p>An <b>application server</b> is a partner that runs the business logic, for example Apache Tomcat for Java. The web server passes the dynamic requests to it and serves the static files itself.</p>
+<box type="exam"><p>A <b>web server</b> is a program that listens on a port, normally 80 or 443, accepts HTTP requests from clients, locates or generates the requested resource and returns it in an HTTP response with a status code.</p></box>
+<check><q>Is a page that shows the marks of the student who is logged in static or dynamic?</q><a>Dynamic. A program must read that student's marks and build the page at that moment.</a></check>
+</topic>
+
+<topic title="What happens to one request">
+<p class="lead">Between the moment a request arrives and the moment the answer leaves, the server follows a fixed list of steps.</p>
+<figure><ol class="flow"><li><b>1. Accept</b><span>take the TCP connection</span></li><li><b>2. Read</b><span>parse the request line and headers</span></li><li><b>3. Resolve</b><span>choose the site, map the URL to a file or program</span></li><li><b>4. Process</b><span>check access, read the file or run the program</span></li><li><b>5. Respond</b><span>send status, headers and body, write the log</span></li></ol><figcaption>The five steps of a web server. After step 5 the server is ready for the next request on the same connection.</figcaption></figure>
+<p>Here is a small request as the server receives it:</p>
+<pre><code>GET /notes/week3.html HTTP/1.1
+Host: www.example.com
+Accept: text/html
+</code></pre>
+<p>The first line gives the <b>method</b>, the path and the HTTP version. The <b>headers</b> follow. An empty line shows that the headers are finished. The server answers:</p>
+<pre><code>HTTP/1.1 200 OK
+Date: Mon, 05 Jan 2026 09:00:00 GMT
+Server: Apache
+Content-Type: text/html
+Content-Length: 5120
+
+(5120 bytes of HTML come here)</code></pre>
+<p>What if something fails? The step decides the status code. A request that breaks the HTTP rules gives <b>400</b>. A user without permission gets <b>401</b> or <b>403</b>. A path with no file gives <b>404</b>. A program that crashes gives <b>500</b>.</p>
+<p>In the textbook by Shklar and Rosen, the same work is divided into four parts: networking support, address resolution, request processing and response generation. You may use either list in the exam.</p>
+<box type="trick"><p><b>A</b>ccept, <b>R</b>ead, <b>R</b>esolve, <b>P</b>rocess, <b>R</b>espond: "<b>A R</b>ough <b>R</b>oad <b>P</b>unctures <b>R</b>ubber".</p></box>
+<check><q>The server reads a request correctly, but there is no file for the path. In which step is this found, and which code is sent?</q><a>It is found when the server resolves the path and looks for the file. The code is 404 Not Found.</a></check>
+</topic>
+
+<topic title="From URL path to file">
+<p class="lead">The path in a URL looks like a folder path, but it is not the real place on the disk. The server translates it.</p>
+<p>Every site has a <b>document root</b>. This is the folder where its public files begin. The server joins the document root and the URL path. If the path points to a folder, the server looks for a default file, often <code>index.html</code>.</p>
+<p>Suppose the document root is <code>/var/www/site</code>:</p>
+<table><thead><tr><th>URL path</th><th>What the server uses</th></tr></thead><tbody>
+<tr><th>/about.html</th><td><code>/var/www/site/about.html</code></td></tr>
+<tr><th>/img/logo.png</th><td><code>/var/www/site/img/logo.png</code></td></tr>
+<tr><th>/</th><td><code>/var/www/site/index.html</code> (default file)</td></tr>
+<tr><th>/cgi-bin/marks</th><td>A program in a special folder, set in the configuration</td></tr></tbody></table>
+<p>The last row shows an <b>alias</b>. The administrator can connect any URL path to any folder or program. So a URL does not have to match the disk at all.</p>
+<p>The server must also refuse tricks. A request such as <code>/../../etc/passwd</code> tries to climb out of the document root. This is called <b>directory traversal</b>, and a good server blocks it.</p>
+<p>The file type matters too. The server looks at the extension and sends a suitable <b>Content-Type</b> header, such as <code>text/html</code> or <code>image/png</code>. The browser uses this header to decide how to treat the data.</p>
+</topic>
+
+<topic title="Serving many clients at once">
+<p class="lead">One clerk who finishes each student before calling the next would make a very long line. A server must work on many requests together.</p>
+<figure><div class="quad"><div><b>One process per connection</b><p>Safe, because one crash does not hurt others. Uses much memory.</p></div><div><b>One thread per connection</b><p>Lighter than processes. Threads share memory, so the code must be careful.</p></div><div><b>Pool of workers</b><p>Processes or threads are made in advance and reused, so no time is lost in starting them.</p></div><div><b>Event-driven</b><p>A few processes watch thousands of connections and act only when data arrives. Nginx works this way.</p></div></div><figcaption>Four ways to handle many connections. Real servers often combine them.</figcaption></figure>
+<p>HTTP/1.1 also keeps the TCP connection open after a response. This is a <b>persistent connection</b>. The browser can then ask for the style sheet and the pictures without connecting again.</p>
+</topic>
+
+<topic title="Virtual hosting: many sites, one server" covers="Virtual hosting">
+<p class="lead">One building can hold a clinic, a bookshop and a tailor. The visitor says the name of the shop and is sent to the right door. Virtual hosting puts many websites in one server in the same way.</p>
+<p>Most sites are small. Giving each one its own computer would waste money and electricity. With <b>virtual hosting</b>, one server holds several sites. Each site has its own domain name and its own document root. The question is: when a request arrives, how does the server know which site it is for?</p>
+<h3>Answer 1: IP-based</h3>
+<p>The server has several IP addresses, one for each site. It looks at the address on which the connection arrived.</p>
+<figure><svg class="dia" viewBox="0 0 720 226" role="img" aria-label="Two different IP addresses on one server lead to two different sites">
+<rect class="fill" x="10" y="24" width="214" height="58" rx="10"/><text x="117" y="49" text-anchor="middle" class="b">books.example</text><text x="117" y="69" text-anchor="middle" class="sm">connects to 192.0.2.10</text><rect class="fill" x="10" y="144" width="214" height="58" rx="10"/><text x="117" y="169" text-anchor="middle" class="b">cafe.example</text><text x="117" y="189" text-anchor="middle" class="sm">connects to 192.0.2.11</text>
+<use href="#server" x="318" y="58" width="96" height="96"/><text x="366" y="172" text-anchor="middle" class="b">One server</text><text x="366" y="192" text-anchor="middle" class="sm">two IP addresses</text>
+<path class="line" d="M230 54L306 92M295.3 95.6L306.0 92.0L302.4 81.3"/><path class="line" d="M230 172L306 130M302.9 140.9L306.0 130.0L295.1 126.9"/><path class="line" d="M426 92L552 48M547.1 58.2L552.0 48.0L541.8 43.1"/><path class="line" d="M426 130L552 172M541.9 177.1L552.0 172.0L546.9 161.9"/>
+<use href="#folder" x="562" y="8" width="72" height="72"/><text x="598" y="98" text-anchor="middle" class="sm">/var/www/books</text><use href="#folder" x="562" y="124" width="72" height="72"/><text x="598" y="214" text-anchor="middle" class="sm">/var/www/cafe</text></svg><figcaption>IP-based virtual hosting. Every site uses up one IP address.</figcaption></figure>
+<h3>Answer 2: name-based</h3>
+<p>All sites share one IP address. DNS gives the same address for every name. The browser writes the site name in the <b>Host</b> header, and the server compares it with its list.</p>
+<figure><svg class="dia" viewBox="0 0 720 226" role="img" aria-label="Two requests reach the same IP address, and the Host header decides the site">
+<rect class="fill" x="10" y="24" width="214" height="58" rx="10"/><text x="117" y="49" text-anchor="middle" class="b">GET / HTTP/1.1</text><text x="117" y="69" text-anchor="middle" class="sm">Host: books.example</text><rect class="fill" x="10" y="144" width="214" height="58" rx="10"/><text x="117" y="169" text-anchor="middle" class="b">GET / HTTP/1.1</text><text x="117" y="189" text-anchor="middle" class="sm">Host: cafe.example</text>
+<use href="#server" x="318" y="58" width="96" height="96"/><text x="366" y="172" text-anchor="middle" class="b">One server</text><text x="366" y="192" text-anchor="middle" class="sm">only 192.0.2.10</text>
+<path class="line" d="M230 54L306 92M295.3 95.6L306.0 92.0L302.4 81.3"/><path class="line" d="M230 172L306 130M302.9 140.9L306.0 130.0L295.1 126.9"/><path class="line" d="M426 92L552 48M547.1 58.2L552.0 48.0L541.8 43.1"/><path class="line" d="M426 130L552 172M541.9 177.1L552.0 172.0L546.9 161.9"/>
+<use href="#folder" x="562" y="8" width="72" height="72"/><text x="598" y="98" text-anchor="middle" class="sm">/var/www/books</text><use href="#folder" x="562" y="124" width="72" height="72"/><text x="598" y="214" text-anchor="middle" class="sm">/var/www/cafe</text></svg><figcaption>Name-based virtual hosting. The request lines are identical. Only the Host header shows which site is wanted.</figcaption></figure>
+<p>In Apache the two sites are written like this:</p>
+<pre><code>&lt;VirtualHost *:80&gt;
+  ServerName books.example
+  DocumentRoot "/var/www/books"
+&lt;/VirtualHost&gt;
+&lt;VirtualHost *:80&gt;
+  ServerName cafe.example
+  DocumentRoot "/var/www/cafe"
+&lt;/VirtualHost&gt;</code></pre>
+<p>If no name matches, Apache uses the first virtual host in the list as the default.</p>
+<box type="exam"><p><b>Virtual hosting</b> means running several websites on one web server. In <b>IP-based</b> hosting each site has its own IP address. In <b>name-based</b> hosting many sites share one IP address, and the server selects the site from the <b>Host</b> header of the request.</p></box>
+<check><q>A server receives <code>GET /index.html</code> for a shared IP address. Why is the path not enough to find the file?</q><a>Every site on that address may have an index.html. The server needs the Host header to choose the document root.</a></check>
+</topic>
+
+<topic title="Host header, HTTPS and choosing a type">
+<p class="lead">Old browsers did not say which site they wanted. They only sent the path. That is why the Host header had to be added.</p>
+<p>In HTTP/1.0 the Host header was not required. In <b>HTTP/1.1</b> it is compulsory. If a client leaves it out, the server must answer <b>400 Bad Request</b>.</p>
+<table><thead><tr><th></th><th>IP-based</th><th>Name-based</th></tr></thead><tbody>
+<tr><th>IP addresses</th><td>One for each site</td><td>One for many sites</td></tr>
+<tr><th>Site chosen by</th><td>Destination IP address</td><td>Host header</td></tr>
+<tr><th>Old HTTP/1.0 clients</th><td>Work</td><td>May get the wrong site</td></tr>
+<tr><th>Cost</th><td>High, IPv4 addresses are few</td><td>Low</td></tr>
+<tr><th>Use today</th><td>Special cases</td><td>Normal choice</td></tr></tbody></table>
+<p>HTTPS made a new puzzle. The server must show its security certificate <b>before</b> it can read the encrypted Host header. How does it know which certificate to show? Modern browsers send the name earlier, during the TLS handshake. This is called <b>SNI</b>, Server Name Indication.</p>
+<box type="mistake"><p>DNS does not choose the website folder. DNS only gives the IP address. After the connection is made, the <b>server</b> chooses the site by reading the Host header.</p></box>
+<box type="example"><p>Many small shops buy cheap "shared hosting". Hundreds of their sites live on one machine with one IP address. If you type that IP address alone in the browser, you see the default site, not the shop you wanted.</p></box>
+<check><q>Two names, a.example and b.example, have the same IP address in DNS. Can they show different websites?</q><a>Yes. With name-based hosting the Host header is different, so the server uses a different document root for each.</a></check>
+</topic>
+
+<recap><li>A web server listens on a port, finds or generates a resource and returns an HTTP response.</li><li>Steps: accept, read, resolve, process, respond.</li><li>The document root plus the URL path gives the file. A folder path uses a default file such as index.html.</li><li>Servers handle many clients with processes, threads, worker pools or events.</li><li>Virtual hosting puts many sites on one server.</li><li>IP-based hosting needs one IP address per site. Name-based hosting uses the Host header.</li><li>HTTP/1.1 requires the Host header. HTTPS uses SNI to choose the certificate.</li></recap>
+
+<mcq><q>Which header does a server use to select a site in name-based virtual hosting?</q><a>Host</a><a>Server</a><a>Accept</a><a>Location</a><why>The browser puts the domain name of the wanted site in the Host header.</why></mcq>
+<mcq><q>What is the document root?</q><a>The folder where a site's public files begin</a><a>The first line of every HTML document</a><a>The main configuration file of the server</a><a>The top server in the DNS tree</a><why>The server joins the document root with the URL path to find the file.</why></mcq>
+<mcq><q>What must a server return if an HTTP/1.1 request has no Host header?</q><a>400 Bad Request</a><a>404 Not Found</a><a>500 Internal Server Error</a><a>200 OK with the default page</a><why>The header is compulsory in HTTP/1.1, so the request breaks the rules of the protocol.</why></mcq>
+<mcq><q>The document root is /srv/web and the request path is /docs/a.html. Which file is sent?</q><a>/srv/web/docs/a.html</a><a>/docs/a.html</a><a>/srv/web/a.html</a><a>/srv/docs/web/a.html</a><why>The full URL path is added after the document root.</why></mcq>
+<mcq><q>A company hosts 200 small sites on one machine and has only one public IP address. What should it use?</q><a>Name-based virtual hosting</a><a>IP-based virtual hosting</a><a>A separate server for each site</a><a>A separate DNS root for each site</a><why>IP-based hosting would need 200 addresses. Name-based hosting needs one.</why></mcq>
+<mcq><q>What does SNI allow?</q><a>Choosing the right certificate before the request is read</a><a>Sending web pages without any TCP connection</a><a>Storing the document root inside a DNS record</a><a>Using a different port number for each web page</a><why>The browser sends the site name during the TLS handshake, before the encrypted Host header can be read.</why></mcq>
+
+<short marks="3"><q>List the main steps a web server follows to process a request.</q><p>1. It accepts the TCP connection. 2. It reads and parses the request line and headers. 3. It selects the site and maps the URL to a file or program. 4. It checks access and reads the file or runs the program. 5. It sends the status line, headers and body, and writes a log entry.</p></short>
+<short marks="2"><q>What is virtual hosting? Name its two types.</q><p>Virtual hosting means running several websites on one web server machine. The two types are IP-based virtual hosting, with one IP address for each site, and name-based virtual hosting, where sites share an address and are selected by the Host header.</p></short>
+<short marks="3"><q>Why did HTTP/1.1 make the Host header compulsory?</q><p>In HTTP/1.0 the request contained only the path. If many sites shared one IP address, the server could not know which site was wanted. The Host header carries the domain name, so one address can serve many sites. This saves IPv4 addresses. A request without it gets 400 Bad Request.</p></short>
+<short marks="3"><q>Differentiate between static and dynamic content with one example of each.</q><p>Static content is a ready file that the server reads from the disk and sends unchanged, such as a logo picture. Dynamic content is generated by a program at request time, such as a page with a student's own marks. Static content is faster and easy to cache. Dynamic content can be different for each user.</p></short>
+
+<long marks="10"><q>What is virtual hosting? Explain IP-based and name-based virtual hosting with diagrams and compare them.</q><plan><li>Define virtual hosting and say why it is needed.</li><li>Explain IP-based hosting with a small diagram.</li><li>Explain name-based hosting, with the Host header in a sample request.</li><li>Compare in a table and give your choice.</li></plan>
+<p>Virtual hosting is the technique of running several websites on one web server. Each site has its own domain name and document root. It is needed because most sites are small, and a separate machine for each would be costly.</p><p><b>IP-based:</b> the server has one IP address for each site. The address on which the connection arrives decides the site. It works with every client, but it uses many addresses.</p><figure><ol class="flow"><li><b>Client</b><span>connects to 192.0.2.11</span></li><li><b>Server</b><span>this address belongs to cafe.example</span></li><li><b>Folder</b><span>/var/www/cafe</span></li></ol><figcaption>IP-based selection.</figcaption></figure><p><b>Name-based:</b> all sites share one IP address. The browser sends the wanted name in the Host header:</p>
+<pre><code>GET /index.html HTTP/1.1
+Host: cafe.example</code></pre>
+<figure><ol class="flow"><li><b>Client</b><span>connects to 192.0.2.10 and sends Host: cafe.example</span></li><li><b>Server</b><span>finds this name in its list of sites</span></li><li><b>Folder</b><span>/var/www/cafe</span></li></ol><figcaption>Name-based selection.</figcaption></figure><table><thead><tr><th></th><th>IP-based</th><th>Name-based</th></tr></thead><tbody><tr><th>Addresses</th><td>One per site</td><td>One for all</td></tr><tr><th>Selected by</th><td>Destination IP</td><td>Host header</td></tr><tr><th>HTTP/1.0 clients</th><td>Supported</td><td>May fail</td></tr><tr><th>HTTPS</th><td>Simple</td><td>Needs SNI</td></tr></tbody></table><p>Name-based hosting is the normal choice today, because IPv4 addresses are scarce and all modern browsers send the Host header.</p></long>
+
+<card><q>Web server</q><a>A program that accepts HTTP requests and returns HTTP responses.</a></card>
+<card><q>Document root</q><a>The folder from which a site's public files are served.</a></card>
+<card><q>Static content</q><a>A ready file sent without change.</a></card>
+<card><q>Dynamic content</q><a>Output created by a program when the request arrives.</a></card>
+<card><q>Virtual hosting</q><a>Running several websites on one web server.</a></card>
+<card><q>IP-based virtual hosting</q><a>Each site has its own IP address on the same server.</a></card>
+<card><q>Name-based virtual hosting</q><a>Sites share one IP address and are chosen by the Host header.</a></card>
+<card><q>Host header</q><a>The request header with the domain name of the wanted site. Compulsory in HTTP/1.1.</a></card>
+<card><q>SNI</q><a>The site name sent during the TLS handshake, so the server can show the right certificate.</a></card>
+<card><q>Persistent connection</q><a>A TCP connection kept open for more than one request.</a></card>

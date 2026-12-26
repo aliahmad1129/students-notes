@@ -1,0 +1,113 @@
+<title>GUI and visual design</title>
+<bigidea>Users do not read a screen, they scan it. Visual design decides what the eye sees first, what looks related, and what looks clickable.</bigidea>
+<before>In week 3 you learned that the brain groups things and uses expectations. In week 4 you met the design rules. This week you apply both to real screens.</before>
+<goals><li>apply GUI principles and Gestalt principles to a screen</li><li>explain RGB, CMYK and HSV and when each is used</li><li>choose readable type and clear icons</li><li>organise content and design navigation</li></goals>
+
+<topic title="Principles of GUI design" covers="Principles of GUI design">
+<p class="lead">Compare a tidy shop, where everything has a shelf and a label, with a shop where goods lie in a heap. Both sell the same things. You know where you would rather shop.</p>
+<p>A good graphical user interface is clear, consistent, forgiving and quick to respond. For the visual side, four principles do most of the work. Robin Williams made them popular under four names:</p>
+<table><thead><tr><th>Principle</th><th>What to do</th><th>Example</th></tr></thead><tbody><tr><th>Contrast</th><td>Make different things look clearly different</td><td>One filled Pay button, one plain Cancel</td></tr><tr><th>Repetition</th><td>Reuse the same style everywhere</td><td>All headings share one size and colour</td></tr><tr><th>Alignment</th><td>Place each item on a common line</td><td>Labels and fields start at one left edge</td></tr><tr><th>Proximity</th><td>Put related items close together</td><td>The label sits right above its own field</td></tr></tbody></table>
+<p>Together they create a <b>visual hierarchy</b>: the order in which the eye notices things. The most important item should be the largest, strongest or most separate one.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Two versions of a form: scattered on the left, aligned with one strong button on the right">
+<text x="175" y="22" text-anchor="middle" class="b">Weak hierarchy</text><rect class="box" x="40" y="36" width="270" height="222" rx="12"/><text x="120" y="66" class="sm">Login</text><rect class="fill" x="150" y="80" width="140" height="26" rx="4"/><text x="60" y="98" class="sm">Email</text><rect class="fill" x="70" y="142" width="170" height="26" rx="4"/><text x="196" y="132" class="sm">Password</text><rect class="fill" x="56" y="190" width="104" height="34" rx="6"/><text x="108" y="212" text-anchor="middle" class="sm">Log in</text><rect class="fill" x="186" y="206" width="104" height="34" rx="6"/><text x="238" y="228" text-anchor="middle" class="sm">Cancel</text>
+<text x="545" y="22" text-anchor="middle" class="b">Clear hierarchy</text><rect class="box" x="410" y="36" width="270" height="222" rx="12"/><text x="436" y="70" class="b">Login</text><text x="436" y="96" class="sm">Email</text><rect class="fill" x="436" y="102" width="218" height="28" rx="4"/><text x="436" y="152" class="sm">Password</text><rect class="fill" x="436" y="158" width="218" height="28" rx="4"/><rect class="solid" x="436" y="206" width="130" height="36" rx="6"/><text x="501" y="229" text-anchor="middle" class="b onsolid">Log in</text><text x="614" y="229" text-anchor="middle" class="sm">Cancel</text>
+<text x="175" y="284" text-anchor="middle" class="sm">Where do you look first?</text><text x="545" y="284" text-anchor="middle" class="sm">One left edge, one strong button</text></svg><figcaption>Same content, different design. The right one uses alignment, proximity and contrast.</figcaption></figure>
+<check><q>Both buttons on a form are bright red and equally large. Which principle is missing?</q><a>Contrast. The main action does not stand out, so there is no visual hierarchy.</a></check>
+</topic>
+
+<topic title="Visual elements and Gestalt principles" covers="Visual design elements">
+<p class="lead">Look at the stars and you see shapes in them. The brain cannot stop itself from joining separate dots into groups.</p>
+<p>The basic <b>visual design elements</b> are line, shape, colour, texture, size and space. <b>Gestalt principles</b> describe how the brain joins these elements into a whole. ("Gestalt" is German for form or shape.)</p>
+<figure><svg class="dia" viewBox="0 0 720 330" role="img" aria-label="Six Gestalt principles shown with simple shapes">
+<g><circle class="solid" cx="70" cy="50" r="9"/><circle class="solid" cx="96" cy="50" r="9"/><circle class="solid" cx="70" cy="76" r="9"/><circle class="solid" cx="96" cy="76" r="9"/><circle class="solid" cx="156" cy="50" r="9"/><circle class="solid" cx="182" cy="50" r="9"/><circle class="solid" cx="156" cy="76" r="9"/><circle class="solid" cx="182" cy="76" r="9"/></g>
+<text x="126" y="120" text-anchor="middle" class="b">Proximity</text><text x="126" y="141" text-anchor="middle" class="sm">close = one group</text>
+<circle class="solid" cx="315" cy="36" r="9"/><circle class="solid" cx="345" cy="36" r="9"/><circle class="solid" cx="375" cy="36" r="9"/><circle class="solid" cx="405" cy="36" r="9"/><circle class="box" cx="315" cy="62" r="9"/><circle class="box" cx="345" cy="62" r="9"/><circle class="box" cx="375" cy="62" r="9"/><circle class="box" cx="405" cy="62" r="9"/><circle class="solid" cx="315" cy="88" r="9"/><circle class="solid" cx="345" cy="88" r="9"/><circle class="solid" cx="375" cy="88" r="9"/><circle class="solid" cx="405" cy="88" r="9"/>
+<text x="360" y="120" text-anchor="middle" class="b">Similarity</text><text x="360" y="141" text-anchor="middle" class="sm">same look = same kind</text>
+<path class="line" transform="translate(0 -12)" d="M563 37A36 36 0 0 1 612 34M625 48A36 36 0 0 1 625 78M612 92A36 36 0 0 1 572 95M561 82A36 36 0 0 1 559 49"/>
+<text x="594" y="120" text-anchor="middle" class="b">Closure</text><text x="594" y="141" text-anchor="middle" class="sm">the brain fills gaps</text>
+<path class="line" d="M52 244C84 176 116 176 126 220S168 264 200 196"/><path class="thin" d="M52 196L200 244"/><text x="126" y="290" text-anchor="middle" class="b">Continuity</text><text x="126" y="311" text-anchor="middle" class="sm">the eye follows a line</text>
+<rect class="fill" x="300" y="196" width="62" height="54" rx="8"/><circle class="solid" cx="316" cy="223" r="8"/><circle class="solid" cx="346" cy="223" r="8"/><circle class="solid" cx="376" cy="223" r="8"/><circle class="solid" cx="406" cy="223" r="8"/><text x="360" y="290" text-anchor="middle" class="b">Common region</text><text x="360" y="311" text-anchor="middle" class="sm">same box = same group</text>
+<rect class="solid" x="544" y="186" width="100" height="74" rx="8"/><circle class="box" cx="594" cy="223" r="22"/><text x="594" y="290" text-anchor="middle" class="b">Figure and ground</text><text x="594" y="311" text-anchor="middle" class="sm">object against background</text></svg><figcaption>Six Gestalt principles. In "Common region" all dots are equally spaced, but the box makes the first two a pair.</figcaption></figure>
+<box type="trick"><p>Say <b>"Please Send Coffee, Cake, Cream, Fruit"</b>: Proximity, Similarity, Closure, Continuity, Common region, Figure and ground.</p></box>
+<check><q>In a menu, the sharing options are separated from the delete option by a wide gap. Which principle is used?</q><a>Proximity. Items close together look related, and the gap shows a different group.</a></check>
+</topic>
+
+<topic title="Layout" covers="Layout">
+<p class="lead">A newspaper is easy to scan because every story sits in a column. Screens use the same trick.</p>
+<p><b>Layout</b> is the arrangement of elements on the screen. Three tools help:</p>
+<ul><li><b>Grid:</b> invisible columns that everything lines up with. Many web designs use 12 columns, because 12 divides by 2, 3, 4 and 6.</li><li><b>White space:</b> empty space on purpose. It separates groups and gives the eye rest.</li><li><b>Reading pattern:</b> on text-heavy pages people often scan in an <b>F shape</b>: across the top, then down the left side. In Urdu or Arabic the pattern is mirrored.</li></ul>
+<p>So put the most important content near the top, on the side where reading starts.</p>
+</topic>
+
+<topic title="Color models" covers="Color models">
+<p class="lead">Mix all paints and you get a dark mess. Mix all coloured lights and you get white. Screens and printers need different recipes for colour.</p>
+<p>A <b>color model</b> is a way to describe a colour with numbers.</p>
+<figure><svg class="dia" viewBox="0 0 720 322" role="img" aria-label="RGB circles add up to white in the middle. CMY circles add up to black in the middle">
+<text x="180" y="20" text-anchor="middle" class="b">RGB: adding light</text><circle class="line" cx="130" cy="126" r="88"/><circle class="line" cx="230" cy="126" r="88"/><circle class="line" cx="180" cy="211" r="88"/>
+<text x="84" y="112" text-anchor="middle">Red</text><text x="276" y="112" text-anchor="middle">Green</text><text x="180" y="268" text-anchor="middle">Blue</text><text x="180" y="92" text-anchor="middle" class="sm">Yellow</text><text x="129" y="190" text-anchor="middle" class="sm">Magenta</text><text x="230" y="190" text-anchor="middle" class="sm">Cyan</text><text x="180" y="154" text-anchor="middle" class="b">White</text>
+<text x="540" y="20" text-anchor="middle" class="b">CMY: adding ink</text><circle class="line" cx="490" cy="126" r="88"/><circle class="line" cx="590" cy="126" r="88"/><circle class="line" cx="540" cy="211" r="88"/>
+<text x="444" y="112" text-anchor="middle">Cyan</text><text x="629" y="118" text-anchor="middle">Magenta</text><text x="540" y="268" text-anchor="middle">Yellow</text><text x="540" y="92" text-anchor="middle" class="sm">Blue</text><text x="489" y="190" text-anchor="middle" class="sm">Green</text><text x="590" y="190" text-anchor="middle" class="sm">Red</text><text x="540" y="154" text-anchor="middle" class="b">Black</text></svg><figcaption>The overlaps of one model are the main colours of the other. Light adds up to white, ink adds up to black.</figcaption></figure>
+<table><thead><tr><th>Model</th><th>Parts</th><th>Type</th><th>Used for</th></tr></thead><tbody><tr><th>RGB</th><td>Red, Green, Blue, each 0 to 255</td><td>Additive (light)</td><td>Screens, cameras</td></tr><tr><th>CMYK</th><td>Cyan, Magenta, Yellow, Key (black), in %</td><td>Subtractive (ink)</td><td>Printing</td></tr><tr><th>HSV</th><td>Hue, Saturation, Value</td><td>Describes RGB in human terms</td><td>Color pickers</td></tr></tbody></table>
+<p>In theory cyan, magenta and yellow ink make black. In practice they make a muddy dark brown, so printers add real black ink, called <b>K</b> for key.</p>
+<p><b>HSV</b> matches how people talk. <b>Hue</b> is the colour itself, as an angle from 0 to 360 degrees: red 0, green 120, blue 240. <b>Saturation</b> is how pure it is, from 0% (grey) to 100%. <b>Value</b> is how bright it is, from 0% (black) to 100%. Example: RGB (51, 102, 204) is a medium blue. In HSV it is 220 degrees, 75%, 80%.</p>
+<p>Use few colours, and give each a meaning. A common starting share is 60% main colour, 30% second colour, 10% accent.</p>
+<box type="mistake"><p>RGB is not for printing, and CMYK is not for screens. Also do not write that K stands for "black" as a word. K stands for <b>key</b>, and the key ink is black.</p></box>
+<check><q>You want the same blue but paler. Which HSV value do you change?</q><a>Lower the saturation. Hue stays the same, so it is still blue.</a></check>
+</topic>
+
+<topic title="Typography" covers="Typography">
+<p class="lead">Text is most of the interface. If it is hard to read, nothing else matters.</p>
+<p><b>Typography</b> is the choice and arrangement of type. <b>Serif</b> fonts have small strokes at the ends of letters, such as Times New Roman. <b>Sans-serif</b> fonts do not, such as Arial, and are common on screens. Four spacing words are asked in exams:</p>
+<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><th>Leading</th><td>Vertical space between lines. About 1.5 times the text size reads well</td></tr><tr><th>Kerning</th><td>Space between one pair of letters</td></tr><tr><th>Tracking</th><td>Space between all letters in a text</td></tr><tr><th>Measure</th><td>Line length. About 45 to 75 characters is comfortable</td></tr></tbody></table>
+<p>Use one or two fonts, about 16 px for body text on the web, and strong contrast with the background. LONG TEXT IN CAPITALS IS SLOW TO READ, because word shapes disappear.</p>
+<check><q>Lines of a paragraph almost touch each other. Which value would you increase?</q><a>The leading, which is the space between lines.</a></check>
+</topic>
+
+<topic title="Icon design" covers="Icon design">
+<p class="lead">A good icon works like a road sign: you understand it at a glance, in any language.</p>
+<p>Icons get their meaning in four ways:</p>
+<table><thead><tr><th>Type</th><th>How it works</th><th>Example</th></tr></thead><tbody><tr><th>Similar</th><td>Looks like the thing</td><td>Falling rocks sign</td></tr><tr><th>Exemplar</th><td>Shows a typical example</td><td>Fork and knife for a restaurant</td></tr><tr><th>Symbolic</th><td>Shows the idea behind it</td><td>Padlock for security</td></tr><tr><th>Arbitrary</th><td>No natural link, must be learned</td><td>Radiation sign</td></tr></tbody></table>
+<p>Keep icons simple, in one style, and clear at small size. Add a text label unless the icon is truly universal, because an icon that needs guessing slows users down.</p>
+<box type="example"><p>The save icon is a floppy disk. Many students have never held one, yet they know the icon. It was once an exemplar. For them it is now arbitrary: a learned sign.</p></box>
+</topic>
+
+<topic title="Information architecture and navigation" covers="Information architecture; Navigation design">
+<p class="lead">In a library you find a book because someone decided on the sections and wrote the signs. The sections are the information architecture. The signs are the navigation.</p>
+<p><b>Information architecture (IA)</b> is the organising, labelling and structuring of content so people can find it. It has four systems: <b>organisation</b>, <b>labelling</b>, <b>navigation</b> and <b>search</b>.</p>
+<figure><ul class="tree"><li><b>University site</b><ul><li>Admissions<ul><li>Programmes</li><li>Apply online</li></ul></li><li>Students<ul><li>Timetable</li><li>Results</li><li>Fee voucher</li></ul></li><li>About us</li></ul></li></ul><figcaption>A site map. "Students &gt; Fee voucher" is two clicks from the home page.</figcaption></figure>
+<p>Two user tests help. In <b>card sorting</b>, users group topic cards in a way that makes sense to them, and you build the structure from the result. In <b>tree testing</b>, users look for items in your finished structure, so you see if it works.</p>
+<p><b>Navigation</b> must always answer three questions: Where am I? Where can I go? How do I get back? Common types:</p>
+<ul><li><b>Global:</b> the main menu, the same on every page.</li><li><b>Local:</b> links inside one section.</li><li><b>Contextual:</b> links inside the content, such as "related courses".</li><li><b>Breadcrumb:</b> a trail such as Home &gt; Students &gt; Results.</li></ul>
+<p>A broad, shallow structure (more choices, fewer levels) is usually easier than a narrow, deep one, because users get lost after many levels.</p>
+<box type="exam"><p><b>Information architecture</b> is the structure of the content: how it is organised and labelled. <b>Navigation</b> is the set of interface elements, such as menus, links and breadcrumbs, that lets users move through that structure.</p></box>
+<check><q>You do not know whether students expect "Scholarships" under Admissions or under Fees. Which method do you use?</q><a>Card sorting. Let students group the topics themselves.</a></check>
+</topic>
+
+<recap><li>Contrast, repetition, alignment and proximity build a visual hierarchy.</li><li>Gestalt: proximity, similarity, closure, continuity, common region, figure and ground.</li><li>RGB adds light for screens. CMYK uses ink for print. HSV describes colour in human terms.</li><li>Hue is the colour, saturation its purity, value its brightness.</li><li>Leading is line spacing, kerning is for one pair, tracking is for all letters.</li><li>Icons are similar, exemplar, symbolic or arbitrary.</li><li>IA is the structure. Navigation is the way through it.</li></recap>
+
+<mcq><q>Which Gestalt principle says that items close to each other look related?</q><a>Proximity</a><a>Similarity</a><a>Closure</a><a>Continuity</a><why>Similarity is about the same look, not about distance.</why></mcq>
+<mcq><q>Which color model is used in printing?</q><a>CMYK</a><a>RGB</a><a>HSV</a><a>sRGB</a><why>Printers put ink on paper, which is subtractive mixing.</why></mcq>
+<mcq><q>In additive mixing, full red, green and blue light together give</q><a>white</a><a>black</a><a>brown</a><a>grey</a><why>RGB adds light, and the sum of all three at full strength is white.</why></mcq>
+<mcq><q>In HSV, which hue angle is green?</q><a>120 degrees</a><a>0 degrees</a><a>240 degrees</a><a>60 degrees</a><why>Red is 0, yellow 60, green 120 and blue 240.</why></mcq>
+<mcq><q>The space between two particular letters, such as A and V, is called</q><a>kerning</a><a>leading</a><a>tracking</a><a>measure</a><why>Tracking changes all letters equally. Leading is between lines.</why></mcq>
+<mcq><q>A link trail "Home &gt; Students &gt; Results" is a</q><a>breadcrumb</a><a>global menu</a><a>card sort</a><a>contextual link</a><why>It shows where you are and lets you go back up.</why></mcq>
+
+<short marks="4"><q>Explain any four Gestalt principles with interface examples.</q><p><b>Proximity:</b> close items look related, such as a label next to its field. <b>Similarity:</b> items with the same look seem to do the same job, such as all blue links. <b>Closure:</b> the brain completes unfinished shapes, such as an icon drawn with gaps. <b>Common region:</b> items inside one border form a group, such as a product card.</p></short>
+<short marks="4"><q>Compare the RGB and CMYK color models.</q><p>RGB uses red, green and blue light. It is additive: more light gives a brighter colour, and all three give white. It is used for screens. CMYK uses cyan, magenta, yellow and black ink. It is subtractive: ink absorbs light, and more ink gives a darker colour. It is used for printing.</p></short>
+<short marks="3"><q>What do hue, saturation and value mean?</q><p>Hue is the colour family, given as an angle from 0 to 360 degrees, such as 0 for red. Saturation is the purity of the colour, from grey at 0% to full colour at 100%. Value is the brightness, from black at 0% to the brightest at 100%.</p></short>
+<short marks="3"><q>Differentiate between card sorting and tree testing.</q><p>In card sorting, users group topics and name the groups. It is used to create an information architecture. In tree testing, users look for items in an existing text-only structure. It is used to check if the architecture works.</p></short>
+<short marks="3"><q>Differentiate between information architecture and navigation.</q><p>Information architecture is the hidden structure of content: groups, order and labels. Navigation is the visible part that lets users move through that structure: menus, links, tabs and breadcrumbs. Good navigation cannot repair a poor structure.</p></short>
+
+<long marks="10"><q>Discuss the visual design of a GUI under these headings: layout, colour, typography and icons. Give one good practice and one bad example for each.</q><plan><li>Open with the purpose: guide the eye and show meaning.</li><li>One paragraph for each heading, with practice and bad example.</li><li>Connect to Gestalt and contrast, repetition, alignment, proximity.</li><li>End with consistency across the product.</li></plan>
+<p>Visual design guides the eye to what matters and shows which things belong together.</p><p><b>Layout.</b> Good practice: align elements on a grid and use white space, so groups are clear by proximity. Put the main content near the top. Bad example: a form in which labels are as close to the next field as to their own.</p><p><b>Colour.</b> Good practice: use a small set of colours with fixed meanings and one accent colour for the main action. Work in RGB for screens. Bad example: showing an error only by a red border, which a colour-blind user may miss.</p><p><b>Typography.</b> Good practice: one or two fonts, about 16 px body text, leading near 1.5 and lines of 45 to 75 characters. Bad example: light grey text at 10 px on a white page.</p><p><b>Icons.</b> Good practice: simple shapes in one style, with a text label. Use familiar symbols such as a padlock for security. Bad example: an abstract shape with no label, which users must guess.</p><p>Contrast makes the main button stand out, repetition makes pages feel like one product, alignment makes the screen easy to scan, and proximity shows groups. When these choices stay consistent on every screen, users learn the product once and can use it everywhere.</p></long>
+
+<card><q>Visual hierarchy</q><a>The order in which the eye notices elements on a screen.</a></card>
+<card><q>Gestalt principles</q><a>Rules for how the brain groups elements: proximity, similarity, closure, continuity, common region, figure and ground.</a></card>
+<card><q>RGB</q><a>Additive model of red, green and blue light, used for screens.</a></card>
+<card><q>CMYK</q><a>Subtractive model of cyan, magenta, yellow and key (black) ink, used for print.</a></card>
+<card><q>HSV</q><a>Hue (colour angle), saturation (purity), value (brightness).</a></card>
+<card><q>Leading</q><a>Vertical space between lines of text.</a></card>
+<card><q>Serif vs sans-serif</q><a>With small strokes at letter ends, versus without them.</a></card>
+<card><q>Information architecture</q><a>Organising, labelling and structuring content so people can find it.</a></card>
+<card><q>Card sorting</q><a>Users group topics, and the result shapes the structure.</a></card>
+<card><q>Breadcrumb</q><a>A trail that shows the path from the home page to the current page.</a></card>

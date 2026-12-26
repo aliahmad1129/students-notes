@@ -1,0 +1,28 @@
+---
+import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
+import { getWeeks, url } from '../lib/notes.js';
+const { subject: s, title, description, page, week = null } = Astro.props;
+const weeks = getWeeks(s), at = (p) => url(`${s.slug}/${p}`);
+const tools = [['', 'path', 'road', 'Study path'], ['flashcards/', 'cards', 'cards', 'Flashcards'], ['quick-test/', 'test', 'test', 'Quick test'], ['cheat-sheet/', 'sheet', 'sheet', 'Cheat sheet']];
+const groups = [['Before mid-term', weeks.filter((w) => w.n < 9)], ['After mid-term', weeks.filter((w) => w.n > 9)]];
+---
+<Base subject={s} title={title} description={description} page={page}>
+  <div class="app">
+    <aside id="side" transition:persist={`side-${s.key}`} data-weeks={weeks.length}>
+      <a class="sn" href={at('')}><span class="mini" set:html={s.art} /><span>{s.name}</span></a>
+      <div class="pg"><progress max={weeks.length} value="0" aria-label="Weeks finished"></progress><span></span></div>
+      <nav id="nav" aria-label={s.name}>
+        <ul class="tools">{tools.map(([p, k, i, t]) => <li><a href={at(p)} data-k={k}><Icon name={i} /><span>{t}</span></a></li>)}</ul>
+        {groups.map(([g, ws]) => <><p>{g}</p><ol>{ws.map((w) => <li><a href={at(`week-${w.n}/`)} data-k={`week-${w.n}`} data-w={w.n}><span class="n">{w.n}</span><span class="t" set:html={w.title} /><span class="d"><Icon name="check" /></span></a></li>)}</ol></>)}
+      </nav>
+    </aside>
+    <main id="main" tabindex="-1" style="view-transition-name:main"><slot /></main>
+  </div>
+  <nav class="tabs" aria-label="Quick links" transition:persist={`tabs-${s.key}`}>
+    <a href={at('')} data-k="path"><Icon name="road" />Path</a>
+    <button type="button" data-weeks-open aria-expanded="false" aria-controls="side"><Icon name="list" />Weeks</button>
+    <a href={at('flashcards/')} data-k="cards"><Icon name="cards" />Cards</a>
+    <a href={at('quick-test/')} data-k="test"><Icon name="test" />Test</a>
+  </nav>
+</Base>

@@ -1,0 +1,277 @@
+<title>Multicore and the future</title>
+<bigidea>One core cannot become much faster, so chips now hold many cores, and not all of them are the same. The future belongs to different kinds of processors that share the work, each doing what it does best.</bigidea>
+<before>In week 6 you saw why multicore chips came. In week 12 Amdahl's law showed that the serial part limits the speedup. In week 16 you saw how caches stay coherent. This last week puts these ideas together.</before>
+<goals>
+<li>explain why many simple cores beat one complex core</li>
+<li>compare the four multicore cache organizations</li>
+<li>tell the types of hardware multithreading apart</li>
+<li>explain heterogeneous cores with a speedup calculation</li>
+<li>describe accelerators and other future directions</li>
+</goals>
+
+<topic title="Why not one bigger core?" covers="Multicore architectures">
+<p class="lead">If you double the size of a kitchen, one cook does not become twice as fast. If you add a second cook, the work can really double.</p>
+<p>For years designers used extra transistors to make one core more complex: longer pipelines, wider superscalar issue and more speculation. The gain became smaller each time. <b>Pollack's rule</b> describes this:</p>
+<p><b>performance increase ≈ square root of the increase in complexity</b></p>
+<p><b>Worked example.</b> You have twice as many transistors. One double-size core gives √2 = <b>1.41</b> times the performance. Two normal cores can give up to <b>2</b> times, if the work can be divided. With 4 times the transistors, the choice is √4 = 2 against 4.</p>
+<p>Power points in the same direction. A complex core at a high clock rate gets hot (the power wall, week 1). Several simple cores at a lower clock rate do more work for the same power. Cache memory also uses less power per area than logic, so a large part of a modern chip is cache.</p>
+<box type="exam"><p>A <b>multicore computer</b> combines two or more processors, called <b>cores</b>, on a single piece of silicon. Each core has all the parts of an independent processor: registers, ALU, pipeline, control unit, and L1 instruction and data caches.</p></box>
+<check><q>A core becomes 9 times more complex. How much faster is it, by Pollack's rule?</q><a>About √9 = 3 times.</a></check>
+</topic>
+
+<topic title="Four ways to organize the caches" covers="Multicore architectures">
+<p class="lead">In a hostel, each student has a drawer (L1). The question is the next level: a private cupboard for each student, or one big shared cupboard?</p>
+<p>Multicore chips differ in three things: the number of cores, the number of cache levels, and how much cache is shared.</p>
+<figure><svg class="dia" viewBox="0 0 720 260" role="img" aria-label="Four multicore organizations: dedicated L1 with L2 off chip, dedicated L2, shared L2, and dedicated L2 with shared L3">
+<rect class="fill" x="8" y="20" width="166" height="98" rx="10"/>
+<rect class="c0" x="18" y="30" width="70" height="36" rx="7.2"/>
+<text x="53" y="53.5" text-anchor="middle" class="b ong">Core</text>
+<rect class="c0" x="94" y="30" width="70" height="36" rx="7.2"/>
+<text x="129" y="53.5" text-anchor="middle" class="b ong">Core</text>
+<rect class="c1" x="18" y="72" width="70" height="36" rx="7.2"/>
+<text x="53" y="95.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c1" x="94" y="72" width="70" height="36" rx="7.2"/>
+<text x="129" y="95.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c2" x="18" y="128" width="146" height="36" rx="7.2"/>
+<text x="91" y="151.5" text-anchor="middle" class="b ong">L2 off chip</text>
+<text x="91" y="246" text-anchor="middle" class="b">Dedicated L1</text>
+<rect class="fill" x="187" y="20" width="166" height="140" rx="10"/>
+<rect class="c0" x="197" y="30" width="70" height="36" rx="7.2"/>
+<text x="232" y="53.5" text-anchor="middle" class="b ong">Core</text>
+<rect class="c0" x="273" y="30" width="70" height="36" rx="7.2"/>
+<text x="308" y="53.5" text-anchor="middle" class="b ong">Core</text>
+<rect class="c1" x="197" y="72" width="70" height="36" rx="7.2"/>
+<text x="232" y="95.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c1" x="273" y="72" width="70" height="36" rx="7.2"/>
+<text x="308" y="95.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c2" x="197" y="114" width="70" height="36" rx="7.2"/>
+<text x="232" y="137.5" text-anchor="middle" class="b ong">L2</text>
+<rect class="c2" x="273" y="114" width="70" height="36" rx="7.2"/>
+<text x="308" y="137.5" text-anchor="middle" class="b ong">L2</text>
+<text x="270" y="246" text-anchor="middle" class="b">Dedicated L2</text>
+<rect class="fill" x="366" y="20" width="166" height="140" rx="10"/>
+<rect class="c0" x="376" y="30" width="70" height="36" rx="7.2"/>
+<text x="411" y="53.5" text-anchor="middle" class="b ong">Core</text>
+<rect class="c0" x="452" y="30" width="70" height="36" rx="7.2"/>
+<text x="487" y="53.5" text-anchor="middle" class="b ong">Core</text>
+<rect class="c1" x="376" y="72" width="70" height="36" rx="7.2"/>
+<text x="411" y="95.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c1" x="452" y="72" width="70" height="36" rx="7.2"/>
+<text x="487" y="95.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c2" x="376" y="114" width="146" height="36" rx="7.2"/>
+<text x="449" y="137.5" text-anchor="middle" class="b ong">L2 shared</text>
+<text x="449" y="246" text-anchor="middle" class="b">Shared L2</text>
+<rect class="fill" x="545" y="20" width="166" height="182" rx="10"/>
+<rect class="c0" x="555" y="30" width="70" height="36" rx="7.2"/>
+<text x="590" y="53.5" text-anchor="middle" class="b ong">Core</text>
+<rect class="c0" x="631" y="30" width="70" height="36" rx="7.2"/>
+<text x="666" y="53.5" text-anchor="middle" class="b ong">Core</text>
+<rect class="c1" x="555" y="72" width="70" height="36" rx="7.2"/>
+<text x="590" y="95.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c1" x="631" y="72" width="70" height="36" rx="7.2"/>
+<text x="666" y="95.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c2" x="555" y="114" width="70" height="36" rx="7.2"/>
+<text x="590" y="137.5" text-anchor="middle" class="b ong">L2</text>
+<rect class="c2" x="631" y="114" width="70" height="36" rx="7.2"/>
+<text x="666" y="137.5" text-anchor="middle" class="b ong">L2</text>
+<rect class="c3" x="555" y="156" width="146" height="36" rx="7.2"/>
+<text x="628" y="179.5" text-anchor="middle" class="b ong">L3 shared</text>
+<text x="628" y="246" text-anchor="middle" class="b">Shared L3</text></svg>
+<figcaption>Two cores are shown in each chip. From left to right the designs become newer.</figcaption></figure>
+<p><b>Shared L2 or L3, good points:</b></p>
+<ul>
+<li>data used by several cores is stored only once</li>
+<li>a core that needs more space can take more of the cache</li>
+<li>cores can exchange data quickly through the shared cache</li>
+<li>fewer coherence problems, because there is only one copy at that level</li>
+</ul>
+<p><b>Dedicated L2, good point:</b> each core reaches its own L2 faster, without waiting for the others. This is good for threads that work alone.</p>
+<p>Many current designs use both: a private L2 for speed and a large shared L3 for sharing.</p>
+<check><q>Two threads on two cores work on the same large table. Which L2 is better, shared or dedicated?</q><a>Shared. The table is stored once, and both cores can use it.</a></check>
+</topic>
+
+<topic title="Hardware multithreading" covers="Multicore architectures">
+<p class="lead">A cook waits while the rice boils. A good cook prepares another dish in this time. A core can do this too: when one thread waits for memory, another thread uses the hardware.</p>
+<p><b>Hardware multithreading</b> lets one core hold the registers and PC of more than one thread.</p>
+<figure><svg class="dia" viewBox="0 0 720 280" role="img" aria-label="Use of four issue slots over five cycles by one thread, by interleaved multithreading, and by simultaneous multithreading">
+<text x="117" y="28" text-anchor="middle" class="b">One thread</text>
+<text x="357" y="28" text-anchor="middle" class="b">Interleaved</text>
+<text x="597" y="28" text-anchor="middle" class="b">Simultaneous (SMT)</text>
+<rect class="c0" x="52" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="86" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="120" y="52" width="30" height="28" rx="5.6"/>
+<rect class="box" x="154" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="52" y="84" width="30" height="28" rx="5.6"/>
+<rect class="box" x="86" y="84" width="30" height="28" rx="5.6"/>
+<rect class="box" x="120" y="84" width="30" height="28" rx="5.6"/>
+<rect class="box" x="154" y="84" width="30" height="28" rx="5.6"/>
+<rect class="box" x="52" y="116" width="30" height="28" rx="5.6"/>
+<rect class="box" x="86" y="116" width="30" height="28" rx="5.6"/>
+<rect class="box" x="120" y="116" width="30" height="28" rx="5.6"/>
+<rect class="box" x="154" y="116" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="52" y="148" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="86" y="148" width="30" height="28" rx="5.6"/>
+<rect class="box" x="120" y="148" width="30" height="28" rx="5.6"/>
+<rect class="box" x="154" y="148" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="52" y="180" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="86" y="180" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="120" y="180" width="30" height="28" rx="5.6"/>
+<rect class="box" x="154" y="180" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="292" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="326" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="360" y="52" width="30" height="28" rx="5.6"/>
+<rect class="box" x="394" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="292" y="84" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="326" y="84" width="30" height="28" rx="5.6"/>
+<rect class="box" x="360" y="84" width="30" height="28" rx="5.6"/>
+<rect class="box" x="394" y="84" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="292" y="116" width="30" height="28" rx="5.6"/>
+<rect class="box" x="326" y="116" width="30" height="28" rx="5.6"/>
+<rect class="box" x="360" y="116" width="30" height="28" rx="5.6"/>
+<rect class="box" x="394" y="116" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="292" y="148" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="326" y="148" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="360" y="148" width="30" height="28" rx="5.6"/>
+<rect class="box" x="394" y="148" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="292" y="180" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="326" y="180" width="30" height="28" rx="5.6"/>
+<rect class="box" x="360" y="180" width="30" height="28" rx="5.6"/>
+<rect class="box" x="394" y="180" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="532" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="566" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="600" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="634" y="52" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="532" y="84" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="566" y="84" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="600" y="84" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="634" y="84" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="532" y="116" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="566" y="116" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="600" y="116" width="30" height="28" rx="5.6"/>
+<rect class="box" x="634" y="116" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="532" y="148" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="566" y="148" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="600" y="148" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="634" y="148" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="532" y="180" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="566" y="180" width="30" height="28" rx="5.6"/>
+<rect class="c0" x="600" y="180" width="30" height="28" rx="5.6"/>
+<rect class="c1" x="634" y="180" width="30" height="28" rx="5.6"/>
+<text x="117" y="238" text-anchor="middle" class="sm">many empty slots</text>
+<text x="357" y="238" text-anchor="middle" class="sm">A and B take turns</text>
+<text x="597" y="238" text-anchor="middle" class="sm">A and B in one cycle</text>
+<text x="360" y="268" text-anchor="middle" class="sm">row = one cycle, square = one issue slot, blue = thread A, orange = thread B</text></svg>
+<figcaption>SMT fills the most slots, because both threads can issue instructions in the same cycle.</figcaption></figure>
+<ul>
+<li><b>Interleaved</b> (fine-grained): switch to another thread in every cycle.</li>
+<li><b>Blocked</b> (coarse-grained): switch only when a thread waits for something long, such as a cache miss.</li>
+<li><b>Simultaneous (SMT):</b> several threads issue in the same cycle. Intel calls it Hyper-Threading.</li>
+</ul>
+<box type="mistake"><p>A core with SMT is <b>not</b> two cores. The two threads share the same execution units and caches. "4 cores, 8 threads" means 4 real cores, each running 2 threads. The gain is far less than double.</p></box>
+<check><q>A phone shows "8 cores" and a laptop shows "4 cores, 8 threads". Do both have 8 real cores?</q><a>No. The laptop has 4 real cores, and each handles two threads.</a></check>
+</topic>
+
+<topic title="Heterogeneous cores" covers="Multicore architectures; Future directions">
+<p class="lead">For a wedding you use a truck for the furniture and motorbikes for small errands. You do not buy ten trucks. A chip can also mix large and small cores.</p>
+<p>In a <b>homogeneous</b> chip all cores are the same. In a <b>heterogeneous</b> chip they differ. A common mix has a few large, fast cores for heavy or serial work, and several small cores that save battery for light work. ARM introduced this as <b>big.LITTLE</b>, and many phones and laptops use the idea.</p>
+<p><b>Worked example with Amdahl's law.</b> A chip has room for 16 small cores. A large core takes the room of 4 small ones and is √4 = 2 times faster. The program is 90% parallel.</p>
+<table><thead><tr><th></th><th>16 small cores</th><th>1 large + 12 small</th></tr></thead><tbody>
+<tr><th>Serial part (0.1)</th><td>0.1 / 1 = 0.1</td><td>0.1 / 2 = 0.05</td></tr>
+<tr><th>Parallel part (0.9)</th><td>0.9 / 16 = 0.056</td><td>0.9 / (2 + 12) = 0.064</td></tr>
+<tr><th>Total time</th><td>0.156</td><td>0.114</td></tr>
+<tr><th>Speedup</th><td><b>6.4</b></td><td><b>8.75</b></td></tr></tbody></table>
+<p>The mixed chip wins, because the large core shortens the serial part, which limits everything else.</p>
+<box type="example"><p>In a group project, one strong student writes the final report, which only one person can do. The others collect data in parallel. The group finishes earlier than one with only average students.</p></box>
+</topic>
+
+<topic title="Accelerators" covers="Future directions">
+<p class="lead">A calculator is worse than a computer at almost everything, but it adds numbers with very little battery. Special hardware is simple and saves energy.</p>
+<p>An <b>accelerator</b> is a processor designed for one kind of work. It gives high speed and low power for that work, and the CPU gives it the jobs.</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="A CPU gives graphics work to a GPU, neural network work to an NPU and changing special tasks to an FPGA">
+<use href="#chip" x="30" y="70" width="110" height="110"/>
+<text x="85" y="204" text-anchor="middle" class="b">CPU</text>
+<text x="85" y="226" text-anchor="middle" class="sm">general work, control</text>
+<rect class="c0" x="290" y="20" width="400" height="60" rx="10"/>
+<text x="490" y="45" text-anchor="middle" class="b ong">GPU</text>
+<text x="490" y="66" text-anchor="middle" class="sm ong">thousands of simple units: graphics, matrices</text>
+<rect class="c1" x="290" y="105" width="400" height="60" rx="10"/>
+<text x="490" y="130" text-anchor="middle" class="b ong">NPU or TPU</text>
+<text x="490" y="151" text-anchor="middle" class="sm ong">neural networks, AI on phones and servers</text>
+<rect class="c2" x="290" y="190" width="400" height="60" rx="10"/>
+<text x="490" y="215" text-anchor="middle" class="b ong">FPGA</text>
+<text x="490" y="236" text-anchor="middle" class="sm ong">a circuit you can configure again</text>
+<path class="line" d="M160 105L282 54M276.7 64L282 54L271.2 50.7"/>
+<path class="line" d="M160 125L282 135M272.7 141.5L282 135L273.9 127.1"/>
+<path class="line" d="M160 145L282 214M270.9 216L282 214L278 203.4"/></svg>
+<figcaption>The CPU stays the manager. Each accelerator takes the kind of job that suits it.</figcaption></figure>
+<p>The <b>GPU</b> is the most common one. It has a very large number of simple cores and is best at <b>data parallel</b> work, where the same operation is done on many items. Using it for general calculations is called <b>GPGPU</b>. A CPU has a few powerful cores and is best at serial code with many branches.</p>
+<p>Designs made for one field, such as AI, are called <b>domain-specific architectures</b>.</p>
+<check><q>Why is a GPU a bad choice for a program full of IF statements that depend on each other?</q><a>A GPU is fast when many items get the same operation. Dependent branches stop this parallelism, so its many units stay idle.</a></check>
+</topic>
+
+<topic title="Other future directions" covers="Future directions">
+<p class="lead">Smaller transistors no longer solve every problem, so designers look for speed in other places.</p>
+<ul>
+<li><b>Chiplets:</b> build a processor from several small chips in one package. Small chips are cheaper to make, because fewer are damaged in production.</li>
+<li><b>3D stacking:</b> put memory or logic in layers on top of each other. The wires become shorter.</li>
+<li><b>Processing near memory:</b> move some calculation close to the data, to reduce the memory gap from week 1.</li>
+<li><b>Open instruction sets:</b> RISC-V is free to use, so anyone can design a processor for it.</li>
+<li><b>Energy efficiency:</b> performance per watt is now as important as performance.</li>
+<li><b>Quantum computing:</b> a different kind of machine for a few special problems. It is still in research and will not replace normal computers for daily work.</li>
+</ul>
+<p>Software must change too. A new chip with more cores does not make an old single-thread program faster. Programs must be divided into parallel parts, and by Amdahl's law the serial part must be kept small.</p>
+<box type="trick"><p>Future directions: <b>"C3 PO"</b>. <b>C</b>hiplets, <b>3</b>D stacking, <b>P</b>rocessing near memory, <b>O</b>pen instruction sets.</p></box>
+</topic>
+
+<recap>
+<li>Pollack's rule: performance grows with the square root of complexity. More cores can give more.</li>
+<li>Four organizations: dedicated L1, dedicated L2, shared L2, shared L3.</li>
+<li>A shared cache avoids double copies. A dedicated cache is faster for one core.</li>
+<li>Multithreading: interleaved, blocked and simultaneous (SMT).</li>
+<li>Heterogeneous chips mix large and small cores. The large core shortens the serial part.</li>
+<li>Accelerators: GPU for data parallel work, NPU for AI, FPGA for changeable circuits.</li>
+<li>Future: chiplets, 3D stacking, near-memory processing, open instruction sets, energy efficiency.</li>
+</recap>
+
+<mcq><q>According to Pollack's rule, a core with 4 times the complexity is about how much faster?</q><a>2 times</a><a>4 times</a><a>8 times</a><a>16 times</a><why>Performance grows with the square root of complexity, and the square root of 4 is 2.</why></mcq>
+<mcq><q>In simultaneous multithreading,</q><a>several threads issue instructions in the same cycle</a><a>threads switch only after a cache miss</a><a>threads switch in every clock cycle</a><a>each thread has its own complete core</a><why>SMT fills empty issue slots of a superscalar core with instructions from other threads.</why></mcq>
+<mcq><q>What is a heterogeneous multicore chip?</q><a>A chip with different kinds of cores</a><a>A chip with equal cores and shared L3</a><a>A chip with only one core and two threads</a><a>A group of computers joined by a network</a><why>It mixes, for example, large fast cores and small efficient cores.</why></mcq>
+<mcq><q>For which work is a GPU most suitable?</q><a>The same operation on a very large array</a><a>A serial program with many branches</a><a>Handling interrupts from devices</a><a>Running the operating system scheduler</a><why>GPUs have many simple units for data parallel work.</why></mcq>
+<mcq><q>Which is an advantage of a shared L2 cache?</q><a>Data used by several cores is stored only once</a><a>Each core has the shortest possible L2 access time</a><a>No core ever has to wait for the cache</a><a>Main memory is no longer needed</a><why>Sharing avoids double copies and helps cores exchange data.</why></mcq>
+<mcq><q>A program is 80% parallel. A chip has 1 core of speed 2 and 6 cores of speed 1. The fast core runs the serial part, and all cores run the parallel part. What is the speedup compared with one core of speed 1?</q><a>5.0</a><a>7.0</a><a>3.2</a><a>8.0</a><why>Time = 0.2 / 2 + 0.8 / (2 + 6) = 0.1 + 0.1 = 0.2. Speedup = 1 / 0.2 = 5.</why></mcq>
+
+<short marks="3"><q>Why are multicore processors better than one very complex core?</q><p>By Pollack's rule, performance grows only with the square root of complexity, so doubling the transistors in one core gives about 1.4 times. Two cores can give up to 2 times for parallel work. Several simple cores at a lower clock also use less power for the same work.</p></short>
+<short marks="4"><q>Explain the four organizations of multicore caches.</q><p>(1) Dedicated L1: only L1 is on the chip and L2 is off the chip. (2) Dedicated L2: each core has its own L1 and L2 on the chip. (3) Shared L2: cores have their own L1 and share one L2. (4) Shared L3: each core has its own L1 and L2, and all share a large L3.</p></short>
+<short marks="3"><q>Differentiate between interleaved, blocked and simultaneous multithreading.</q><p>Interleaved: the core changes to another thread in every clock cycle. Blocked: the core changes only when the running thread meets a long delay, such as a cache miss. Simultaneous: instructions of several threads are issued in the same cycle to the units of a superscalar core.</p></short>
+<short marks="3"><q>What is an accelerator? Give two examples.</q><p>An accelerator is a processor designed for one type of work. It does this work faster and with less energy than a CPU. A GPU is used for graphics and matrix operations. An NPU or TPU is used for neural networks.</p></short>
+<short marks="2"><q>Differentiate between homogeneous and heterogeneous multicore.</q><p>In a homogeneous chip all cores are the same. In a heterogeneous chip there are different cores, for example fast large ones and slow energy-saving ones, or a CPU together with a GPU.</p></short>
+
+<long marks="10"><q>Describe multicore architecture. Explain its cache organizations, the problem of software, and the future directions of processor design.</q><plan>
+<li>Define multicore and give two reasons: Pollack's rule and power.</li>
+<li>Describe or draw the four cache organizations.</li>
+<li>Use Amdahl's law to show the software problem.</li>
+<li>Explain heterogeneous cores and accelerators.</li>
+<li>List three other directions.</li>
+</plan>
+<p>A multicore computer has two or more complete processors on one chip. It became common because complex single cores give small gains (Pollack's rule: performance grows with the square root of complexity) and high clock rates give too much heat.</p>
+<table><thead><tr><th>Organization</th><th>L2</th><th>Good for</th></tr></thead><tbody>
+<tr><th>Dedicated L1</th><td>Off the chip</td><td>Early, simple designs</td></tr>
+<tr><th>Dedicated L2</th><td>One for each core</td><td>Independent threads</td></tr>
+<tr><th>Shared L2</th><td>One for all cores</td><td>Threads that share data</td></tr>
+<tr><th>Shared L3</th><td>One for each core, plus a shared L3</td><td>General use, many cores</td></tr></tbody></table>
+<p><b>Software problem.</b> More cores help only parallel programs. By Amdahl's law, a program that is 90% parallel gets a speedup of only 1 / (0.1 + 0.9 / 16) = 6.4 on 16 cores, and never more than 10.</p>
+<p><b>Heterogeneous cores.</b> If one large core, with twice the speed, takes the place of 4 small ones, the speedup becomes 1 / (0.1 / 2 + 0.9 / 14) = 8.75. The large core makes the serial part shorter. Phones use large and small cores also to save battery.</p>
+<p><b>Accelerators.</b> GPUs do data parallel work with a large number of simple units. NPUs run neural networks. They give more performance per watt than a CPU for their own type of work.</p>
+<p><b>Other directions:</b> chiplets, 3D stacking, processing near memory and open instruction sets such as RISC-V. Energy efficiency is the common goal.</p>
+</long>
+
+<card><q>Core</q><a>A complete processor inside a multicore chip.</a></card>
+<card><q>Pollack's rule</q><a>Performance grows with the square root of the increase in complexity.</a></card>
+<card><q>Shared cache</q><a>One cache used by several cores, so common data is stored once.</a></card>
+<card><q>SMT</q><a>Several threads issue instructions in the same cycle on one core.</a></card>
+<card><q>Blocked multithreading</q><a>Switch the thread only at a long delay, such as a cache miss.</a></card>
+<card><q>Heterogeneous multicore</q><a>A chip with different kinds of cores.</a></card>
+<card><q>Accelerator</q><a>A processor designed for one kind of work.</a></card>
+<card><q>GPGPU</q><a>Using a GPU for general calculations, not only for graphics.</a></card>
+<card><q>Data parallelism</q><a>The same operation on many data items at the same time.</a></card>
+<card><q>Chiplet</q><a>A small chip that is joined with others in one package to build a processor.</a></card>

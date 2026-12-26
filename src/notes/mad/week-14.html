@@ -1,0 +1,136 @@
+<title>Threading and preparing for release</title>
+<bigidea>One thread draws your screen, so it must never be kept waiting. Long work goes to other threads or to a service. When the app is ready, you give it a version, sign it and pack it for users.</bigidea>
+<before>In week 12 you moved a download off the main thread. Now you learn why this rule exists and which tools help. Then you take the last step before the store.</before>
+<goals><li>explain the main thread and the ANR message</li><li>move work to a worker thread and bring the result back</li><li>describe AsyncTask and say why it is deprecated</li><li>tell started, foreground and bound services apart</li><li>explain signing, versionCode and the difference between APK and AAB</li></goals>
+
+<topic title="The main thread and ANR" covers="Threading">
+<p class="lead">A small tea stall has one man. He takes orders, makes tea and takes money. If he goes away to buy milk for ten minutes, the whole stall stops. The main thread of an app is this man.</p>
+<p>A <b>thread</b> is one line of execution inside a process. When an app starts, Android gives it one thread, the <b>main thread</b>, also called the <b>UI thread</b>. It draws the screen, handles taps and runs the lifecycle callbacks, one after another.</p>
+<p>If one task takes too long, nothing else can happen. After about 5 seconds without an answer to a tap, Android shows the message "App isn't responding". This is an <b>ANR</b> (Application Not Responding), and the user may close the app.</p>
+<figure><svg class="dia" viewBox="0 0 720 330" role="img" aria-label="With one thread the download blocks taps, with a worker thread the main thread stays free">
+<text x="10" y="24" class="b">Wrong: download on the main thread</text>
+<text x="10" y="70" class="sm">main</text><rect class="c0" x="80" y="46" width="70" height="40" rx="6"/><text x="115" y="71" text-anchor="middle" class="ong">tap</text><rect class="c1" x="154" y="46" width="420" height="40" rx="6"/><text x="364" y="71" text-anchor="middle" class="ong">download, 8 seconds</text><rect class="c0" x="578" y="46" width="70" height="40" rx="6"/><text x="613" y="71" text-anchor="middle" class="ong">show</text>
+<path class="line bad" d="M300 126V94m-7 8 7-8 7 8M420 126V94m-7 8 7-8 7 8"/><text x="360" y="146" text-anchor="middle" class="sm">taps get no answer, so an ANR appears</text>
+<path class="dash" d="M10 168h700"/>
+<text x="10" y="198" class="b">Right: download on a worker thread</text>
+<text x="10" y="244" class="sm">main</text><rect class="c0" x="80" y="220" width="70" height="40" rx="6"/><text x="115" y="245" text-anchor="middle" class="ong">tap</text><rect class="c2" x="154" y="220" width="420" height="40" rx="6"/><text x="364" y="245" text-anchor="middle" class="ong">free: scrolls, answers taps</text><rect class="c0" x="578" y="220" width="70" height="40" rx="6"/><text x="613" y="245" text-anchor="middle" class="ong">show</text>
+<text x="10" y="310" class="sm">worker</text><rect class="c1" x="154" y="286" width="420" height="40" rx="6"/><text x="364" y="311" text-anchor="middle" class="ong">download, 8 seconds</text>
+<path class="line" d="M115 264v42h32m-8-7 8 7-8 7M580 306h33v-42m-7 8 7-8 7 8"/></svg><figcaption>The download takes the same time in both cases. The difference is who waits for it.</figcaption></figure>
+<p>From this come the two rules of Android threading:</p>
+<ul><li>Do not block the main thread. Network, database and heavy computing go elsewhere.</li><li>Do not touch the views from another thread. Only the main thread may change them.</li></ul>
+<box type="exam"><p>The <b>main (UI) thread</b> draws the interface and handles user events. Long operations on it cause an <b>ANR</b>. They must run on worker threads, and the results must be passed back to the main thread, because views are not thread-safe.</p></box>
+</topic>
+
+<topic title="Tools for background work">
+<p class="lead">You need two things: a helper who does the work, and a way for the helper to hand the result back. Each tool gives you both in its own form.</p>
+<p><b>1. Thread with Handler.</b> A <b>Handler</b> puts work into the message queue of a thread. A Handler made for the main looper brings work back to the main thread.</p>
+<pre><code>Handler main = new Handler(Looper.getMainLooper());
+
+new Thread(() -&gt; {
+  int words = countWords(file);            // worker
+  main.post(() -&gt; label.setText("" + words)); // main
+}).start();</code></pre>
+<p><b>2. ExecutorService.</b> Making a new thread for each job is wasteful. An <b>ExecutorService</b> keeps a group of threads, called a pool, and gives them jobs.</p>
+<pre><code>ExecutorService pool = Executors.newFixedThreadPool(4);
+pool.execute(() -&gt; {
+  int words = countWords(file);
+  main.post(() -&gt; label.setText("" + words));
+});</code></pre>
+<p>If 10 jobs come in, 4 run at once and 6 wait in a queue. Call <code>pool.shutdown()</code> when you no longer need it.</p>
+<p><b>3. AsyncTask.</b> Older books teach this class. It has four steps:</p>
+<table><thead><tr><th>Method</th><th>Thread</th><th>Job</th></tr></thead><tbody><tr><th>onPreExecute</th><td>Main</td><td>Show a progress bar</td></tr><tr><th>doInBackground</th><td>Worker</td><td>Do the long work</td></tr><tr><th>onProgressUpdate</th><td>Main</td><td>Update the bar, after publishProgress()</td></tr><tr><th>onPostExecute</th><td>Main</td><td>Show the result</td></tr></tbody></table>
+<box type="note"><p>AsyncTask is <b>deprecated</b> since Android 11 (API 30). It could leak an activity after rotation, and its behaviour changed between versions. Explain it if the exam asks. Then add that Java code now uses ExecutorService, and Kotlin code uses coroutines.</p></box>
+<box type="trick"><p>For AsyncTask, only the method with <b>Background</b> in its name runs in the background. The three others start with <b>on</b> and run <b>on</b> the main thread.</p></box>
+<check><q>A student writes label.setText("Done") inside doInBackground(). What is wrong, and where should the line go?</q><a>doInBackground() runs on a worker thread, which may not change views. The line belongs in onPostExecute().</a></check>
+</topic>
+
+<topic title="Services">
+<p class="lead">You want music to go on when you leave the player and open a chat. The screen is gone, but the work must continue. This is the job of a service.</p>
+<p>A <b>service</b> is an app component that does work without a user interface. There are three forms:</p>
+<table><thead><tr><th>Type</th><th>Started by</th><th>Example</th></tr></thead><tbody>
+<tr><th>Started (background)</th><td><code>startService()</code>, runs until it stops itself</td><td>Saving a file</td></tr>
+<tr><th>Foreground</th><td><code>startForegroundService()</code>, must show a notification</td><td>Music, navigation</td></tr>
+<tr><th>Bound</th><td><code>bindService()</code>, lives while a client is connected</td><td>A player controlled by its screen</td></tr></tbody></table>
+<p>The main callbacks are <code>onCreate()</code>, <code>onStartCommand()</code> for a started service, <code>onBind()</code> for a bound one, and <code>onDestroy()</code>.</p>
+<p>From Android 8.0, the system soon stops plain background services of apps that are not on the screen. For work that can wait, such as sending logs at night, use <b>WorkManager</b>. It runs the job when its conditions are met, even after a restart of the phone.</p>
+<figure><div class="quad"><div><b>Short, while the screen is open</b><p>ExecutorService. Example: count words.</p></div><div><b>Long, and the user knows about it</b><p>Foreground service. Example: play music.</p></div><div><b>Can wait, but must be done</b><p>WorkManager. Example: nightly backup.</p></div><div><b>At an exact time</b><p>AlarmManager. Example: an alarm clock.</p></div></div><figcaption>Choose the tool by asking two things: must it go on without the screen, and can it wait?</figcaption></figure>
+<box type="mistake"><p>A service is not a thread. By default it runs on the main thread of the app. If it does long work, it must start its own worker thread. Otherwise the app gets an ANR.</p></box>
+<check><q>Which tool fits: (a) step counting while the user walks with the screen off, (b) uploading photos once a day on Wi-Fi?</q><a>(a) A foreground service with a notification. (b) WorkManager, with a daily job and an unmetered network condition.</a></check>
+</topic>
+
+<topic title="Preparing the app: version and signature" covers="Publishing Android applications">
+<p class="lead">Before a medicine is sold, the box gets a batch number and a seal. The number tells which one is newer. The seal proves who made it. An app needs both.</p>
+<p><b>Version.</b> Two values are set in the build file:</p>
+<pre><code>defaultConfig {
+    applicationId "pk.edu.example.timetable"
+    minSdk 24
+    targetSdk 36
+    versionCode 5
+    versionName "1.2.0"
+}</code></pre>
+<ul><li><b>versionCode</b> is a whole number for the system and the store. It must grow with every update.</li><li><b>versionName</b> is a text for people. It can be anything.</li><li><b>applicationId</b> is the unique name of the app. After publishing, it can never change.</li></ul>
+<p><b>Signature.</b> Every app must be digitally <b>signed</b> with a private key. You keep this key in a password-protected file called a <b>keystore</b>. The signature proves two things: the app comes from you, and nobody changed it.</p>
+<p>Android installs an update only if it has the same signature as the installed app. So a stranger cannot replace your bank app with a false update. If you lose the key, you cannot update the app. For this reason, Google Play can keep the final signing key for you (Play App Signing), and you upload with your own <b>upload key</b>.</p>
+<p>During development, Android Studio signs with a <b>debug key</b>. The store does not accept apps signed with it.</p>
+<box type="example"><p>Version 1.2.0 with versionCode 5 is in the store. You fix a small bug, change the name to "1.2.1" and forget the code. The store refuses the upload, because versionCode 5 has been used already. It must be 6 or more.</p></box>
+<h3>Checklist before release</h3>
+<ul><li>Remove log messages and turn off debugging.</li><li>Test on several screen sizes and Android versions.</li><li>Shrink the code with R8, which removes unused parts and shortens names.</li><li>Check icon, app name, permissions and privacy policy.</li><li>Raise versionCode and build a signed release.</li></ul>
+</topic>
+
+<topic title="APK and app bundle">
+<p class="lead">A tailor can put shirts of all sizes in every parcel, or ask for your size and send one shirt. The old and the new package formats differ in this way.</p>
+<p>An <b>APK</b> (Android Package) is the file that a phone installs. It holds code (.dex), resources, the manifest and the signature. An <b>AAB</b> (Android App Bundle) is the file that you upload. It holds everything for all devices. A phone cannot install it directly.</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="One app bundle goes to Google Play, which makes small APKs for each device">
+<use href="#folder" x="24" y="84" width="84" height="84"/><text x="66" y="68" text-anchor="middle" class="b">AAB</text><text x="66" y="192" text-anchor="middle" class="sm">all sizes, all</text><text x="66" y="212" text-anchor="middle" class="sm">languages</text>
+<path class="line" d="M122 126h104m-8-7 8 7-8 7"/><text x="174" y="112" text-anchor="middle" class="sm">you upload</text>
+<rect class="solid" x="236" y="92" width="160" height="68" rx="12"/><text x="316" y="122" text-anchor="middle" class="b onsolid">Google Play</text><text x="316" y="146" text-anchor="middle" class="onsolid">builds and signs</text>
+<path class="line" d="M404 112 532 58m-10-3.500 10 3.500-5 9.500M404 142l128 60m-5-9.500 5 9.500-10.500 2"/>
+<text x="438" y="62" text-anchor="middle" class="sm">small APK</text><text x="452" y="206" text-anchor="middle" class="sm">small APK</text>
+<use href="#phone" x="546" y="16" width="76" height="76"/><text x="584" y="112" text-anchor="middle" class="sm">phone, Urdu, xxhdpi</text>
+<use href="#phone" x="546" y="156" width="76" height="76"/><text x="584" y="252" text-anchor="middle" class="sm">phone, English, xhdpi</text></svg><figcaption>Google Play makes a fitting APK for each device from one bundle, so downloads are smaller.</figcaption></figure>
+<table><thead><tr><th></th><th>APK</th><th>AAB</th></tr></thead><tbody><tr><th>Purpose</th><td>Install on a device</td><td>Publish in the store</td></tr><tr><th>Contains</th><td>What one device, or all devices, need</td><td>Everything for all devices</td></tr><tr><th>Direct install</th><td>Yes</td><td>No</td></tr><tr><th>New apps on Google Play</th><td>Not accepted since August 2021</td><td>Required</td></tr></tbody></table>
+<p>You still build an APK to share a test version directly with friends or to publish in a store that asks for it.</p>
+<check><q>You want to send your app to a friend through WhatsApp for testing. Which file do you send?</q><a>An APK. A phone cannot install an AAB directly.</a></check>
+</topic>
+
+<recap><li>The main thread draws and handles taps. Blocking it for about 5 seconds leads to an ANR.</li><li>Long work goes to a worker thread. Views change only on the main thread.</li><li>Handler posts work to a thread. ExecutorService manages a pool of threads.</li><li>AsyncTask has four methods, only doInBackground runs on a worker. It is deprecated.</li><li>Services: started, foreground, bound. A service runs on the main thread by default.</li><li>versionCode must grow with each update. versionName is for people.</li><li>Every app is signed. Updates need the same signature.</li><li>AAB is for uploading, APK is for installing.</li></recap>
+
+<mcq><q>What is another name for the main thread?</q><a>UI thread</a><a>Worker thread</a><a>Daemon thread</a><a>Binder thread</a><why>It draws the user interface and handles its events.</why></mcq>
+<mcq><q>Which AsyncTask method runs on a worker thread?</q><a>doInBackground</a><a>onPreExecute</a><a>onProgressUpdate</a><a>onPostExecute</a><why>The three methods that start with "on" run on the main thread.</why></mcq>
+<mcq><q>Which value must increase with every update of an app?</q><a>versionCode</a><a>versionName</a><a>applicationId</a><a>minSdk</a><why>The store and the system compare versionCode to find the newer version.</why></mcq>
+<mcq><q>Which type of service must show a notification?</q><a>Foreground service</a><a>Bound service</a><a>Started background service</a><a>Intent filter service</a><why>The user must know that work is going on, for example music or navigation.</why></mcq>
+<mcq><q>Why does Android refuse an update that is signed with another key?</q><a>It cannot prove that the update is from the same developer</a><a>Its versionName is not a number</a><a>Its file is larger than the old one</a><a>It was built as an app bundle</a><why>The same signature is the proof of the same origin. This stops false updates.</why></mcq>
+<mcq><q>A service copies a very large file and the app's buttons stop working. What is the cause?</q><a>The service runs on the main thread</a><a>The service has no notification</a><a>The service is not signed</a><a>The service has no layout file</a><why>A service does not create its own thread. The copy must run on a worker thread.</why></mcq>
+
+<short marks="3"><q>What is an ANR? How can it be avoided?</q><p>ANR means Application Not Responding. Android shows it when the main thread is blocked and does not answer user input for about 5 seconds. It is avoided by moving network, database and heavy work to worker threads and by keeping callbacks short.</p></short>
+<short marks="4"><q>List the four main methods of AsyncTask with their threads. What is its status today?</q><p>onPreExecute (main thread) prepares the screen. doInBackground (worker thread) does the long work. onProgressUpdate (main thread) shows progress. onPostExecute (main thread) shows the result. AsyncTask is deprecated since API 30. ExecutorService or Kotlin coroutines are used now.</p></short>
+<short marks="3"><q>Differentiate between a service and a thread.</q><p>A service is an app component, declared in the manifest, that keeps work going without a screen. A thread is a line of execution inside a process. A service runs on the main thread by default, so it must start a worker thread for long work.</p></short>
+<short marks="3"><q>Differentiate between APK and AAB.</q><p>An APK is the package that is installed on a device. An AAB is a publishing format that contains code and resources for all devices and cannot be installed directly. Google Play builds small, device-specific APKs from the AAB. New apps on Google Play must use AAB.</p></short>
+<short marks="3"><q>Why must an Android app be signed?</q><p>The digital signature proves who made the app and that nobody changed it. Android installs an update only if its signature matches the installed app. This protects users from false updates. The private key is kept in a keystore.</p></short>
+
+<long marks="10"><q>Why is threading needed in Android? Explain the main thread, ANR and three ways to do background work, with code for one.</q><plan><li>Define the main thread and its jobs.</li><li>Explain ANR and give the two rules.</li><li>Explain Handler with Thread, ExecutorService (with code) and AsyncTask (deprecated).</li><li>Add services and WorkManager in one or two lines.</li><li>Compare or end with which one to use.</li></plan>
+<p>When an app starts, Android creates one main thread. It draws the interface, handles taps and runs the lifecycle callbacks. If a long task runs on it, the screen freezes, and after about 5 seconds without a reply to input the system shows an ANR message.</p>
+<p>So there are two rules: do not block the main thread, and do not change views from any other thread.</p>
+<ul><li><b>Thread with Handler:</b> a new thread does the work. A Handler of the main looper posts the result to the main thread.</li><li><b>ExecutorService:</b> a pool of reusable threads takes jobs from a queue. It is better than a new thread for every job.</li><li><b>AsyncTask:</b> onPreExecute, doInBackground, onProgressUpdate and onPostExecute. Only doInBackground runs on a worker thread. It is deprecated since API 30.</li></ul>
+<pre><code>ExecutorService pool = Executors.newSingleThreadExecutor();
+Handler main = new Handler(Looper.getMainLooper());
+
+pool.execute(() -&gt; {
+  int words = countWords(file);
+  main.post(() -&gt; label.setText("" + words));
+});</code></pre>
+<p>The count runs on the worker thread. The last line is sent back to the main thread, which changes the label.</p>
+<p>If the work must go on without a screen, a foreground service is used, for example for music. Work that can wait is given to WorkManager. For short background jobs in Java, ExecutorService is the best choice today.</p></long>
+<long marks="8"><q>Explain the steps to prepare an Android application for publishing.</q><plan><li>Clean and test the app.</li><li>Set the version values.</li><li>Sign with a keystore.</li><li>Build an AAB and compare it with an APK.</li></plan>
+<ul><li><b>Clean and test:</b> remove log messages, turn off debugging, and test on several screens and Android versions. R8 removes unused code.</li><li><b>Identity and version:</b> set a unique applicationId, which can never change later. Set versionCode, a whole number that grows with each update, and versionName, a text for users.</li><li><b>Sign:</b> create a private key in a keystore and sign the release. The signature proves the author and protects against changes. Updates must have the same signature. A debug key is not accepted.</li><li><b>Build:</b> create an Android App Bundle (AAB). Google Play makes small APKs for each device from it. An APK is still used for direct installation.</li><li><b>Upload:</b> prepare the icon, screenshots, description and privacy policy, and upload the bundle to the store.</li></ul></long>
+
+<card><q>Main (UI) thread</q><a>The thread that draws the screen and handles taps.</a></card>
+<card><q>ANR</q><a>Application Not Responding: the main thread was blocked for about 5 seconds.</a></card>
+<card><q>Handler</q><a>Posts work into the message queue of a thread, such as the main thread.</a></card>
+<card><q>ExecutorService</q><a>Manages a pool of threads that take jobs from a queue.</a></card>
+<card><q>AsyncTask</q><a>Old helper class for background work, deprecated since API 30.</a></card>
+<card><q>Foreground service</q><a>A service that the user knows about through a notification.</a></card>
+<card><q>WorkManager</q><a>Runs work that can wait, when conditions such as Wi-Fi are met.</a></card>
+<card><q>versionCode and versionName</q><a>Code: growing number for the system. Name: text for people.</a></card>
+<card><q>Keystore</q><a>A protected file that holds the private signing key.</a></card>
+<card><q>AAB</q><a>Android App Bundle: uploaded to the store, which makes APKs from it.</a></card>

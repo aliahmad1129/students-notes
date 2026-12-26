@@ -1,0 +1,141 @@
+<title>Performance, power and the future</title>
+<bigidea>A phone has little battery, memory and CPU time. Each feature you add spends some of them. A good developer spends where the user notices and saves everywhere else.</bigidea>
+<before>You already met parts of this: the main thread in week 14, and the cost of the radio and GPS in week 16. This week joins them into one picture and then looks ahead.</before>
+<goals><li>list the constraints of a mobile platform</li><li>explain the tradeoff between performance and power with an example</li><li>calculate the time for one frame and the memory of an image</li><li>explain Doze and App Standby</li><li>name emerging technologies and what they change</li></goals>
+
+<topic title="The constraints of a mobile platform" covers="Mobile platform constraints">
+<p class="lead">Pack for a trip with one small bag. You cannot take everything, so you choose. A phone gives your app a small bag too.</p>
+<table><thead><tr><th>Resource</th><th>The limit</th><th>What goes wrong if you ignore it</th></tr></thead><tbody>
+<tr><th>Battery</th><td>Must last a day, with thin cells</td><td>Users see your app in the battery list and remove it</td></tr>
+<tr><th>CPU</th><td>No fan. It slows down when hot</td><td>Slow screens, a warm phone</td></tr>
+<tr><th>Memory (RAM)</th><td>Each app has a heap limit</td><td><code>OutOfMemoryError</code>, or the system kills the app</td></tr>
+<tr><th>Storage</th><td>Shared with photos and videos</td><td>Users remove large apps first</td></tr>
+<tr><th>Network</th><td>Slow, unstable, may cost money</td><td>Long waits, angry users</td></tr>
+<tr><th>Screen and input</th><td>Small, touch only</td><td>Crowded, hard to use</td></tr></tbody></table>
+<p>There is one more constraint: <b>fragmentation</b>. The app must run on cheap phones with 2 GB of memory and on new ones with 12 GB. So test on a weak phone, not only on your own.</p>
+<box type="exam"><p><b>Mobile platform constraints</b> are the limits under which apps run: limited battery, processing power, memory, storage, network and screen size, together with the variety of devices and OS versions. Apps must use these resources carefully.</p></box>
+</topic>
+
+<topic title="Performance against power" covers="Performance and power tradeoffs">
+<p class="lead">A car driven at full speed arrives early and burns more fuel. You choose a speed that is fast enough. An app makes the same choice many times.</p>
+<p>A <b>tradeoff</b> means that you gain one thing and lose another. Here you give battery to get speed, accuracy or fresh data.</p>
+<table><thead><tr><th>Choice</th><th>More performance</th><th>Less power</th></tr></thead><tbody>
+<tr><th>Location</th><td>GPS every second</td><td>Balanced, every minute</td></tr>
+<tr><th>Fresh data</th><td>Ask the server every 10 seconds</td><td>Server sends a push message when needed</td></tr>
+<tr><th>Screen</th><td>120 frames per second</td><td>60 frames per second</td></tr>
+<tr><th>Calculation</th><td>On the phone, works offline</td><td>On a server, but the radio is used</td></tr>
+<tr><th>Cache</th><td>Large, fast, uses memory</td><td>Small, but more downloads</td></tr></tbody></table>
+<h3>Worked example: the radio</h3>
+<p>After each transfer the mobile radio stays awake for some time, in case more data comes. This is called <b>tail time</b>. Let one transfer take 2 seconds and the tail 10 seconds. The app has six small messages to send.</p>
+<figure><svg class="dia" viewBox="0 0 720 290" role="img" aria-label="Six separate transfers keep the radio on for 72 seconds, one batch keeps it on for 22 seconds">
+<text x="10" y="24" class="b">One by one</text><path class="thin" d="M10 80h700"/>
+<rect class="c1" x="10" y="42" width="16" height="38"/><rect class="c4" x="26" y="42" width="80" height="38"/><rect class="c1" x="126" y="42" width="16" height="38"/><rect class="c4" x="142" y="42" width="80" height="38"/><rect class="c1" x="242" y="42" width="16" height="38"/><rect class="c4" x="258" y="42" width="80" height="38"/><rect class="c1" x="358" y="42" width="16" height="38"/><rect class="c4" x="374" y="42" width="80" height="38"/><rect class="c1" x="474" y="42" width="16" height="38"/><rect class="c4" x="490" y="42" width="80" height="38"/><rect class="c1" x="590" y="42" width="16" height="38"/><rect class="c4" x="606" y="42" width="80" height="38"/>
+<text x="66" y="66" text-anchor="middle" class="ong">tail</text><text x="182" y="66" text-anchor="middle" class="ong">tail</text><text x="298" y="66" text-anchor="middle" class="ong">tail</text><text x="414" y="66" text-anchor="middle" class="ong">tail</text><text x="530" y="66" text-anchor="middle" class="ong">tail</text><text x="646" y="66" text-anchor="middle" class="ong">tail</text>
+<text x="10" y="106">radio on: 6 x (2 + 10) = 72 seconds</text>
+<path class="dash" d="M10 132h700"/>
+<text x="10" y="164" class="b">All together</text><path class="thin" d="M10 220h700"/>
+<rect class="c1" x="10" y="182" width="96" height="38"/><text x="58" y="206" text-anchor="middle" class="ong">6 sends</text><rect class="c4" x="106" y="182" width="80" height="38"/><text x="146" y="206" text-anchor="middle" class="ong">tail</text><text x="420" y="206" text-anchor="middle" class="sm">radio sleeps</text>
+<text x="10" y="246">radio on: 6 x 2 + 10 = 22 seconds</text><text x="10" y="274" class="sm">The same data is sent. The numbers are chosen to show the idea.</text></svg><figcaption>Sending in a group, called batching, pays for the tail only once.</figcaption></figure>
+<p>The price is delay: the first message waits for the others. For a chat this is bad. For usage reports it does not matter. This is the tradeoff in one sentence.</p>
+<box type="trick"><p>Three words save most of the battery: <b>less</b>, <b>later</b>, <b>together</b>. Do less work, do it later on the charger, and do several jobs together.</p></box>
+<check><q>With the same numbers, how long is the radio on for three messages sent one by one, and in one batch?</q><a>One by one: 3 x (2 + 10) = 36 seconds. In one batch: 3 x 2 + 10 = 16 seconds.</a></check>
+</topic>
+
+<topic title="Smooth frames and small memory">
+<p class="lead">A film is a row of still pictures shown quickly. An app's screen is the same. If one picture comes late, the eye sees a jump.</p>
+<p>A screen of 60 Hz shows 60 pictures, called <b>frames</b>, in a second. So the app has 1000 / 60 = 16.7 ms for each one. On a 120 Hz screen it has only 1000 / 120 = 8.3 ms. If the work takes longer, a frame is dropped. Users call this lag, and developers call it <b>jank</b>.</p>
+<p>Keep the view tree flat, do no slow work while scrolling, and leave the main thread free.</p>
+<p>Images are the largest users of memory. A picture in memory normally needs 4 bytes for each pixel, no matter how small the JPEG file is.</p>
+<table class="cells"><thead><tr><th>Picture</th><th>Pixels</th><th>Memory</th></tr></thead><tbody><tr><td>Full photo 4000 x 3000</td><td>12,000,000</td><td class="x">48 MB</td></tr><tr><td>Scaled to 1000 x 750</td><td>750,000</td><td class="c">3 MB</td></tr></tbody></table>
+<p>So load the photo in the size of its view. Libraries such as Glide do this for you.</p>
+<p>A <b>memory leak</b> is memory that is no longer needed but is still held by a reference. A common case is a static variable that keeps an old activity. After several rotations many dead activities stay in memory.</p>
+<box type="mistake"><p>A small file is not a small picture. A 2 MB JPEG can take 48 MB in memory, because it is unpacked before it is drawn.</p></box>
+<check><q>How much memory does a 2000 x 1000 picture need at 4 bytes per pixel?</q><a>2000 x 1000 = 2,000,000 pixels. Times 4 = 8,000,000 bytes, which is 8 MB.</a></check>
+</topic>
+
+<topic title="Doze, App Standby and deferred work">
+<p class="lead">Your phone lies on the table all night. Without a rule, fifty apps would wake it again and again. Android makes them all wait and opens the door for them together, now and then.</p>
+<p><b>Doze</b> (from Android 6.0) starts when the phone is not charging, the screen is off and the phone lies still for some time. The network is cut off for apps, and their jobs and normal alarms wait. From time to time there is a short <b>maintenance window</b>, in which all waiting work runs. The windows come less and less often.</p>
+<figure><svg class="dia" viewBox="0 0 720 192" role="img" aria-label="Time line of Doze with maintenance windows further and further apart">
+<path class="line" d="M20 150h680m-8-7 8 7-8 7"/>
+<rect class="c0" x="30" y="70" width="90" height="80"/><text x="75" y="115" text-anchor="middle" class="ong">in use</text>
+<rect class="c4" x="124" y="126" width="560" height="24"/>
+<rect class="c2" x="190" y="70" width="24" height="80"/><rect class="c2" x="310" y="70" width="24" height="80"/><rect class="c2" x="510" y="70" width="24" height="80"/>
+<text x="262" y="112" text-anchor="middle" class="sm">asleep</text><text x="422" y="112" text-anchor="middle" class="sm">asleep, longer</text><text x="612" y="112" text-anchor="middle" class="sm">asleep, longer</text>
+<text x="360" y="30" text-anchor="middle" class="b">maintenance windows: waiting work runs here</text><path class="thin" d="M250 38l-44 28M340 38l-16 28M440 38l78 28"/>
+<text x="124" y="178" class="sm">screen off, not charging, lying still</text><text x="690" y="178" text-anchor="end" class="sm">time</text></svg><figcaption>In Doze the phone sleeps between the windows, and the gaps grow. Moving it, charging it or switching the screen on ends Doze.</figcaption></figure>
+<p><b>App Standby</b> looks at one app. If you have not used the app for a long time, its background work is limited, even when the phone itself is in use.</p>
+<p>Your app should work with these rules. Give work that can wait to <b>WorkManager</b> and state the conditions:</p>
+<pre><code>Constraints rules = new Constraints.Builder()
+    .setRequiredNetworkType(NetworkType.UNMETERED)
+    .setRequiresCharging(true)
+    .build();
+
+PeriodicWorkRequest backup =
+    new PeriodicWorkRequest.Builder(
+        BackupWorker.class, 1, TimeUnit.DAYS)
+    .setConstraints(rules)
+    .build();
+WorkManager.getInstance(this).enqueue(backup);</code></pre>
+<p>The backup runs about once a day, on the charger and on Wi-Fi. For urgent news, such as a new message, the server sends a high-priority <b>push message</b> through Firebase Cloud Messaging, which can reach the phone even in Doze.</p>
+<box type="example"><p>A photo app uploads new pictures at night while the phone charges on the home Wi-Fi. The user loses no battery and no mobile data and does not even notice it.</p></box>
+<p>To find problems, use the <b>Profiler</b> in Android Studio. It shows CPU, memory and energy use while the app runs. Measure first and improve after that.</p>
+<check><q>A phone lies unplugged on a table with the screen off for three hours. An app wants to upload logs. What happens?</q><a>The phone is in Doze, so the upload waits. It runs in the next maintenance window, or when the user picks up the phone.</a></check>
+</topic>
+
+<topic title="Emerging technologies" covers="Emerging technologies">
+<p class="lead">Each new technology changes one of the limits you have just learned, or adds a new kind of screen.</p>
+<table><thead><tr><th>Technology</th><th>What it is</th><th>What it changes for apps</th></tr></thead><tbody>
+<tr><th>5G</th><td>Fifth generation of mobile networks</td><td>Higher speed and lower latency for video, games, remote control</td></tr>
+<tr><th>On-device AI</th><td>Trained models that run on the phone</td><td>Translation or face unlock without sending data away</td></tr>
+<tr><th>AR and VR</th><td>AR adds objects to the real view, VR replaces the view</td><td>Try furniture in your room, training, games</td></tr>
+<tr><th>Internet of Things (IoT)</th><td>Everyday objects with sensors and a network</td><td>The phone controls lights, locks, meters</td></tr>
+<tr><th>Wearables</th><td>Watches, bands, glasses</td><td>Very short interactions, health data</td></tr>
+<tr><th>Foldable phones</th><td>Screens that change size</td><td>Layouts must adapt while the app is running</td></tr>
+<tr><th>Biometrics and passkeys</th><td>Login by finger, face or a stored key</td><td>No password to forget or steal</td></tr></tbody></table>
+<figure><svg class="dia" viewBox="0 0 720 204" role="img" aria-label="Edge computing: work can be done on the phone, on a near edge server or in a far cloud">
+<use href="#phone" x="50" y="50" width="76" height="76"/><text x="88" y="150" text-anchor="middle" class="b">Phone</text><text x="88" y="172" text-anchor="middle" class="sm">no network needed</text><text x="88" y="192" text-anchor="middle" class="sm">little computing power</text>
+<path class="line" d="M146 88h134m-8-7 8 7-8 7"/><text x="212" y="74" text-anchor="middle" class="sm">short way</text>
+<use href="#server" x="300" y="50" width="76" height="76"/><text x="338" y="150" text-anchor="middle" class="b">Edge server</text><text x="338" y="172" text-anchor="middle" class="sm">near the 5G tower</text><text x="338" y="192" text-anchor="middle" class="sm">fast answer</text>
+<path class="line" d="M396 88h154m-8-7 8 7-8 7"/><text x="472" y="74" text-anchor="middle" class="sm">long way</text>
+<use href="#cloud" x="570" y="50" width="76" height="76"/><text x="608" y="150" text-anchor="middle" class="b">Cloud</text><text x="608" y="172" text-anchor="middle" class="sm">most computing power</text><text x="608" y="192" text-anchor="middle" class="sm">slower answer</text></svg><figcaption>Where should the work be done? Edge computing puts a server near the user, between the phone and the cloud.</figcaption></figure>
+<p>New technology does not remove the tradeoffs. 5G is faster, but its radio also needs power. On-device AI protects privacy, but it uses CPU and memory. In the exam, name the technology, say what it makes possible, and add one cost.</p>
+</topic>
+
+<recap><li>Constraints: battery, CPU, memory, storage, network, screen and many device types.</li><li>More speed, accuracy or fresh data normally costs battery.</li><li>Batching pays for the radio's tail time only once.</li><li>One frame has 16.7 ms at 60 Hz and 8.3 ms at 120 Hz.</li><li>Image memory = width x height x 4 bytes. Load it in the size you show.</li><li>Doze makes background work wait for maintenance windows. App Standby limits apps that are not used.</li><li>Use WorkManager with conditions for work that can wait.</li><li>Emerging: 5G, on-device AI, AR and VR, IoT, wearables, foldables, passkeys, edge computing.</li></recap>
+
+<mcq><q>Which is a constraint of mobile platforms?</q><a>Limited battery</a><a>Unlimited memory</a><a>A fixed screen size</a><a>A constant network speed</a><why>Battery is the best-known limit. Memory is limited, and screens and networks vary.</why></mcq>
+<mcq><q>When does Doze start?</q><a>Phone unplugged, screen off and lying still</a><a>Phone charging with the screen on</a><a>User opens a heavy game</a><a>User changes the orientation</a><why>In this state the user does not need the phone, so apps can wait.</why></mcq>
+<mcq><q>How much time does an app have for one frame at 60 Hz?</q><a>About 16.7 ms</a><a>About 60 ms</a><a>About 8.3 ms</a><a>About 100 ms</a><why>1000 ms / 60 = 16.7 ms.</why></mcq>
+<mcq><q>Why does sending ten small messages in one batch save battery?</q><a>The radio's tail time is paid only once</a><a>The messages become smaller in number of letters</a><a>The screen is switched off during sending</a><a>The server answers without using HTTP</a><why>After each separate transfer the radio stays awake for a while. A batch has only one such tail.</why></mcq>
+<mcq><q>A 1000 x 1000 image at 4 bytes per pixel uses how much memory?</q><a>4 MB</a><a>1 MB</a><a>250 KB</a><a>40 MB</a><why>1,000,000 pixels x 4 bytes = 4,000,000 bytes, which is 4 MB.</why></mcq>
+<mcq><q>Which tool should run a daily backup that needs Wi-Fi and charging?</q><a>WorkManager with constraints</a><a>A foreground service that runs all day</a><a>A Handler on the main thread</a><a>A thread that checks every second</a><why>WorkManager waits for the conditions and respects Doze.</why></mcq>
+
+<short marks="4"><q>List four constraints of mobile platforms with one effect of each.</q><ul><li>Battery: heavy background work drains it, and users remove the app.</li><li>Memory: loading large images can cause an OutOfMemoryError.</li><li>CPU: long calculations make the phone hot and slow.</li><li>Network: speed changes and may drop, so requests fail or wait.</li></ul></short>
+<short marks="3"><q>What is meant by a performance and power tradeoff? Give an example.</q><p>It means that better performance usually costs more battery, so the developer must choose a balance. For example, GPS updates every second give an exact track but drain the battery. An update every minute with balanced accuracy saves power but is less exact.</p></short>
+<short marks="3"><q>What is Doze mode?</q><p>Doze is a power-saving mode since Android 6.0. It starts when the phone is unplugged, still and has its screen off for some time. Apps then have no network, and their jobs and normal alarms wait for short maintenance windows, which come less and less often.</p></short>
+<short marks="2"><q>What is a memory leak in an Android app?</q><p>A memory leak is memory that is no longer needed but cannot be freed, because some object still refers to it. An example is a static variable that holds an old activity after rotation.</p></short>
+<short marks="3"><q>How can an app reduce its battery use? Give three ways.</q><p>It can reduce work, for example by caching data so that it is not downloaded again. It can defer work until the phone is charging, with WorkManager. It can join several network requests into one batch, so the radio wakes up only once.</p></short>
+
+<long marks="10"><q>Discuss the constraints of mobile platforms and explain how a developer balances performance and power. Give examples.</q><plan><li>List the constraints with effects in a table.</li><li>Define the tradeoff.</li><li>Give three examples: location, network batching with numbers, frames or images.</li><li>Explain how the system helps: Doze, App Standby, WorkManager.</li><li>End with the rule: measure first, then improve.</li></plan>
+<p>Mobile apps run on small devices with limited resources.</p>
+<table><thead><tr><th>Constraint</th><th>Effect</th></tr></thead><tbody><tr><th>Battery</th><td>Must last a day, so background work is costly</td></tr><tr><th>CPU</th><td>Slows down when hot</td></tr><tr><th>Memory</th><td>Heap limit for each app, large images may crash it</td></tr><tr><th>Network</th><td>Speed changes, connection may drop</td></tr><tr><th>Screen</th><td>Small and of many sizes</td></tr></tbody></table>
+<p><b>Tradeoff.</b> Higher speed, accuracy or fresher data normally uses more battery. The developer chooses what is good enough for the user.</p>
+<ul><li><b>Location:</b> GPS every second suits navigation. A weather app uses a rough place once.</li><li><b>Network:</b> the radio stays awake after each transfer. If a transfer takes 2 seconds and the tail 10 seconds, six separate messages keep it on for 72 seconds, but one batch only for 22 seconds. The cost is a delay.</li><li><b>Screen:</b> at 60 Hz each frame has 16.7 ms. At 120 Hz the app looks smoother but uses more power.</li><li><b>Memory:</b> a 4000 x 3000 photo needs 48 MB. Scaled to 1000 x 750 it needs only 3 MB.</li></ul>
+<p><b>Help from the system.</b> Doze stops background work while an unplugged phone lies still, and lets it run in short maintenance windows. App Standby limits apps that are not used. WorkManager runs jobs under conditions such as "charging" and "unmetered network", and push messages replace repeated questions to the server.</p>
+<p>The developer should measure with the Android Studio Profiler first and then improve the parts that cost most.</p></long>
+<long marks="6"><q>Write a note on emerging technologies in mobile application development.</q><plan><li>One opening line.</li><li>Five technologies: what it is and what it enables.</li><li>Close with one cost or risk.</li></plan>
+<p>New technologies remove old limits and create new kinds of apps.</p>
+<ul><li><b>5G</b> gives higher speed and lower latency, which helps live video, online games and remote control.</li><li><b>On-device AI</b> runs trained models on the phone, so translation or photo search works offline and keeps data private.</li><li><b>AR and VR:</b> AR places digital objects in the real view, and VR shows a fully digital world. They are used in shopping, training and games.</li><li><b>IoT and wearables</b> connect home devices, watches and health sensors to the phone.</li><li><b>Foldable phones</b> change their screen size during use, so layouts must adapt.</li><li><b>Passkeys and biometrics</b> replace passwords with a finger or face.</li></ul>
+<p>Each one has a cost. AI and AR use much CPU and battery, and connected devices collect private data, so power and security remain important.</p></long>
+
+<card><q>Tradeoff</q><a>Gaining one thing by giving up some of another, such as speed for battery.</a></card>
+<card><q>Tail time</q><a>Time the mobile radio stays awake after a transfer.</a></card>
+<card><q>Batching</q><a>Doing several small jobs together to save power.</a></card>
+<card><q>Frame time</q><a>1000 / refresh rate: 16.7 ms at 60 Hz, 8.3 ms at 120 Hz.</a></card>
+<card><q>Jank</q><a>Visible jumps when a frame is not ready in time.</a></card>
+<card><q>Image memory</q><a>Width x height x 4 bytes.</a></card>
+<card><q>Memory leak</q><a>Memory that is not needed but is still held by a reference.</a></card>
+<card><q>Doze</q><a>Power saving when the phone is unplugged, still and has its screen off.</a></card>
+<card><q>App Standby</q><a>Limits background work of apps that the user has not opened for long.</a></card>
+<card><q>Edge computing</q><a>Doing work on a server near the user, not in a far cloud.</a></card>

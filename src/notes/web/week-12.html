@@ -1,0 +1,130 @@
+<title>Cookies, privacy and complex HTTP interactions</title>
+<bigidea>HTTP forgets you after every response. Cookies give the server a memory, but they can also be used to follow people. Status codes and headers together build longer talks, such as redirects, login and language choice.</bigidea>
+<before>In week 2 you learned that HTTP is stateless. In week 11 you read requests, responses and their headers. This week, several requests work together.</before>
+<goals><li>trace how a cookie is set and sent back</li><li>explain the main cookie attributes</li><li>describe how a session works</li><li>say what P3P was and why it is obsolete</li><li>explain redirects, HTTP authentication and content negotiation</li></goals>
+
+<topic title="Cookies: a memory for HTTP" covers="Cookie coordination">
+<p class="lead">You leave your bag at a shop counter and get a token with a number. When you come back, you show the token and the shopkeeper finds your bag. A cookie is that token.</p>
+<p>A <b>cookie</b> is a small piece of text that a server asks the browser to keep. The browser sends it back with later requests to the same site. The server uses two steps: the response header <b>Set-Cookie</b>, and then the request header <b>Cookie</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 368" role="img" aria-label="The server sets a cookie in the first response, and the browser returns it in the next request">
+<use href="#laptop" x="50" y="4" width="60" height="60"/><text x="80" y="82" text-anchor="middle" class="b">Browser</text><use href="#server" x="610" y="4" width="60" height="60"/><text x="640" y="82" text-anchor="middle" class="b">Server</text>
+<path class="dash" d="M80 94V362M640 94V362"/>
+<path class="line" d="M90 134H630M622 126l8 8-8 8"/><text x="360" y="122" text-anchor="middle">POST /login (name and password)</text>
+<path class="line" d="M630 182H90M98 174l-8 8 8 8"/><text x="360" y="170" text-anchor="middle" class="b">200 OK + Set-Cookie: sid=a7f3</text>
+<use href="#cookie" x="58" y="200" width="44" height="44"/><text x="118" y="226" class="sm">the browser saves sid=a7f3</text><text x="602" y="226" text-anchor="end" class="sm">the server saves a7f3 = Sana</text>
+<path class="line" d="M90 284H630M622 276l8 8-8 8"/><text x="360" y="272" text-anchor="middle" class="b">GET /marks + Cookie: sid=a7f3</text>
+<path class="line" d="M630 334H90M98 326l-8 8 8 8"/><text x="360" y="322" text-anchor="middle">200 OK + the marks of Sana</text></svg><figcaption>The browser returns the cookie by itself. The server reads a7f3 and knows that this is Sana again.</figcaption></figure>
+<p>A cookie is only text. It is not a program and cannot read your files. Browsers accept cookies of about 4 KB each. A site can set several.</p>
+<box type="mistake"><p>Students often write that the server <b>stores</b> cookies. The <b>browser</b> stores them. The server creates them and reads them when they come back.</p></box>
+<check><q>Which header does the server send, and which does the browser send?</q><a>The server sends Set-Cookie. The browser sends Cookie.</a></check>
+</topic>
+
+<topic title="Cookie attributes: who gets it back?">
+<p class="lead">A browser holds cookies from hundreds of sites. It must decide which ones to send with each request. The attributes in Set-Cookie give the rules.</p>
+<pre><code>Set-Cookie: sid=a7f3; Domain=example.com; Path=/portal;
+            Max-Age=3600; Secure; HttpOnly; SameSite=Lax</code></pre>
+<p>In a real message this is a single line. It is cut here to fit the page.</p>
+<table><thead><tr><th>Attribute</th><th>Meaning</th></tr></thead><tbody>
+<tr><th>Domain</th><td>Hosts that get the cookie. If missing, only the host that set it</td></tr>
+<tr><th>Path</th><td>Send only for URLs under this path</td></tr>
+<tr><th>Expires, Max-Age</th><td>How long to keep it. If both are missing, it is a session cookie and ends with the browser session</td></tr>
+<tr><th>Secure</th><td>Send only over HTTPS</td></tr>
+<tr><th>HttpOnly</th><td>JavaScript cannot read it. This limits theft by injected scripts</td></tr>
+<tr><th>SameSite</th><td>Controls sending when the request comes from another site</td></tr></tbody></table>
+<p>Which of these requests carry the cookie above, within one hour?</p>
+<table class="cells"><thead><tr><th>Request</th><th>Sent?</th><th>Reason</th></tr></thead><tbody>
+<tr><td>https://www.example.com/portal/fees</td><td class="c">yes</td><td>host, path and HTTPS match</td></tr>
+<tr><td>https://www.example.com/news</td><td class="x">no</td><td>path does not match</td></tr>
+<tr><td>http://www.example.com/portal</td><td class="x">no</td><td>not HTTPS</td></tr>
+<tr><td>https://www.example.org/portal</td><td class="x">no</td><td>another domain</td></tr></tbody></table>
+<check><q>How does a server delete a cookie in the browser?</q><a>It sends Set-Cookie again with the same name, domain and path, and with Max-Age=0 or an Expires date in the past.</a></check>
+</topic>
+
+<topic title="Sessions">
+<p class="lead">You should not write the whole shopping list on the token. The token has only a number, and the bag stays behind the counter.</p>
+<p>A <b>session</b> is a group of requests from one user that belong together, for example from login to logout. The server keeps the user's data in its own memory or database under a long random number, the <b>session ID</b>. The cookie carries only this ID. So the data stays safe on the server, and the cookie stays small.</p>
+<p>If cookies are off, there are two older ways. In <b>URL rewriting</b>, the server adds the ID to every link. In <b>hidden form fields</b>, the ID is inside each form. Both are weaker, because an ID in a URL can be copied or shared by mistake.</p>
+<p>The session ID works like a key. Anyone who steals it can act as the user. That is why it must be random, sent over HTTPS and marked HttpOnly.</p>
+</topic>
+
+<topic title="Privacy and P3P" covers="Privacy and P3P">
+<p class="lead">A shop that knows your last visit is helpful. A stranger who knows every shop you visited is not. The same cookie technology can do both.</p>
+<p>A <b>first-party cookie</b> comes from the site you are visiting. A <b>third-party cookie</b> comes from another site whose picture or advertisement is inside the page. If the same advertiser is on many sites, it can recognise your browser on all of them.</p>
+<figure><svg class="dia" viewBox="0 0 720 248" role="img" aria-label="Two different sites contain an advert from the same company, which can join the visits together">
+<use href="#browser" x="55" y="6" width="70" height="70"/><text x="90" y="94" text-anchor="middle" class="b">News site</text><text x="90" y="114" text-anchor="middle" class="sm">has an advert</text><use href="#browser" x="55" y="128" width="70" height="70"/><text x="90" y="216" text-anchor="middle" class="b">Book shop</text><text x="90" y="236" text-anchor="middle" class="sm">has an advert</text>
+<path class="line" d="M142 44L306 94M296.0 99.3L306.0 94.0L300.7 84.0"/><path class="line" d="M142 162L306 124M300.0 133.6L306.0 124.0L296.4 118.0"/><text x="250" y="58" text-anchor="middle" class="sm">cookie u=55</text><text x="236" y="172" text-anchor="middle" class="sm">cookie u=55</text>
+<use href="#server" x="314" y="64" width="84" height="84"/><text x="356" y="166" text-anchor="middle" class="b">Advert server</text><path class="line" d="M414 108H520M512 100l8 8-8 8"/>
+<rect class="fill" x="530" y="62" width="180" height="92" rx="10"/><text x="620" y="113" text-anchor="middle" class="b">Profile of u=55</text><text x="620" y="180" text-anchor="middle" class="sm">reads news, buys CS books</text></svg><figcaption>Tracking with a third-party cookie. Your browser sends the same cookie from both pages, so the advertiser can join your visits.</figcaption></figure>
+<p><b>P3P</b>, the <b>Platform for Privacy Preferences</b>, was a W3C standard (2002) that tried to help. Its idea had three steps:</p>
+<ol><li>The site publishes its privacy policy in XML. The usual place is <code>/w3c/p3p.xml</code>. A short form can be sent in a <code>P3P</code> header.</li><li>The user sets preferences in the browser.</li><li>The browser compares the two, and warns the user or blocks the cookie.</li></ol>
+<p><b>Status today:</b> P3P is <b>obsolete</b>. Few sites used it, most browsers did not support it, and nothing checked whether a site told the truth. Privacy is now protected by browser settings that block third-party cookies, by consent notices and by laws.</p>
+<box type="exam"><p><b>P3P</b> (Platform for Privacy Preferences) is a W3C standard in which a website describes its data collection practices in a machine-readable XML policy. The browser compares the policy with the user's preferences. It is now obsolete.</p></box>
+<check><q>P3P said "this site does not share your data". Why was this not enough to protect the user?</q><a>P3P only described a promise. It could not check or force the site to keep it.</a></check>
+</topic>
+
+<topic title="Redirects" covers="Complex HTTP interactions">
+<p class="lead">You go to an office and find a note on the door: "We have moved to Block C." You read it and walk there. A redirect is that note.</p>
+<p>The server answers with a <b>3xx</b> code and a <b>Location</b> header. The browser then sends a new request to that address without asking you.</p>
+<pre><code>HTTP/1.1 301 Moved Permanently
+Location: https://www.example.com/new-page
+Content-Length: 0
+</code></pre>
+<ul><li><b>301:</b> moved for ever. Browsers and search engines remember the new address.</li><li><b>302:</b> moved for now. Keep using the old address next time.</li><li><b>303 See Other:</b> get the result from another URL with GET.</li><li><b>307 and 308:</b> like 302 and 301, but the method must not change.</li></ul>
+<p>A useful pattern is <b>POST, redirect, GET</b>. After a form is processed, the server answers 303 and sends the browser to a result page. If the user reloads, only the GET is repeated, so the order is not placed twice.</p>
+</topic>
+
+<topic title="HTTP authentication">
+<p class="lead">A guard at a gate asks for your card. You show it, and from then on you show it at every door of the building.</p>
+<figure><ol class="flow"><li><b>1. Ask</b><span>GET /staff without login</span></li><li><b>2. Challenge</b><span>401 with WWW-Authenticate: Basic realm="Staff"</span></li><li><b>3. Answer</b><span>same GET with an Authorization header</span></li><li><b>4. Result</b><span>200 OK, or 401 again if it is wrong</span></li></ol><figcaption>Challenge and response. The browser shows its own login window between steps 2 and 3.</figcaption></figure>
+<p>In the <b>Basic</b> scheme the browser joins name and password with a colon and codes them in Base64. For sana and web123 it sends:</p>
+<pre><code>Authorization: Basic c2FuYTp3ZWIxMjM=</code></pre>
+<p>Base64 is <b>not encryption</b>. Anyone can decode it in a second. So Basic is acceptable only over HTTPS. The <b>Digest</b> scheme sends a hash made from the password and a random number from the server, so the password itself does not travel. Most sites today use their own login form and a session cookie.</p>
+</topic>
+
+<topic title="Content negotiation">
+<p class="lead">One address can have several versions: Urdu and English, HTML and JSON. The browser says what it likes, and the server picks the best match.</p>
+<pre><code>GET /help HTTP/1.1
+Host: www.example.com
+Accept: text/html, application/json;q=0.5
+Accept-Language: ur, en;q=0.8, fr;q=0.3</code></pre>
+<p>The value <b>q</b> is the quality, from 0 to 1. Without a q the value is 1. If the server has only English and French, it compares 0.8 with 0.3 and sends <b>English</b>. The response says <code>Content-Language: en</code> and also <code>Vary: Accept-Language</code>, so that caches keep the versions apart. If nothing fits, the server may answer <b>406 Not Acceptable</b>.</p>
+<box type="trick"><p>Read <b>q</b> as "<b>q</b>uite like it": 1 is a lot, 0.3 is a little, and 0 means never send it.</p></box>
+<box type="example"><p>In a canteen you say, "Biryani please. If not, then daal. If nothing else, a sandwich." The canteen has daal and sandwiches, so you get daal. This is content negotiation.</p></box>
+<check><q>A server has the page in Urdu and French. What does it send for the request above?</q><a>Urdu, because its quality is 1, the highest.</a></check>
+</topic>
+
+<recap><li>HTTP is stateless. Cookies let a server recognise the same browser.</li><li>Server sends Set-Cookie. Browser stores it and returns it in Cookie.</li><li>Domain and Path say where a cookie goes. Secure, HttpOnly and SameSite protect it.</li><li>A session keeps data on the server. The cookie holds only the session ID.</li><li>P3P put privacy policies in XML for browsers to compare. It is obsolete.</li><li>A redirect is a 3xx code with a Location header.</li><li>Basic authentication: 401 challenge, then an Authorization header. Base64 is not encryption.</li><li>Accept headers with q values let the server choose a version.</li></recap>
+
+<mcq><q>Which header does a server use to create a cookie?</q><a>Set-Cookie</a><a>Cookie</a><a>Create-Cookie</a><a>Cache-Control</a><why>Set-Cookie is in the response. The browser returns the value in the Cookie header.</why></mcq>
+<mcq><q>Which attribute stops JavaScript from reading a cookie?</q><a>HttpOnly</a><a>Secure</a><a>Path</a><a>Max-Age</a><why>Secure limits the cookie to HTTPS. HttpOnly hides it from scripts.</why></mcq>
+<mcq><q>What does P3P describe?</q><a>A site's privacy policy in a form that browsers can read</a><a>A method to encrypt cookies between two web servers</a><a>A list of the web pages that a user has visited before</a><a>A way to move a user from an old URL to a new one</a><why>The browser was meant to compare this XML policy with the user's preferences.</why></mcq>
+<mcq><q>A page has moved for ever to a new URL. Which code should the server send?</q><a>301</a><a>302</a><a>304</a><a>404</a><why>301 means a permanent move. 302 is temporary, and 304 is about caching.</why></mcq>
+<mcq><q>A cookie has Path=/shop. Which request on the same host includes it?</q><a>/shop/cart</a><a>/</a><a>/news/shop</a><a>/about</a><why>The request path must start with the cookie path.</why></mcq>
+<mcq><q>The request has Accept-Language: ar;q=0.4, en;q=0.9 and the server has Arabic and English pages. What is sent?</q><a>English</a><a>Arabic</a><a>Both pages together</a><a>406 Not Acceptable</a><why>English has the higher quality value, 0.9.</why></mcq>
+
+<short marks="3"><q>What is a cookie? How is it created and returned?</q><p>A cookie is a small piece of text that a server asks the browser to store. The server creates it with the Set-Cookie header in a response. The browser saves it and sends it back in the Cookie header with later requests to the same site. It lets the server recognise the user although HTTP is stateless.</p></short>
+<short marks="3"><q>Differentiate between a session cookie and a persistent cookie.</q><p>A session cookie has no Expires or Max-Age attribute. The browser removes it when the browser session ends. A persistent cookie has one of these attributes, so it stays on the disk until that time. Login sessions often use the first type, and "remember me" uses the second.</p></short>
+<short marks="3"><q>What was P3P and why did it fail?</q><p>P3P was the Platform for Privacy Preferences of W3C. Sites published an XML privacy policy, and the browser compared it with the user's preferences. It failed because few sites and browsers supported it, it was complex, and it could not check whether a site followed its own policy.</p></short>
+<short marks="3"><q>Differentiate between the status codes 301 and 302.</q><p>301 Moved Permanently means the resource has a new address for ever, so browsers and search engines should use the new URL from now on. 302 Found is a temporary move, so the client should keep using the old URL in future. Both send the new address in the Location header.</p></short>
+<short marks="3"><q>Why should HTTP Basic authentication be used only over HTTPS?</q><p>Basic authentication sends the user name and password in Base64 with every request. Base64 is only a coding and can be decoded by anyone. HTTPS encrypts the whole message, so a person who watches the network cannot read the header.</p></short>
+
+<long marks="10"><q>HTTP is a stateless protocol. Explain how cookies and sessions are used to maintain state. Include the messages and the security attributes.</q><plan><li>Explain stateless and the problem it makes.</li><li>Define cookie and show the four messages.</li><li>Explain the session ID and where the data is kept.</li><li>List attributes with their use.</li><li>End with the risks and other methods.</li></plan>
+<p>In a stateless protocol the server treats every request as new. It does not know that two requests came from the same user. A portal or a shop needs this knowledge.</p><p>A <b>cookie</b> is a small text that the browser stores for the server. After login the server sends:</p>
+<pre><code>HTTP/1.1 200 OK
+Set-Cookie: sid=a7f3; Path=/; Secure; HttpOnly; SameSite=Lax</code></pre>
+<p>With each later request the browser returns it:</p>
+<pre><code>GET /marks HTTP/1.1
+Host: portal.example.com
+Cookie: sid=a7f3</code></pre>
+<p>The value is a <b>session ID</b>. The server keeps the user's data, such as name and cart, in its own memory or database under this ID. The cookie does not hold the data itself. The session ends at logout or after some time without activity.</p><ul><li><b>Domain and Path</b> decide which requests carry the cookie.</li><li><b>Expires or Max-Age</b> decide how long it lives.</li><li><b>Secure</b> sends it only over HTTPS.</li><li><b>HttpOnly</b> hides it from scripts.</li><li><b>SameSite</b> limits sending from other sites.</li></ul><p>If an attacker steals the session ID, he can act as the user. So the ID must be long and random, and it must be changed after login. Without cookies, a server can use URL rewriting or hidden form fields, but these are less safe.</p></long>
+
+<card><q>Cookie</q><a>A small text stored by the browser and returned to the server that set it.</a></card>
+<card><q>Session ID</q><a>A long random number that points to the user's data on the server.</a></card>
+<card><q>HttpOnly</q><a>A cookie attribute that hides the cookie from JavaScript.</a></card>
+<card><q>Secure</q><a>A cookie attribute: send only over HTTPS.</a></card>
+<card><q>Third-party cookie</q><a>A cookie from another site whose content is inside the page.</a></card>
+<card><q>P3P</q><a>Platform for Privacy Preferences: an obsolete standard for XML privacy policies.</a></card>
+<card><q>Redirect</q><a>A 3xx response whose Location header gives the next address.</a></card>
+<card><q>POST, redirect, GET</q><a>After a form, send the browser to a result page so that reload is safe.</a></card>
+<card><q>401 and WWW-Authenticate</q><a>The challenge that asks the client to log in.</a></card>
+<card><q>Content negotiation</q><a>Choosing the best version of a resource from the Accept headers.</a></card>

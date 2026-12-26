@@ -1,0 +1,149 @@
+<title>Chunked transfer, caching and extensibility</title>
+<bigidea>A good web server does three extra things. It can send an answer before it knows the full size, it avoids sending the same thing twice, and it lets you add new abilities.</bigidea>
+<before>In week 3 you followed one request through a web server. The response had a Content-Length header. This week starts with a simple question: what if the server does not know the length yet?</before>
+<goals><li>read and write a chunked response with hexadecimal sizes</li><li>explain where copies of a page can be cached</li><li>choose the right Cache-Control directive</li><li>trace a conditional request with ETag or If-Modified-Since to a 304</li><li>describe CGI, SSI and server modules as ways to extend a server</li></goals>
+
+<topic title="Where does a message end?" covers="Chunked transfers">
+<p class="lead">On a phone call, you say "that's all" so the other person knows you have finished. On a connection that stays open, the browser also needs to know where one response ends and the next begins.</p>
+<p>Normally the server writes <b>Content-Length</b>, the exact number of bytes in the body. For a file on the disk this is easy. But a program may be building a long report row by row. Its final size is not known until the end.</p>
+<p>The server could wait, collect everything, count it and then send it. The user would look at an empty screen, and the server would need more memory. The better way is to send the body in pieces. This is called <b>chunked transfer encoding</b>, and it was added in HTTP/1.1. A response uses one of the two ways, never both.</p>
+<figure><svg class="dia" viewBox="0 0 720 162" role="img" aria-label="One body sent as a single block with Content-Length, and the same body sent as chunks with a size before each chunk">
+<text x="10" y="34" class="b">Size known</text><text x="10" y="56" class="sm">Content-Length: 39</text><rect class="c0" x="220" y="14" width="490" height="50" rx="10"/><text x="465" y="44" text-anchor="middle" class="b ong">the whole body, 39 bytes</text>
+<text x="10" y="116" class="b">Size not known</text><text x="10" y="138" class="sm">Transfer-Encoding: chunked</text><rect class="c1" x="220" y="96" width="46" height="50" rx="10"/><text x="243" y="126" text-anchor="middle" class="b ong">10</text><rect class="c0" x="270" y="96" width="160" height="50" rx="10"/><text x="350" y="126" text-anchor="middle" class="b ong">16 bytes</text><rect class="c1" x="444" y="96" width="46" height="50" rx="10"/><text x="467" y="126" text-anchor="middle" class="b ong">17</text><rect class="c0" x="494" y="96" width="160" height="50" rx="10"/><text x="574" y="126" text-anchor="middle" class="b ong">23 bytes</text><rect class="c1" x="668" y="96" width="42" height="50" rx="10"/><text x="689" y="126" text-anchor="middle" class="b ong">0</text></svg><figcaption>The same body sent in two ways. In the lower row every piece has its size in front, written in hexadecimal, and 0 means the end.</figcaption></figure>
+</topic>
+
+<topic title="A chunked response, byte by byte">
+<p class="lead">Each piece carries its own small label that says how big it is. The label is a <b>hexadecimal</b> number.</p>
+<p>A chunk has two lines. The first line is the size in hexadecimal. The second is the data. Each line ends with <b>CRLF</b>, the two characters carriage return and line feed, written <code>\r\n</code>. The last chunk has size 0, and an empty line follows it.</p>
+<pre><code>HTTP/1.1 200 OK
+Content-Type: text/html
+Transfer-Encoding: chunked
+
+10
+&lt;h1&gt;Results&lt;/h1&gt;
+17
+&lt;p&gt;Your GPA is 3.4.&lt;/p&gt;
+0
+</code></pre>
+<p>Now check the sizes. The CRLF after the data is not counted.</p>
+<table><thead><tr><th>Chunk</th><th>Characters</th><th>Decimal</th><th>Hexadecimal</th></tr></thead><tbody>
+<tr><th>1</th><td>&lt;h1&gt; is 4, Results is 7, &lt;/h1&gt; is 5</td><td>16</td><td>10 (1 x 16 + 0)</td></tr>
+<tr><th>2</th><td>&lt;p&gt; is 3, the text is 16, &lt;/p&gt; is 4</td><td>23</td><td>17 (1 x 16 + 7)</td></tr>
+<tr><th>3</th><td>nothing, end of the body</td><td>0</td><td>0</td></tr></tbody></table>
+<p>The browser joins the pieces and gets a body of 16 + 23 = <b>39 bytes</b>. The sizes and the CRLF marks are not part of the page.</p>
+<box type="mistake"><p>The size is <b>not decimal</b>. A chunk with 26 bytes is written <code>1A</code>, not <code>26</code>. If you see <code>20</code>, the chunk has 32 bytes.</p></box>
+<p>Chunked encoding belongs to HTTP/1.1. HTTP/2 and HTTP/3 split messages into frames by themselves, so they do not use it.</p>
+<check><q>A server sends the data "Good luck!" as one chunk. What are the lines on the wire?</q><a>The text has 10 characters, so the size line is A. Then the line Good luck!, then 0 and an empty line to finish.</a></check>
+</topic>
+
+<topic title="Why and where we cache" covers="Caching support">
+<p class="lead">You do not walk to the library for every line of a book. You keep a photocopy on your desk. A <b>cache</b> is a store of copies that is close to the user.</p>
+<p>Caching gives three gains. Pages appear faster, less data is used, and the server has less work.</p>
+<figure><svg class="dia" viewBox="0 0 720 150" role="img" aria-label="A copy can be kept in the browser, in a proxy or CDN, and in the server itself">
+<use href="#laptop" x="40" y="8" width="80" height="80"/><text x="80" y="106" text-anchor="middle" class="b">Browser cache</text><text x="80" y="126" text-anchor="middle" class="sm">private, for one user</text><use href="#cloud" x="320" y="8" width="80" height="80"/><text x="360" y="106" text-anchor="middle" class="b">Proxy or CDN cache</text><text x="360" y="126" text-anchor="middle" class="sm">shared by many users</text><use href="#server" x="590" y="8" width="80" height="80"/><text x="630" y="106" text-anchor="middle" class="b">Origin server</text><text x="630" y="126" text-anchor="middle" class="sm">has the real resource</text>
+<path class="line" d="M134 50L306 50M298.0 58.0L306.0 50.0L298.0 42.0M142.0 42.0L134.0 50.0L142.0 58.0"/><path class="line" d="M414 50L576 50M568.0 58.0L576.0 50.0L568.0 42.0M422.0 42.0L414.0 50.0L422.0 58.0"/></svg><figcaption>A request stops at the first place that has a good copy. The nearer the copy, the faster the page.</figcaption></figure>
+<p>There is one danger: an old copy. If the page has changed on the server, the copy is <b>stale</b>. HTTP has two tools against this. <b>Freshness</b> says how long a copy may be used without asking. <b>Validation</b> asks the server whether an old copy is still correct.</p>
+<box type="example"><p>Your phone keeps the timetable picture you saved last month. It opens at once, but the timetable may have changed. Freshness is "use this picture until Friday". Validation is asking the office, "Is version 3 still the latest?"</p></box>
+</topic>
+
+<topic title="Freshness with Cache-Control">
+<p class="lead">Freshness works like the expiry date on milk. Before the date, use it. After the date, check it first.</p>
+<p>The server writes the rule in the <b>Cache-Control</b> header:</p>
+<table><thead><tr><th>Directive</th><th>Meaning</th></tr></thead><tbody>
+<tr><th>max-age=600</th><td>The copy is fresh for 600 seconds</td></tr>
+<tr><th>public</th><td>Shared caches may store it too</td></tr>
+<tr><th>private</th><td>Only the user's own browser may store it</td></tr>
+<tr><th>no-cache</th><td>You may store it, but ask the server before each use</td></tr>
+<tr><th>no-store</th><td>Do not store it anywhere</td></tr>
+<tr><th>must-revalidate</th><td>When it is stale, never use it without asking</td></tr></tbody></table>
+<p>HTTP/1.0 used the older <b>Expires</b> header, which gives a full date and time. If both are present, <code>max-age</code> wins.</p>
+<p>Example: a response is created at 10:00:00 with <code>max-age=600</code>. At 10:07 its age is 420 seconds, so it is fresh and no request is sent. At 10:12 its age is 720 seconds, so it is stale and must be checked.</p>
+<box type="trick"><p>"no-<b>cache</b>" means "<b>c</b>heck first". "no-<b>store</b>" means "<b>s</b>ave nothing".</p></box>
+<check><q>Which directive suits a page with bank account details, and which suits a logo that never changes?</q><a>The bank page needs no-store. The logo can use public with a large max-age, such as one year (31536000 seconds).</a></check>
+</topic>
+
+<topic title="Validation with ETag and 304">
+<p class="lead">When a copy is stale, the browser does not have to download it again. It asks, "I have version 7. Is it still good?" If yes, the server answers with a very short "yes".</p>
+<p>The server first gives the resource a mark. There are two kinds:</p>
+<ul><li><b>ETag:</b> an identifier for one version, like a version number. The browser returns it in <b>If-None-Match</b>.</li><li><b>Last-Modified:</b> the date of the last change. The browser returns it in <b>If-Modified-Since</b>.</li></ul>
+<figure><svg class="dia" viewBox="0 0 720 372" role="img" aria-label="First request gets 200 with an ETag, a later request sends the ETag and gets 304">
+<use href="#laptop" x="50" y="4" width="60" height="60"/><text x="80" y="82" text-anchor="middle" class="b">Browser</text><use href="#server" x="610" y="4" width="60" height="60"/><text x="640" y="82" text-anchor="middle" class="b">Server</text>
+<path class="dash" d="M80 94V366M640 94V366"/>
+<path class="line" d="M90 134H630M622 126l8 8-8 8"/><text x="360" y="122" text-anchor="middle">GET /logo.png</text>
+<path class="line" d="M630 182H90M98 174l-8 8 8 8"/><text x="360" y="170" text-anchor="middle">200 OK + ETag: "v7" + Cache-Control: max-age=60 + picture</text>
+<rect class="fill" x="180" y="204" width="360" height="42" rx="10"/><text x="360" y="230" text-anchor="middle" class="b">more than 60 seconds pass, copy is stale</text>
+<path class="line" d="M90 288H630M622 280l8 8-8 8"/><text x="360" y="276" text-anchor="middle">GET /logo.png + If-None-Match: "v7"</text>
+<path class="line" d="M630 336H90M98 328l-8 8 8 8"/><text x="360" y="324" text-anchor="middle" class="b">304 Not Modified, no body</text></svg><figcaption>A conditional request. The second answer has headers only, so the picture does not travel again.</figcaption></figure>
+<p><b>304 Not Modified</b> tells the browser to use its own copy, which becomes fresh again. If the picture did change, the server sends <b>200 OK</b> with the new picture and a new ETag.</p>
+<pre><code>GET /timetable.html HTTP/1.1
+Host: www.example.com
+If-Modified-Since: Mon, 05 Jan 2026 09:00:00 GMT</code></pre>
+<p>An ETag is more exact than a date. HTTP dates count only whole seconds, so two changes in the same second look equal. If a request carries both headers, the server uses If-None-Match and ignores the date.</p>
+<box type="exam"><p>A <b>conditional request</b> asks for a resource only if it has changed. It carries <b>If-None-Match</b> (with an ETag) or <b>If-Modified-Since</b> (with a date). If nothing changed, the server returns <b>304 Not Modified</b> without a body.</p></box>
+<check><q>A cached copy is still fresh. Does the browser send a request with If-None-Match?</q><a>Normally no. A fresh copy is used directly. The conditional request is for stale copies or for no-cache.</a></check>
+</topic>
+
+<topic title="Extending the server" covers="Extensibility">
+<p class="lead">A plain web server only sends files. A phone becomes more useful when you install apps on it. In the same way, a server has ways to add new abilities.</p>
+<p><b>CGI</b> (Common Gateway Interface) is the oldest way. The server starts a separate program for the request. It passes the request data through environment variables and standard input, and reads the program's output. CGI works with any language, but starting a new process for every request is slow.</p>
+<p><b>SSI</b> (Server Side Includes) puts small commands inside an HTML page. The server replaces them before it sends the page. It suits small jobs, such as one footer for all pages:</p>
+<pre><code>&lt;p&gt;Welcome to the department.&lt;/p&gt;
+&lt;!--#include virtual="/footer.html" --&gt;</code></pre>
+<p><b>Server modules</b> are pieces of code that run <b>inside</b> the server process. They are fast because no new process is needed. They can also change any step of request processing, such as login checks, compression or logging. Apache modules are one example. Older names are NSAPI for Netscape servers and ISAPI for Microsoft IIS.</p>
+<table><thead><tr><th></th><th>CGI</th><th>SSI</th><th>Server module</th></tr></thead><tbody>
+<tr><th>Runs</th><td>As a separate process</td><td>In the server, while it reads the page</td><td>Inside the server process</td></tr>
+<tr><th>Speed</th><td>Slow</td><td>Medium</td><td>Fast</td></tr>
+<tr><th>If it crashes</th><td>Only that request fails</td><td>Error text in the page</td><td>May harm the whole server</td></tr>
+<tr><th>Best for</th><td>Simple programs in any language</td><td>Shared page parts</td><td>Heavy use and server features</td></tr></tbody></table>
+<check><q>Why is a server module faster than a CGI program that does the same work?</q><a>The module is already loaded inside the server. CGI must start a new process for every request.</a></check>
+</topic>
+
+<recap><li>Content-Length is used when the size is known. Chunked encoding is used when it is not.</li><li>Each chunk has a hexadecimal size, CRLF, the data and CRLF. A zero-size chunk ends the body.</li><li>Copies can live in the browser, in a proxy or CDN, or at the server.</li><li>Freshness uses Cache-Control: max-age, or the older Expires.</li><li>no-cache means check before use. no-store means do not save.</li><li>Validation uses ETag with If-None-Match, or Last-Modified with If-Modified-Since.</li><li>304 Not Modified has no body. It means the stored copy is still good.</li><li>CGI, SSI and server modules extend a web server.</li></recap>
+
+<mcq><q>Which header tells the browser that the body will come in chunks?</q><a>Transfer-Encoding: chunked</a><a>Content-Length: chunked</a><a>Cache-Control: chunked</a><a>Content-Type: chunked</a><why>Transfer-Encoding describes how the body is sent. Content-Length is used when the size is known.</why></mcq>
+<mcq><q>How is the end of a chunked body shown?</q><a>By a chunk of size 0</a><a>By closing the browser window</a><a>By the Content-Length header</a><a>By a chunk of size FF</a><why>A zero-size chunk followed by an empty line means that no more data will come.</why></mcq>
+<mcq><q>The size line of a chunk is 2C. How many bytes of data follow?</q><a>44</a><a>32</a><a>212</a><a>24</a><why>2C in hexadecimal is 2 x 16 + 12 = 44.</why></mcq>
+<mcq><q>Which status code means "your stored copy is still correct"?</q><a>304</a><a>200</a><a>301</a><a>404</a><why>304 Not Modified has no body. The browser uses the copy it already has.</why></mcq>
+<mcq><q>What does Cache-Control: no-cache mean?</q><a>Store it if you like, but check with the server before each use</a><a>Never keep a copy of this response in any browser or proxy</a><a>Keep the copy for ever and do not contact the server again</a><a>Only shared proxies may keep a copy, the browser may not</a><why>The name is misleading. The directive that forbids storing is no-store.</why></mcq>
+<mcq><q>A browser sends If-None-Match: "a1" and the current ETag on the server is "b2". What does the server send?</q><a>200 OK with the new content and ETag "b2"</a><a>304 Not Modified with no body</a><a>404 Not Found with an error page</a><a>400 Bad Request with ETag "a1"</a><why>The marks are different, so the resource has changed and the full new version is needed.</why></mcq>
+
+<short marks="3"><q>What is chunked transfer encoding and when is it useful?</q><p>It is a way in HTTP/1.1 to send a body in pieces. Each piece has its size in hexadecimal before it, and a chunk of size 0 ends the body. It is useful when the total size is not known in advance, for example when a program creates a long page. The user sees data earlier and the server needs less memory.</p></short>
+<short marks="3"><q>Differentiate between no-cache and no-store.</q><p>With no-cache, a copy may be stored, but it must be checked with the server before each use. If nothing has changed, a 304 is enough. With no-store, no cache may keep the response at all. It is used for private data such as bank pages.</p></short>
+<short marks="3"><q>Differentiate between ETag and Last-Modified.</q><p>An ETag is an identifier for one version of a resource. The client returns it in If-None-Match. Last-Modified is the date and time of the last change. The client returns it in If-Modified-Since. The ETag is more exact, because dates in HTTP count only whole seconds.</p></short>
+<short marks="2"><q>Write the chunked body for the two pieces "Web" and "Technologies".</q><p>The word Web has 3 characters, so its size is 3. The word Technologies has 12, so its size is C. The body, line by line, is:</p><pre><code>3
+Web
+C
+Technologies
+0
+</code></pre></short>
+<short marks="3"><q>What is meant by extensibility of a web server? Name three mechanisms.</q><p>Extensibility means that new functions can be added to the server without rewriting it. CGI starts an external program for a request. SSI replaces small commands inside HTML pages. Server modules run inside the server process and can change any step, such as authentication or logging.</p></short>
+
+<long marks="10"><q>Explain HTTP caching. Describe freshness and validation with the related headers and show a complete example of a 304 response.</q><plan><li>Define cache, and name its places and benefits.</li><li>Explain freshness: Cache-Control, max-age, Expires.</li><li>Explain validation: ETag and Last-Modified.</li><li>Show the messages: 200 first, then the conditional request and 304.</li></plan>
+<p>A cache stores copies of responses near the user. The copy can be in the browser (private) or in a proxy or CDN (shared). Caching makes pages faster, saves network traffic and reduces server load.</p><p><b>Freshness</b> tells how long a copy may be used without asking. The server sends <code>Cache-Control: max-age=60</code>, which means 60 seconds. The older Expires header gives a date. With <code>no-cache</code> the copy must be checked before each use, and with <code>no-store</code> nothing may be saved.</p><p><b>Validation</b> checks a stale copy. The server first sends an ETag or a Last-Modified date. The browser returns it in If-None-Match or If-Modified-Since. If the resource is unchanged, the server sends 304 Not Modified without a body. If it has changed, it sends 200 with the new content.</p><p>First response:</p>
+<pre><code>HTTP/1.1 200 OK
+Cache-Control: max-age=60
+ETag: "v7"
+Content-Type: image/png
+Content-Length: 2048
+
+(2048 bytes of the picture)</code></pre>
+<p>After 60 seconds, the browser sends a conditional request:</p>
+<pre><code>GET /logo.png HTTP/1.1
+Host: www.example.com
+If-None-Match: "v7"</code></pre>
+<p>The picture has not changed, so the server replies:</p>
+<pre><code>HTTP/1.1 304 Not Modified
+Cache-Control: max-age=60
+ETag: "v7"</code></pre>
+<p>The browser shows its own copy, which is fresh for another 60 seconds. The 2048 bytes were not sent again.</p></long>
+
+<card><q>Chunked transfer encoding</q><a>Sending a body in pieces, each with its size in hexadecimal.</a></card>
+<card><q>Last chunk</q><a>A chunk of size 0, followed by an empty line.</a></card>
+<card><q>Cache</q><a>A store of copies near the user, for speed and less load.</a></card>
+<card><q>max-age</q><a>The number of seconds for which a copy stays fresh.</a></card>
+<card><q>no-cache</q><a>May be stored, but must be checked with the server before each use.</a></card>
+<card><q>no-store</q><a>Must not be saved in any cache.</a></card>
+<card><q>ETag</q><a>An identifier for one version of a resource. Returned in If-None-Match.</a></card>
+<card><q>304 Not Modified</q><a>The stored copy is still good. The response has no body.</a></card>
+<card><q>SSI</q><a>Server Side Includes: small commands in HTML that the server replaces before sending.</a></card>
+<card><q>Server module</q><a>Code that runs inside the server process to add a feature.</a></card>

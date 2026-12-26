@@ -1,0 +1,125 @@
+<title>App stores and mobile languages</title>
+<bigidea>A store checks your app, sells it and delivers its updates. To reach it you need an account, a signed build, a good listing and a review. The language you choose decides which stores one code base can reach.</bigidea>
+<before>Last week you made a signed release. This week you bring it to Google Play and to the App Store, and then compare the languages used to write mobile apps.</before>
+<goals><li>say what an app store does for users and developers</li><li>list the steps to publish on Google Play</li><li>list the steps to publish on the App Store</li><li>compare the two stores</li><li>compare Java, Kotlin, Swift, Objective-C, Dart and JavaScript</li></goals>
+
+<topic title="What an app store does" covers="Deployment on app stores">
+<p class="lead">You could sell mangoes at your own gate, or give them to a large market that has customers, a cash desk and quality checks. The market takes a share. An app store is such a market.</p>
+<p><b>Deployment</b> means bringing the finished app to its users. An <b>app store</b> is the online service that does this. It hosts the file, shows a listing, takes payments, delivers updates, collects ratings and checks apps for harmful code.</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="The developer sends the app to the store, users get the app and updates, ratings and crash reports go back">
+<use href="#person" x="30" y="70" width="88" height="88"/><text x="74" y="184" text-anchor="middle" class="b">Developer</text>
+<path class="line" d="M134 100h144m-8-7 8 7-8 7"/><text x="206" y="86" text-anchor="middle" class="sm">signed app, listing</text>
+<rect class="fill" x="288" y="56" width="152" height="116" rx="14"/><text x="364" y="86" text-anchor="middle" class="b">App store</text><text x="364" y="112" text-anchor="middle" class="sm">reviews the app</text><text x="364" y="134" text-anchor="middle" class="sm">takes payments</text><text x="364" y="156" text-anchor="middle" class="sm">sends updates</text>
+<path class="line" d="M450 100h144m-8-7 8 7-8 7"/><text x="522" y="86" text-anchor="middle" class="sm">app and updates</text>
+<use href="#group" x="606" y="70" width="88" height="88"/><text x="650" y="184" text-anchor="middle" class="b">Users</text>
+<path class="dash" d="M650 196v44H74v-40"/><path class="thin" d="m67 208 7-8 7 8"/><text x="362" y="230" text-anchor="middle" class="sm">ratings, crash reports and earnings come back</text></svg><figcaption>Publishing is a loop. What comes back from users decides what goes into the next version.</figcaption></figure>
+<p>A <b>store listing</b> is the page of your app: name, icon, short and long description, screenshots, category, age rating and privacy policy. Users decide by this page, so it deserves care. Choosing good words for it, so that people find the app, is called <b>app store optimisation (ASO)</b>.</p>
+</topic>
+
+<topic title="Publishing on Google Play">
+<p class="lead">All work happens on one website, the <b>Google Play Console</b>. You need a Google account, the signed bundle from week 14 and some patience for the checks.</p>
+<figure><ol class="flow"><li><b>Account</b><span>register, pay once, prove identity</span></li><li><b>Create app</b><span>name, language, free or paid</span></li><li><b>Fill in</b><span>listing, content rating, data safety</span></li><li><b>Test</b><span>upload the AAB to a test track</span></li><li><b>Release</b><span>review, then production</span></li></ol><figcaption>The five stages in the Play Console.</figcaption></figure>
+<ul><li>The registration fee is 25 US dollars, paid <b>once</b>. Fees can change, so check the official page.</li>
+<li>The <b>data safety</b> form says which user data the app collects and why.</li>
+<li>There are four tracks: <b>internal</b> test (a few people), <b>closed</b> test (invited people), <b>open</b> test (anyone) and <b>production</b> (everyone).</li>
+<li>New personal accounts must first run a closed test with at least 12 testers for 14 days without a break. This rule came at the end of 2023 and may change too.</li></ul>
+<p>A <b>staged rollout</b> gives an update to a small share of users first, for example 5%. If crash reports come in, you stop it before the rest are hurt.</p>
+<p>Google Play is not the only way on Android. There are other stores, such as the Samsung Galaxy Store, and a user can install an APK directly. This is called <b>sideloading</b>. It is riskier, because no store has checked the file.</p>
+<check><q>An app has one million users. A new version changes the payment screen. Which Play feature lowers the risk, and how?</q><a>Staged rollout. Only a small percentage gets the update first. If errors appear, the release is stopped and the others keep the old version.</a></check>
+</topic>
+
+<topic title="Publishing on the App Store">
+<p class="lead">Apple's door is narrower. Each app is checked against a long list of guidelines before users can see it.</p>
+<figure><ol class="flow"><li><b>Enrol</b><span>Apple Developer Program, paid each year</span></li><li><b>Identify</b><span>App ID, certificate, provisioning profile</span></li><li><b>Build</b><span>archive in Xcode on a Mac and upload</span></li><li><b>Test</b><span>beta test with TestFlight</span></li><li><b>Submit</b><span>listing in App Store Connect, then review</span></li></ol><figcaption>The same idea as Google Play, with more identity steps before the upload.</figcaption></figure>
+<ul><li>The membership costs 99 US dollars <b>per year</b>. This can change too.</li><li>The <b>certificate</b> proves who the developer is. The <b>provisioning profile</b> joins the certificate, the App ID and the allowed devices or the store.</li><li><b>App Store Connect</b> is the website for listing, prices and submission. <b>TestFlight</b> gives test versions to invited people.</li></ul>
+<table><thead><tr><th></th><th>Google Play</th><th>App Store</th></tr></thead><tbody>
+<tr><th>Developer fee</th><td>25 USD, once</td><td>99 USD, every year</td></tr>
+<tr><th>Upload file</th><td>AAB</td><td>IPA, made by Xcode</td></tr>
+<tr><th>Computer needed</th><td>Windows, Mac or Linux</td><td>Mac with Xcode</td></tr>
+<tr><th>Website</th><td>Play Console</td><td>App Store Connect</td></tr>
+<tr><th>Beta test</th><td>Test tracks</td><td>TestFlight</td></tr>
+<tr><th>Other ways to install</th><td>Other stores, sideloading</td><td>Very limited, depends on the region</td></tr></tbody></table>
+<p>Common reasons for refusal are the same in both: crashes, missing privacy policy, asking for permissions that are not needed, copied content, and a listing that promises more than the app does.</p>
+<box type="trick"><p><b>G</b>oogle: <b>g</b>ive money once. <b>A</b>pple: <b>a</b>nnual fee.</p></box>
+<box type="mistake"><p>Do not write that apps go live at once after the upload. Both stores review apps, and an app may be refused. The time is not fixed, so plan extra days before a deadline.</p></box>
+</topic>
+
+<topic title="How apps earn money">
+<p class="lead">Most apps in the stores are free to install. The money comes later, or from someone else.</p>
+<ul><li><b>Paid app:</b> the user pays before the download.</li><li><b>In-app purchase:</b> extra features or items are sold inside the app. A free app with paid extras is called <b>freemium</b>.</li><li><b>Subscription:</b> the user pays every month or year.</li><li><b>Advertising:</b> companies pay for ads shown in the app.</li></ul>
+<p>The store keeps a <b>commission</b>, a share of digital sales. For years the usual rate was 30%, with 15% for many small developers. These rates now differ by region and keep changing, so give them in the exam as "up to about 30%". Physical goods, such as food or clothes, are paid outside this system.</p>
+<box type="example"><p>A quiz app for entry tests is free with 5 tests. Two hundred more tests cost a monthly subscription. This is freemium. A clothes shop app earns by selling shirts, so the store takes no share of those sales.</p></box>
+<check><q>A game is free. It shows ads and sells coins for real money. Which two earning models does it use?</q><a>Advertising, and in-app purchases. A free app with paid extras is called freemium.</a></check>
+</topic>
+
+<topic title="Mobile programming languages" covers="Mobile programming languages">
+<p class="lead">Languages for apps are like vehicles. A motorbike is best on one kind of road, and a jeep goes everywhere but not as fast. Ask where you want to go before you choose.</p>
+<figure><svg class="dia" viewBox="0 0 720 330" role="img" aria-label="How code in each language is translated and on which system it runs">
+<text x="110" y="22" text-anchor="middle" class="b">You write</text><text x="360" y="22" text-anchor="middle" class="b">It becomes</text><text x="610" y="22" text-anchor="middle" class="b">It runs on</text>
+<rect class="c0" x="10" y="40" width="200" height="50" rx="10"/><text x="110" y="70" text-anchor="middle" class="ong">Java, Kotlin</text><path class="line" d="M218 65h32m-8-7 8 7-8 7"/><rect class="box" x="260" y="40" width="200" height="50" rx="10"/><text x="360" y="70" text-anchor="middle">.dex code for ART</text><path class="line" d="M468 65h32m-8-7 8 7-8 7"/><rect class="fill" x="510" y="40" width="200" height="50" rx="10"/><text x="610" y="70" text-anchor="middle">Android</text>
+<rect class="c1" x="10" y="112" width="200" height="50" rx="10"/><text x="110" y="142" text-anchor="middle" class="ong">Swift, Objective-C</text><path class="line" d="M218 137h32m-8-7 8 7-8 7"/><rect class="box" x="260" y="112" width="200" height="50" rx="10"/><text x="360" y="142" text-anchor="middle">machine code</text><path class="line" d="M468 137h32m-8-7 8 7-8 7"/><rect class="fill" x="510" y="112" width="200" height="50" rx="10"/><text x="610" y="142" text-anchor="middle">iOS</text>
+<rect class="c2" x="10" y="184" width="200" height="50" rx="10"/><text x="110" y="214" text-anchor="middle" class="ong">Dart (Flutter)</text><path class="line" d="M218 209h32m-8-7 8 7-8 7"/><rect class="box" x="260" y="184" width="200" height="50" rx="10"/><text x="360" y="214" text-anchor="middle">machine code</text><path class="line" d="M468 209h32m-8-7 8 7-8 7"/><rect class="fill" x="510" y="184" width="200" height="50" rx="10"/><text x="610" y="214" text-anchor="middle">Android and iOS</text>
+<rect class="c3" x="10" y="256" width="200" height="50" rx="10"/><text x="110" y="286" text-anchor="middle" class="ong">JavaScript</text><path class="line" d="M218 281h32m-8-7 8 7-8 7"/><rect class="box" x="260" y="256" width="200" height="50" rx="10"/><text x="360" y="286" text-anchor="middle">run by a JS engine</text><path class="line" d="M468 281h32m-8-7 8 7-8 7"/><rect class="fill" x="510" y="256" width="200" height="50" rx="10"/><text x="610" y="286" text-anchor="middle">Android and iOS</text></svg><figcaption>The first two rows serve one system each. The last two serve both from one code base.</figcaption></figure>
+<table><thead><tr><th>Language</th><th>Good points</th><th>Weak points</th></tr></thead><tbody>
+<tr><th>Java</th><td>Large community, many books, used far beyond Android</td><td>Long code, null errors appear at run time</td></tr>
+<tr><th>Kotlin</th><td>Google's preferred language for Android since 2019, short, null-safe, works with Java</td><td>Newer, so older books do not use it</td></tr>
+<tr><th>Swift</th><td>Modern, fast, safe, used for all Apple systems</td><td>Mainly useful for Apple devices</td></tr>
+<tr><th>Objective-C</th><td>Mature, much old iOS code uses it, mixes with C</td><td>Difficult syntax, few new projects</td></tr>
+<tr><th>Dart</th><td>One code base with Flutter, hot reload shows changes at once</td><td>Rarely used outside Flutter, larger app file</td></tr>
+<tr><th>JavaScript</th><td>Web developers know it, used in React Native and hybrid apps</td><td>Heavy graphics are harder, no type checks unless TypeScript is used</td></tr></tbody></table>
+<p>The same small task looks like this:</p>
+<pre><code>// Java
+String name = "Sana";
+System.out.println("Salam " + name);
+// Kotlin
+val name = "Sana"
+println("Salam $name")
+// Swift
+let name = "Sana"
+print("Salam \(name)")
+// Objective-C
+NSString *name = @"Sana";
+NSLog(@"Salam %@", name);
+// Dart
+final name = 'Sana';
+print('Salam $name');
+// JavaScript
+const name = "Sana";
+console.log("Salam " + name);</code></pre>
+<p><b>Null-safe</b> means that the compiler stops you from using a variable that may hold nothing. In Kotlin, <code>String</code> can never be null, but <code>String?</code> can, and you must check it first. This prevents the <code>NullPointerException</code> that is common in Java.</p>
+<box type="exam"><p>Android apps are written in <b>Java</b> or <b>Kotlin</b>. Kotlin is now preferred. iOS apps are written in <b>Swift</b> or the older <b>Objective-C</b>. <b>Dart</b> with Flutter and <b>JavaScript</b> with React Native are used for cross-platform apps from one code base.</p></box>
+<check><q>A company has a team of web developers and wants one app for Android and iOS. Which language and framework fit best?</q><a>JavaScript (or TypeScript) with React Native, because the team already knows the language and one code base serves both systems.</a></check>
+</topic>
+
+<recap><li>A store hosts, checks, sells and updates apps, and brings ratings and crash reports back.</li><li>Google Play: account (25 USD once), listing, data safety, test tracks, review, release.</li><li>App Store: membership (99 USD each year), certificate and profile, Xcode, TestFlight, review.</li><li>Fees and rules can change. Always check the official pages.</li><li>Money comes from paid apps, in-app purchases, subscriptions and ads.</li><li>Java and Kotlin are for Android, Swift and Objective-C for iOS.</li><li>Dart (Flutter) and JavaScript (React Native) serve both systems.</li></recap>
+
+<mcq><q>How is the developer fee of Google Play paid?</q><a>Once, at registration</a><a>Every month</a><a>Every year</a><a>For every update</a><why>Google charges one registration fee. Apple charges a yearly membership.</why></mcq>
+<mcq><q>Which tool gives beta versions of iOS apps to testers?</q><a>TestFlight</a><a>Play Console</a><a>Android Studio</a><a>Postman</a><why>TestFlight is Apple's service for beta testing.</why></mcq>
+<mcq><q>Which language does Flutter use?</q><a>Dart</a><a>Kotlin</a><a>JavaScript</a><a>Swift</a><why>Flutter apps are written in Dart. JavaScript is used by React Native.</why></mcq>
+<mcq><q>Which feature releases an update to 5% of the users first?</q><a>Staged rollout</a><a>Internal testing</a><a>Sideloading</a><a>Provisioning profile</a><why>A staged rollout grows step by step and can be stopped if crashes appear.</why></mcq>
+<mcq><q>What does null safety in Kotlin prevent?</q><a>Using a variable that may hold no value without a check</a><a>Using a variable that was declared with val twice</a><a>Installing an app that has no signature</a><a>Calling a Java method from Kotlin code</a><why>The compiler forces you to check a String? before you use it.</why></mcq>
+<mcq><q>An app is free, but an advanced level costs money inside the app. What is this model called?</q><a>Freemium</a><a>Paid app</a><a>Advertising</a><a>Sideloading</a><why>The basic app is free, and extras are sold as in-app purchases.</why></mcq>
+
+<short marks="4"><q>List the main steps to publish an app on Google Play.</q><ul><li>Create a developer account in the Play Console and pay the registration fee.</li><li>Create the app entry and fill in listing, content rating and data safety.</li><li>Upload the signed AAB to a test track and test it.</li><li>Send it for review and release it to production, if possible as a staged rollout.</li></ul></short>
+<short marks="3"><q>Give three differences between Google Play and the Apple App Store for a developer.</q><p>Google Play asks for one registration fee, while Apple asks for a yearly membership. Google Play takes an AAB that can be built on any computer, while the App Store needs an IPA made with Xcode on a Mac. Android also allows other stores and direct installation, which iOS limits strongly.</p></short>
+<short marks="3"><q>Differentiate between Java and Kotlin for Android.</q><p>Both compile to .dex code and can be used in one project. Java is older, has more learning material and needs longer code. Kotlin is shorter and null-safe, and Google has preferred it for Android since 2019.</p></short>
+<short marks="2"><q>What is a store listing? Name four of its parts.</q><p>A store listing is the page of an app in the store. It includes the app name, icon, description and screenshots, and also the category and privacy policy.</p></short>
+<short marks="3"><q>What are a certificate and a provisioning profile in iOS?</q><p>The certificate proves the identity of the developer and is used to sign the app. The provisioning profile connects the certificate with the App ID and with the devices or store for which the app is allowed. Without them, an app cannot run on a real iPhone or go to the store.</p></short>
+
+<long marks="10"><q>Explain how a mobile app is deployed on Google Play and the Apple App Store. Compare the two processes.</q><plan><li>Define deployment and the role of a store.</li><li>Google Play steps in order.</li><li>App Store steps in order.</li><li>Comparison table.</li><li>Mention reasons for refusal and updates.</li></plan>
+<p>Deployment means delivering a finished app to its users. App stores host the app, review it, handle payments and send updates.</p>
+<p><b>Google Play</b></p><ul><li>Register in the Play Console, pay the one-time fee and verify identity.</li><li>Create the app and fill in the listing, content rating, data safety form and privacy policy.</li><li>Build a signed AAB with a new versionCode and upload it to an internal or closed test track.</li><li>Send it for review and release it to production, step by step with a staged rollout.</li></ul>
+<p><b>Apple App Store</b></p><ul><li>Join the Apple Developer Program for a yearly fee.</li><li>Create the App ID, certificate and provisioning profile.</li><li>Archive the app in Xcode on a Mac and upload it to App Store Connect.</li><li>Test with TestFlight, complete the listing and submit for review.</li></ul>
+<table><thead><tr><th></th><th>Google Play</th><th>App Store</th></tr></thead><tbody><tr><th>Fee</th><td>25 USD once</td><td>99 USD per year</td></tr><tr><th>File</th><td>AAB</td><td>IPA</td></tr><tr><th>Tools</th><td>Android Studio, any computer</td><td>Xcode, Mac only</td></tr><tr><th>Testing</th><td>Test tracks</td><td>TestFlight</td></tr></tbody></table>
+<p>These fees may change. Both stores refuse apps that crash, collect data without a policy or copy others. After release, the developer reads ratings and crash reports and publishes updates.</p></long>
+
+<card><q>Deployment</q><a>Bringing a finished app to its users.</a></card>
+<card><q>Google Play fee</q><a>25 US dollars, paid once (may change).</a></card>
+<card><q>Apple Developer Program fee</q><a>99 US dollars per year (may change).</a></card>
+<card><q>Play test tracks</q><a>Internal, closed, open, then production.</a></card>
+<card><q>TestFlight</q><a>Apple's service for beta testing.</a></card>
+<card><q>Staged rollout</q><a>Giving an update to a small share of users first.</a></card>
+<card><q>Sideloading</q><a>Installing an app file directly, without a store.</a></card>
+<card><q>Kotlin</q><a>Google's preferred Android language: short, null-safe, works with Java.</a></card>
+<card><q>Dart</q><a>The language of the Flutter framework.</a></card>
+<card><q>Freemium</q><a>A free app that sells extras inside.</a></card>

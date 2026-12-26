@@ -1,0 +1,124 @@
+<title>Understanding users: research, personas and task analysis</title>
+<bigidea>You are not the user. Before you design anything, go and find out who the users are, what they try to do, and where it hurts.</bigidea>
+<before>Week 1 said that User Centered Design starts by understanding the context of use. This week gives you the tools for that first step.</before>
+<goals><li>choose a suitable data gathering technique and give a reason</li><li>write functional, non-functional and usability requirements</li><li>create a persona, a scenario and a user journey map</li><li>draw a hierarchical task analysis with plans</li><li>explain contextual inquiry and contextual design</li></goals>
+
+<topic title="User research" covers="User research">
+<p class="lead">A doctor does not write a prescription from the door. First come the questions and the examination. User research is the examination before the design.</p>
+<p><b>User research</b> is the planned study of users: their goals, tasks, problems and surroundings. It prevents the most expensive mistake, which is building the wrong thing very well.</p>
+<p>Two pairs of words describe any study:</p>
+<table><thead><tr><th>Type</th><th>Answers</th><th>Example</th></tr></thead><tbody><tr><th>Qualitative</th><td>Why and how, in words</td><td>Interview with 6 students</td></tr><tr><th>Quantitative</th><td>How many and how much, in numbers</td><td>Survey of 300 students</td></tr><tr><th>Attitudinal</th><td>What people say</td><td>"I check my marks daily"</td></tr><tr><th>Behavioural</th><td>What people really do</td><td>Log files show once a week</td></tr></tbody></table>
+<box type="mistake"><p>Do not trust only what people say. People forget, guess and try to be polite. Whenever you can, also <b>watch</b> what they do.</p></box>
+<check><q>You want to know why students leave a form half-finished. Which kind of study fits better, a survey with numbers or an interview?</q><a>An interview. "Why" is a qualitative question.</a></check>
+</topic>
+
+<topic title="Requirements and data gathering" covers="Requirement gathering; Data gathering techniques">
+<p class="lead">Research gives you a pile of notes. Requirements turn that pile into a clear list of what the product must do.</p>
+<p>A <b>requirement</b> is a statement about what the product should do or how well it should do it.</p>
+<ul><li><b>Functional:</b> what it does. "The student can download a fee voucher."</li><li><b>Non-functional:</b> limits and qualities. "The page loads within 3 seconds on 3G."</li><li><b>Usability:</b> how well users succeed. "A new student pays within 2 minutes without help."</li></ul>
+<p>Good requirements can be tested. "The app should be easy" cannot be tested. "9 of 10 new users finish without help" can.</p>
+<h3>Six data gathering techniques</h3>
+<table><thead><tr><th>Technique</th><th>Best for</th><th>Weak side</th></tr></thead><tbody>
+<tr><th>Interview</th><td>Deep reasons, follow-up questions</td><td>Slow, few people</td></tr>
+<tr><th>Questionnaire</th><td>Many people, cheap</td><td>No follow-up, low response</td></tr>
+<tr><th>Focus group</th><td>Many views in one session</td><td>Loud people dominate</td></tr>
+<tr><th>Observation</th><td>Real behaviour</td><td>People act differently when watched</td></tr>
+<tr><th>Studying documents</th><td>Rules, forms, past complaints</td><td>May be out of date</td></tr>
+<tr><th>Diary study</th><td>Behaviour over weeks</td><td>People forget to write</td></tr></tbody></table>
+<p>An interview is <b>structured</b> (fixed questions), <b>unstructured</b> (open talk) or <b>semi-structured</b> (a list of topics plus free follow-up). Semi-structured is the common choice in HCI.</p>
+<p>Using two or more techniques for the same question is called <b>triangulation</b>. If an interview, a survey and the log files agree, you can trust the result more. Always get permission, called <b>informed consent</b>, and keep the data private.</p>
+<check><q>You must collect opinions from 2000 students in one week. Which technique do you choose first?</q><a>A questionnaire. It reaches many people quickly and cheaply.</a></check>
+</topic>
+
+<topic title="Personas" covers="Personas">
+<p class="lead">"The user" is nobody. It is much easier to design for Ayesha, who is 19, shares a phone charger with three roommates and always runs out of data.</p>
+<p>A <b>persona</b> is a made-up person who stands for a real group of users. The person is invented, but the facts come from your research. Alan Cooper made the method popular.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Persona card of Ayesha Khan, a first-year student">
+<rect class="box" x="10" y="10" width="700" height="280" rx="14"/><rect class="fill" x="10" y="10" width="200" height="280" rx="14"/><use href="#person" x="62" y="34" width="96" height="96"/>
+<text x="110" y="162" text-anchor="middle" class="b">Ayesha Khan, 19</text><text x="110" y="186" text-anchor="middle" class="sm">First-year BS student</text><text x="110" y="207" text-anchor="middle" class="sm">Lives in a hostel</text><text x="110" y="228" text-anchor="middle" class="sm">Low-cost phone,</text><text x="110" y="247" text-anchor="middle" class="sm">prepaid data</text>
+<text x="236" y="44" class="b">Goals</text><text x="236" y="66" class="sm">Pay the fee before the last date, without missing a class.</text><text x="236" y="86" class="sm">Send proof of payment to her father.</text>
+<text x="236" y="120" class="b">Behaviour</text><text x="236" y="142" class="sm">Uses her phone for everything. Good with chat apps.</text><text x="236" y="162" class="sm">Has never used online banking.</text>
+<text x="236" y="196" class="b">Problems</text><text x="236" y="218" class="sm">Afraid of paying twice. Data often runs out in the middle.</text>
+<text x="236" y="252" class="b">In her words</text><text x="236" y="274" class="sm">"Just tell me clearly that my fee is paid."</text></svg><figcaption>A filled persona. Goals, behaviour and problems matter more than hobbies or a nice photo.</figcaption></figure>
+<p>Choose one <b>primary persona</b>, the one whose needs must be fully met. If a feature does not help the primary persona, question it. This stops the "elastic user", who changes shape to fit whatever the team wants to build.</p>
+<box type="exam"><p>A <b>persona</b> is a detailed description of a fictional but realistic user, based on research data, that represents the goals, behaviour and problems of a user group.</p></box>
+</topic>
+
+<topic title="Scenarios" covers="Scenarios">
+<p class="lead">A persona is the character. A scenario is the story in which that character uses the product.</p>
+<p>A <b>scenario</b> is a short story about one person, one goal and one situation. It is written in plain language, with no talk of buttons or databases, so users and managers can read it too.</p>
+<box type="example"><p>It is 11 pm and the fee is due tomorrow. Ayesha opens the portal on her phone. Her data is almost finished. She finds the voucher, pays from her wallet and sees "Fee paid" with a receipt. The connection drops, but the receipt is already saved. She sends it to her father and sleeps.</p></box>
+<p>This story gives you requirements at once: work on slow data, save the receipt offline, show a clear final message.</p>
+<p>A <b>use case</b> is different. It lists the numbered steps between an actor and the system, in a formal style, for developers.</p>
+<check><q>What are the three things every scenario needs?</q><a>A person (the persona), a goal, and a situation or context.</a></check>
+</topic>
+
+<topic title="Task analysis" covers="Task analysis">
+<p class="lead">Making tea looks like one task. Explain it to someone who has never done it, and it becomes many small steps in a fixed order.</p>
+<p><b>Task analysis</b> studies how people reach a goal step by step. The best-known form is <b>Hierarchical Task Analysis (HTA)</b>. You start with one goal, split it into subtasks, and split those again until the steps are simple. A <b>plan</b> says in which order, and under which condition, the subtasks are done.</p>
+<figure><svg class="dia" viewBox="0 0 720 318" role="img" aria-label="Hierarchical task analysis of paying a semester fee, with subtasks and plans">
+<rect class="solid" x="250" y="10" width="220" height="44" rx="8"/><text x="360" y="37" text-anchor="middle" class="b onsolid">0 Pay semester fee</text>
+<path class="thin" d="M360 54v20M90 74h540M90 74v18M270 74v18M450 74v18M630 74v18"/>
+<rect class="fill" x="15" y="92" width="150" height="44" rx="8"/><text x="90" y="119" text-anchor="middle">1 Open portal</text><rect class="fill" x="195" y="92" width="150" height="44" rx="8"/><text x="270" y="119" text-anchor="middle">2 Find voucher</text><rect class="fill" x="375" y="92" width="150" height="44" rx="8"/><text x="450" y="119" text-anchor="middle">3 Pay</text><rect class="fill" x="555" y="92" width="150" height="44" rx="8"/><text x="630" y="119" text-anchor="middle">4 Save receipt</text>
+<path class="thin" d="M270 136v20M85 156h185M85 156v18M241 156v18M450 136v20M386 156h264M386 156v18M520 156v18M650 156v18"/>
+<rect class="box" x="14" y="174" width="142" height="42" rx="8"/><text x="85" y="200" text-anchor="middle" class="sm">2.1 Pick semester</text><rect class="box" x="170" y="174" width="142" height="42" rx="8"/><text x="241" y="200" text-anchor="middle" class="sm">2.2 Open voucher</text>
+<rect class="box" x="326" y="174" width="120" height="42" rx="8"/><text x="386" y="200" text-anchor="middle" class="sm">3.1 Check sum</text><rect class="box" x="460" y="174" width="120" height="42" rx="8"/><text x="520" y="200" text-anchor="middle" class="sm">3.2 Enter PIN</text><rect class="box" x="594" y="174" width="112" height="42" rx="8"/><text x="650" y="200" text-anchor="middle" class="sm">3.3 Confirm</text>
+<text x="15" y="252" class="b">Plan 0:</text><text x="86" y="252" class="sm">do 1, 2, 3, 4 in order.</text><text x="15" y="278" class="b">Plan 2:</text><text x="86" y="278" class="sm">do 2.1, then 2.2.</text><text x="15" y="304" class="b">Plan 3:</text><text x="86" y="304" class="sm">do 3.1. If the sum is right, do 3.2 and 3.3. If not, stop and contact the office.</text></svg><figcaption>An HTA has numbered boxes and plans. Without plans it is only a list of steps.</figcaption></figure>
+<box type="trick"><p>HTA = <b>H</b>ow it breaks down, <b>T</b>asks in boxes, <b>A</b>rrange with plans. Draw the boxes first, then always add the plans. Many students lose marks by leaving out the plans.</p></box>
+<check><q>When do you stop splitting a task in HTA?</q><a>When the step is simple enough that more detail would not help the design, such as pressing one button.</a></check>
+</topic>
+
+<topic title="User journey mapping" covers="User journey mapping">
+<p class="lead">A task analysis shows the steps. A journey map also shows the feelings, before, during and after using the product.</p>
+<p>A <b>user journey map</b> is a picture of one persona's whole experience over time. It has stages, actions, feelings, problems (pain points) and ideas to improve.</p>
+<figure><svg class="dia" viewBox="0 0 720 366" role="img" aria-label="Journey map of Ayesha paying her fee, with stages, actions, a line of feelings, problems and ideas">
+<rect class="c0" x="84" y="10" width="146" height="36" rx="6"/><rect class="c0" x="240" y="10" width="146" height="36" rx="6"/><rect class="c0" x="396" y="10" width="146" height="36" rx="6"/><rect class="c0" x="552" y="10" width="158" height="36" rx="6"/>
+<text x="157" y="33" text-anchor="middle" class="b ong">Hear of it</text><text x="313" y="33" text-anchor="middle" class="b ong">Find voucher</text><text x="469" y="33" text-anchor="middle" class="b ong">Pay</text><text x="631" y="33" text-anchor="middle" class="b ong">Get proof</text>
+<text x="10" y="80" class="b">Does</text><text x="157" y="80" text-anchor="middle" class="sm">reads a notice</text><text x="313" y="80" text-anchor="middle" class="sm">searches portal</text><text x="469" y="80" text-anchor="middle" class="sm">enters PIN</text><text x="631" y="80" text-anchor="middle" class="sm">saves the receipt</text>
+<path class="thin" d="M10 98h700M10 246h700"/><text x="10" y="122" class="b">Feels</text><text x="10" y="142" class="sm">good</text><text x="10" y="232" class="sm">bad</text>
+<path class="dash" d="M84 174h626"/><path class="line" d="M157 160C220 170 250 222 313 222S410 196 469 190 570 126 631 124"/><circle class="solid" cx="157" cy="160" r="6"/><circle class="solid" cx="313" cy="222" r="6"/><circle class="solid" cx="469" cy="190" r="6"/><circle class="solid" cx="631" cy="124" r="6"/>
+<text x="157" y="140" text-anchor="middle" class="sm">calm</text><text x="313" y="202" text-anchor="middle" class="sm">lost</text><text x="469" y="222" text-anchor="middle" class="sm">nervous</text><text x="631" y="154" text-anchor="middle" class="sm">relieved</text>
+<text x="10" y="278" class="b">Pain</text><text x="157" y="278" text-anchor="middle" class="sm">notice is long</text><text x="313" y="278" text-anchor="middle" class="sm">hidden in menus</text><text x="469" y="278" text-anchor="middle" class="sm">fear of paying twice</text><text x="631" y="278" text-anchor="middle" class="sm">file is hard to find</text>
+<path class="thin" d="M10 300h700"/><text x="10" y="330" class="b">Ideas</text><text x="157" y="330" text-anchor="middle" class="sm">one clear SMS</text><text x="313" y="330" text-anchor="middle" class="sm">button on home</text><text x="469" y="330" text-anchor="middle" class="sm">block a second pay</text><text x="631" y="330" text-anchor="middle" class="sm">share button</text></svg><figcaption>The lowest point of the line shows where to improve first. Here it is finding the voucher.</figcaption></figure>
+</topic>
+
+<topic title="Contextual design" covers="Contextual design">
+<p class="lead">To learn how a tailor works, do not call him to your office. Sit in his shop and watch, like an apprentice.</p>
+<p><b>Contextual design</b>, by Beyer and Holtzblatt, is a complete process that builds a design from field data. Its first step is the <b>contextual inquiry</b>: you interview users in their own place while they do real work. It follows four principles:</p>
+<ul><li><b>Context:</b> go where the work happens.</li><li><b>Partnership:</b> the user is the expert, you are the learner.</li><li><b>Interpretation:</b> tell the user what you understood and check it.</li><li><b>Focus:</b> know what you came to learn.</li></ul>
+<p>The team then draws five <b>work models</b>: flow, sequence, artifact, cultural and physical. ("<b>F</b>ast <b>S</b>tudents <b>A</b>lways <b>C</b>lear <b>P</b>apers.") Notes from all users are grouped on a wall by theme. This is an <b>affinity diagram</b>. From it the team redesigns the work, plans the system and tests paper prototypes.</p>
+<check><q>How is a contextual inquiry different from a normal interview?</q><a>It takes place at the user's real workplace during real work, so you see behaviour and do not only hear opinions.</a></check>
+</topic>
+
+<recap><li>Research users before design. Watch what they do, not only what they say.</li><li>Good requirements can be tested. They are functional, non-functional or usability requirements.</li><li>Triangulation means using several techniques for one question.</li><li>A persona is a fictional user built from real data.</li><li>A scenario is a story: one person, one goal, one situation.</li><li>HTA splits a goal into numbered subtasks and adds plans.</li><li>A journey map adds feelings and pain points over time.</li><li>Contextual inquiry: context, partnership, interpretation, focus.</li></recap>
+
+<mcq><q>A persona is best described as</q><a>a fictional user built from real research data</a><a>a real user chosen to test the final product</a><a>a list of steps a user follows to finish a task</a><a>a report of how many people use the product</a><why>The person is invented, but the goals and behaviour come from research.</why></mcq>
+<mcq><q>Which technique is best for seeing real behaviour, including habits users do not mention?</q><a>Observation</a><a>Questionnaire</a><a>Focus group</a><a>Structured interview</a><why>The other three depend on what people say about themselves.</why></mcq>
+<mcq><q>In Hierarchical Task Analysis, what does a plan describe?</q><a>The order and conditions of the subtasks</a><a>The budget and schedule of the project</a><a>The feelings of the user at each step</a><a>The screens the designer will draw</a><why>Plans say which subtasks are done, in what order and when.</why></mcq>
+<mcq><q>Which requirement can be tested?</q><a>8 of 10 new users register within 3 minutes</a><a>The app should be very easy for everyone</a><a>The design must look modern and friendly</a><a>Users should enjoy the registration page</a><why>It has a number, a user group and a task, so you can check it.</why></mcq>
+<mcq><q>What does a journey map show that an HTA normally does not?</q><a>The user's feelings over time</a><a>The subtasks of a main goal</a><a>The order of the subtasks</a><a>The name of the main goal</a><why>An HTA is about steps and plans. A journey map adds emotions and pain points.</why></mcq>
+<mcq><q>"The user is the expert and the researcher is the learner." Which contextual inquiry principle is this?</q><a>Partnership</a><a>Focus</a><a>Interpretation</a><a>Context</a><why>Researcher and user work together, like an apprentice with a master.</why></mcq>
+
+<short marks="3"><q>Differentiate between a persona and a scenario.</q><p>A persona describes a typical user: goals, skills, behaviour and problems. A scenario is a short story in which that persona tries to reach a goal in a certain situation. The persona is the character, and the scenario is the plot. Both are based on research.</p></short>
+<short marks="4"><q>Compare interviews and questionnaires.</q><p>An interview is a conversation with a few people. It gives deep answers and allows follow-up questions, but it takes time. A questionnaire sends fixed questions to many people. It is cheap and gives numbers, but you cannot ask why, and many people may not reply. Use interviews to understand and questionnaires to measure.</p></short>
+<short marks="3"><q>What is triangulation in data gathering?</q><p>Triangulation is the use of two or more techniques, sources or researchers to study the same question. If different methods give the same result, the finding is more reliable. For example, compare interview answers with log files.</p></short>
+<short marks="4"><q>State the four principles of contextual inquiry.</q><p><b>Context:</b> visit the real place of work. <b>Partnership:</b> learn together with the user, who is the expert. <b>Interpretation:</b> share your understanding and let the user correct it. <b>Focus:</b> keep the talk on the topic you came to study.</p></short>
+
+<long marks="10"><q>What is Hierarchical Task Analysis? Draw an HTA for withdrawing cash from an ATM and write its plans.</q><plan><li>Define task analysis and HTA.</li><li>Draw goal 0, then 4 to 6 numbered subtasks, then split two of them.</li><li>Write the plans, including one condition with "if".</li><li>End with two uses of HTA in design.</li></plan>
+<p>Task analysis studies how users reach a goal. HTA breaks a goal into subtasks and smaller subtasks, each with a number, and adds plans that give the order and conditions.</p>
+<ul class="tree"><li><b>0 Withdraw cash</b><ul><li>1 Insert card</li><li>2 Enter PIN</li><li>3 Choose amount<ul><li>3.1 Select Withdraw</li><li>3.2 Pick a fixed amount</li><li>3.3 Type another amount</li><li>3.4 Confirm</li></ul></li><li>4 Take card</li><li>5 Take cash</li><li>6 Take receipt</li></ul></li></ul>
+<p><b>Plan 0:</b> do 1, 2, 3, 4, 5 in order. If a receipt was requested, do 6. If the PIN is wrong, repeat 2, at most three times.</p><p><b>Plan 3:</b> do 3.1. If the amount is on the list, do 3.2, else do 3.3. Then do 3.4.</p><p>HTA helps designers find steps that can be removed or that cause errors. It also gives a base for training, help pages and usability test tasks. For example, step 4 before step 5 means that users do not leave the card behind after they get the money.</p></long>
+<long marks="8"><q>Create a persona and a journey map for a student who uses a university bus tracking app.</q><plan><li>One line definition of each.</li><li>Persona: name, age, goals, behaviour, problems, quote.</li><li>Journey: 4 stages with action, feeling, pain and idea.</li><li>Say which stage to improve first.</li></plan>
+<p>A persona is a realistic fictional user based on research. A journey map shows that user's actions and feelings over time.</p><p><b>Persona: Bilal, 20, third-semester student.</b> Lives 18 km from campus. Goal: reach the first class on time without waiting long in the sun. Behaviour: checks his phone while eating breakfast. Problems: weak signal at the stop, and the bus time changes. Quote: "Tell me when to leave home."</p>
+<table><thead><tr><th>Stage</th><th>Action and feeling</th><th>Pain</th><th>Idea</th></tr></thead><tbody><tr><th>Check</th><td>Opens app, hopeful</td><td>Slow map</td><td>Show minutes as text first</td></tr><tr><th>Walk</th><td>Walks to stop, unsure</td><td>No update</td><td>Alert if the bus is late</td></tr><tr><th>Wait</th><td>Stands and waits, annoyed</td><td>Bus is full</td><td>Show free seats</td></tr><tr><th>Ride</th><td>Sits, relaxed</td><td>None</td><td>Show arrival time</td></tr></tbody></table><p>The Wait stage has the worst feeling, so the team should improve it first.</p></long>
+
+<card><q>User research</q><a>Planned study of users' goals, tasks, problems and surroundings.</a></card>
+<card><q>Qualitative vs quantitative</q><a>Why and how in words, versus how many and how much in numbers.</a></card>
+<card><q>Triangulation</q><a>Using several methods or sources to answer the same question.</a></card>
+<card><q>Persona</q><a>A fictional but realistic user based on research data.</a></card>
+<card><q>Scenario</q><a>A short story of one person reaching one goal in one situation.</a></card>
+<card><q>HTA</q><a>Breaking a goal into numbered subtasks, with plans for order and conditions.</a></card>
+<card><q>User journey map</q><a>A picture of a persona's stages, actions, feelings and pain points over time.</a></card>
+<card><q>Contextual inquiry</q><a>Interviewing and watching users at their own workplace during real work.</a></card>
+<card><q>Affinity diagram</q><a>Notes grouped by theme to find patterns.</a></card>
+<card><q>Informed consent</q><a>Permission given by a participant who understands the study.</a></card>

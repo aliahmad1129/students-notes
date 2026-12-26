@@ -1,0 +1,160 @@
+<title>IPC and threads</title>
+<bigidea>Processes are separated from each other, so they need special ways to talk. Threads live inside one process, so they share data easily.</bigidea>
+<before>In week 2 you saw that each process has its own memory and its own PCB. This week you see how processes exchange data, and how one process can do several things at once.</before>
+<goals><li>compare shared memory and message passing</li><li>explain what threads share and what they own</li><li>draw the three multithreading models</li><li>describe the main threading issues</li></goals>
+
+<topic title="Inter-process communication (IPC)" covers="Inter-process communication">
+<p class="lead">Two students in different rooms work on one assignment. They can both write on one shared board, or they can send messages to each other. Processes have the same two choices.</p>
+<p>An <b>independent process</b> does not affect others. A <b>cooperating process</b> can affect other processes or be affected by them. Processes cooperate for four reasons: to share information, to speed up a computation, to build a system from modules, and for convenience.</p>
+<p>The OS keeps the memory of each process separate. So cooperating processes need <b>inter-process communication (IPC)</b>. There are two models.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 290" role="img" aria-label="Left, two processes use a shared memory region. Right, two processes send messages through the kernel">
+<text x="170" y="26" text-anchor="middle" class="b">Shared memory</text>
+<rect class="fill" x="60" y="40" width="220" height="42" rx="10"/><text x="170" y="66" text-anchor="middle" class="b">Process A</text>
+<rect class="c1" x="60" y="116" width="220" height="42" rx="4"/><text x="170" y="142" text-anchor="middle" class="b ong">Shared region</text>
+<rect class="fill" x="60" y="192" width="220" height="42" rx="10"/><text x="170" y="218" text-anchor="middle" class="b">Process B</text>
+<path class="line" d="M170 85L170 113M177.8 105.2L170 113L162.2 105.2M162.2 92.8L170 85L177.8 92.8"/>
+<path class="line" d="M170 161L170 189M177.8 181.2L170 189L162.2 181.2M162.2 168.8L170 161L177.8 168.8"/>
+<rect class="box" x="60" y="250" width="220" height="34" rx="10"/><text x="170" y="272" text-anchor="middle" class="">Kernel</text>
+<path class="dash" d="M335 20L335 282"/>
+<text x="530" y="26" text-anchor="middle" class="b">Message passing</text>
+<rect class="fill" x="430" y="40" width="200" height="42" rx="10"/><text x="530" y="66" text-anchor="middle" class="b">Process A</text>
+<rect class="fill" x="430" y="104" width="200" height="42" rx="10"/><text x="530" y="130" text-anchor="middle" class="b">Process B</text>
+<rect class="box" x="430" y="178" width="200" height="106" rx="10"/>
+<text x="530" y="202" text-anchor="middle">Kernel</text>
+<rect class="c1" x="450" y="218" width="160" height="46" rx="4"/><text x="530" y="246" text-anchor="middle" class="b ong">message queue</text>
+<path class="line" d="M428 61L400 61L400 241L448 241M440.2 233.2L448 241L440.2 248.8"/>
+<path class="line" d="M612 241L656 241L656 125L632 125M639.8 132.8L632 125L639.8 117.2"/>
+<text x="392" y="156" text-anchor="end" class="sm">send</text>
+<text x="664" y="188" class="sm">receive</text>
+</svg>
+<figcaption>In shared memory the kernel only helps to set up the region. In message passing every message goes through the kernel.</figcaption></figure>
+<table><thead><tr><th></th><th>Shared memory</th><th>Message passing</th></tr></thead><tbody>
+<tr><th>How it works</th><td>Processes read and write one common region</td><td>Processes use send() and receive()</td></tr>
+<tr><th>Speed</th><td>Fast. System calls only for the set-up</td><td>Slower. Each message is a system call</td></tr>
+<tr><th>Synchronization</th><td>The programmer must prevent conflicts</td><td>Easier, because no memory is shared</td></tr>
+<tr><th>Best for</th><td>Large data on one computer</td><td>Small data, or processes on different computers</td></tr></tbody></table>
+<check><q>Two processes on the same computer must exchange a large video frame 30 times per second. Which IPC model suits them?</q><a>Shared memory. After set-up, the data does not pass through the kernel, so it is faster.</a></check>
+</topic>
+
+<topic title="More about message passing">
+<p class="lead">When you send a message, three questions come up: to whom, do I wait, and where is it kept until it is read?</p>
+<ul><li><b>Naming.</b> In <b>direct</b> communication you name the other process: send(P, message). In <b>indirect</b> communication you use a <b>mailbox</b> (also called a port): send(A, message).</li><li><b>Synchronization.</b> <b>Blocking</b> (synchronous) means the sender waits until the message is received, or the receiver waits until one arrives. <b>Non-blocking</b> (asynchronous) means it continues at once.</li><li><b>Buffering.</b> The queue can have <b>zero</b> capacity (the sender must wait), <b>bounded</b> capacity (the sender waits only when it is full) or <b>unbounded</b> capacity (the sender never waits).</li></ul>
+<p>UNIX also offers <b>pipes</b>. An ordinary pipe carries data one way between a parent and its child. In <code>ls | less</code>, the output of the first command goes into the second. <b>Sockets</b> connect processes on different computers.</p>
+</topic>
+
+<topic title="What a thread is" covers="Multithreaded programming">
+<p class="lead">A shop with one worker serves, packs and answers the phone, one thing at a time. With three workers in the same shop, all three jobs go on together. The shop is a process. The workers are <b>threads</b>.</p>
+<p>In a word processor, one thread shows the text, one reads the keys, and one checks the spelling. They all work on the same document.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 284" role="img" aria-label="A process with three threads that share code, data and files, while each thread has its own registers, stack and program counter">
+<rect class="box" x="90" y="14" width="540" height="256" rx="10"/>
+<rect class="c0" x="110" y="32" width="156" height="40" rx="4"/><text x="188" y="57" text-anchor="middle" class="b ong">Code</text>
+<rect class="c0" x="282" y="32" width="156" height="40" rx="4"/><text x="360" y="57" text-anchor="middle" class="b ong">Data</text>
+<rect class="c0" x="454" y="32" width="156" height="40" rx="4"/><text x="532" y="57" text-anchor="middle" class="b ong">Open files</text>
+<text x="360" y="98" text-anchor="middle" class="sm">shared by all threads</text>
+<rect class="c1" x="110" y="116" width="156" height="140" rx="4"/><text x="188" y="161" text-anchor="middle" class="b ong">Thread 1</text><text x="188" y="181" text-anchor="middle" class="sm ong">registers</text><text x="188" y="201" text-anchor="middle" class="sm ong">stack</text><text x="188" y="221" text-anchor="middle" class="sm ong">program counter</text>
+<rect class="c2" x="282" y="116" width="156" height="140" rx="4"/><text x="360" y="161" text-anchor="middle" class="b ong">Thread 2</text><text x="360" y="181" text-anchor="middle" class="sm ong">registers</text><text x="360" y="201" text-anchor="middle" class="sm ong">stack</text><text x="360" y="221" text-anchor="middle" class="sm ong">program counter</text>
+<rect class="c3" x="454" y="116" width="156" height="140" rx="4"/><text x="532" y="161" text-anchor="middle" class="b ong">Thread 3</text><text x="532" y="181" text-anchor="middle" class="sm ong">registers</text><text x="532" y="201" text-anchor="middle" class="sm ong">stack</text><text x="532" y="221" text-anchor="middle" class="sm ong">program counter</text>
+</svg>
+<figcaption>One process with three threads. The top row is shared. Each thread keeps its own registers, stack and program counter.</figcaption></figure>
+<box type="exam"><p>A <b>thread</b> is a basic unit of CPU utilization. It has a thread ID, a program counter, a register set and a stack. It shares the code section, data section and open files with the other threads of the same process.</p></box>
+<p>There are four benefits:</p>
+<ul><li><b>Responsiveness:</b> one part can work while another is blocked.</li><li><b>Resource sharing:</b> threads share memory without any IPC set-up.</li><li><b>Economy:</b> creating and switching threads is cheaper than doing it with processes.</li><li><b>Scalability:</b> threads can run at the same time on several cores.</li></ul>
+<box type="trick"><p><b>"Real Students Eat Samosas"</b>: <b>R</b>esponsiveness, <b>S</b>haring, <b>E</b>conomy, <b>S</b>calability.</p></box>
+<check><q>Two threads of one process call different functions at the same time. Why does each need its own stack?</q><a>The stack holds the local variables and return addresses of each function call. On one shared stack they would destroy each other's data.</a></check>
+</topic>
+
+<topic title="Threads on many cores">
+<p class="lead">More than one thread does not always mean that work happens at the same moment.</p>
+<p><b>Concurrency</b> means that several tasks make progress by taking turns. <b>Parallelism</b> means that they really run at the same time, which needs more than one core.</p>
+<figure><gantt unit="ms">T1 0-1 | T2 1-2 | T1 2-3 | T2 3-4</gantt><gantt unit="ms">T1 0-2 | idle 2-4</gantt><gantt unit="ms">T2 0-2 | idle 2-4</gantt><figcaption>Top: one core, concurrency, done at 4 ms. Below: core 1 and core 2 in parallel, both threads done at 2 ms.</figcaption></figure>
+<p>Some work can never be split. <b>Amdahl's Law</b> gives the best possible speedup. S is the part that must run serially (one after another), and N is the number of cores:</p>
+<p><b>speedup ≤ 1 / (S + (1 - S) / N)</b></p>
+<p>If 25% of a program is serial, then 2 cores give 1 / (0.25 + 0.75 / 2) = <b>1.6</b> times. Four cores give 1 / (0.25 + 0.75 / 4) = <b>2.29</b> times, not 4.</p>
+</topic>
+
+<topic title="Multithreading models" covers="Multithreading models">
+<p class="lead">There are two kinds of threads. A <b>user thread</b> is managed by a library in user space, and the kernel does not see it. A <b>kernel thread</b> is managed by the OS, and it is what gets the CPU. A model says how the two are joined.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 270" role="img" aria-label="Many user threads to one kernel thread, one to one, and many to many">
+<text x="118" y="24" text-anchor="middle" class="b">Many-to-one</text>
+<text x="360" y="24" text-anchor="middle" class="b">One-to-one</text>
+<text x="602" y="24" text-anchor="middle" class="b">Many-to-many</text>
+<circle class="c0" cx="48" cy="70" r="21"/><text x="48" y="75" text-anchor="middle" class="b ong">u</text>
+<circle class="c0" cx="118" cy="70" r="21"/><text x="118" y="75" text-anchor="middle" class="b ong">u</text>
+<circle class="c0" cx="188" cy="70" r="21"/><text x="188" y="75" text-anchor="middle" class="b ong">u</text>
+<path class="line" d="M57 91L99 200M103.5 189.9L99 200L88.9 195.5"/>
+<path class="line" d="M118 93L118 191M125.8 183.2L118 191L110.2 183.2"/>
+<path class="line" d="M179 91L137 200M147.1 195.5L137 200L132.5 189.9"/>
+<circle class="solid" cx="118" cy="216" r="21"/><text x="118" y="221" text-anchor="middle" class="b onsolid">k</text>
+<circle class="c0" cx="290" cy="70" r="21"/><text x="290" y="75" text-anchor="middle" class="b ong">u</text>
+<circle class="c0" cx="360" cy="70" r="21"/><text x="360" y="75" text-anchor="middle" class="b ong">u</text>
+<circle class="c0" cx="430" cy="70" r="21"/><text x="430" y="75" text-anchor="middle" class="b ong">u</text>
+<path class="line" d="M290 93L290 192M297.8 184.2L290 192L282.2 184.2"/>
+<path class="line" d="M360 93L360 192M367.8 184.2L360 192L352.2 184.2"/>
+<path class="line" d="M430 93L430 192M437.8 184.2L430 192L422.2 184.2"/>
+<circle class="solid" cx="290" cy="216" r="21"/><text x="290" y="221" text-anchor="middle" class="b onsolid">k</text>
+<circle class="solid" cx="360" cy="216" r="21"/><text x="360" y="221" text-anchor="middle" class="b onsolid">k</text>
+<circle class="solid" cx="430" cy="216" r="21"/><text x="430" y="221" text-anchor="middle" class="b onsolid">k</text>
+<circle class="c0" cx="532" cy="70" r="21"/><text x="532" y="75" text-anchor="middle" class="b ong">u</text>
+<circle class="c0" cx="602" cy="70" r="21"/><text x="602" y="75" text-anchor="middle" class="b ong">u</text>
+<circle class="c0" cx="672" cy="70" r="21"/><text x="672" y="75" text-anchor="middle" class="b ong">u</text>
+<path class="thin" d="M532 93L602 126"/>
+<path class="thin" d="M602 93L602 126"/>
+<path class="thin" d="M672 93L602 126"/>
+<path class="line" d="M602 126L570 192M580.4 188.4L570 192L566.4 181.6"/>
+<path class="line" d="M602 126L634 192M637.6 181.6L634 192L623.6 188.4"/>
+<circle class="solid" cx="562" cy="216" r="21"/><text x="562" y="221" text-anchor="middle" class="b onsolid">k</text>
+<circle class="solid" cx="642" cy="216" r="21"/><text x="642" y="221" text-anchor="middle" class="b onsolid">k</text>
+<path class="dash" d="M6 146L554 146"/>
+<path class="dash" d="M650 146L714 146"/>
+<text x="238" y="138" text-anchor="middle" class="sm">user space</text>
+<text x="238" y="164" text-anchor="middle" class="sm">kernel space</text>
+</svg>
+<figcaption>Circles marked u are user threads and k are kernel threads. Follow the arrows to see how many kernel threads the user threads can use.</figcaption></figure>
+<table><thead><tr><th></th><th>Many-to-one</th><th>One-to-one</th><th>Many-to-many</th></tr></thead><tbody>
+<tr><th>Good side</th><td>Fast, managed in user space</td><td>One blocks, others still run. Real parallelism</td><td>Many user threads, real parallelism, blocking is no problem</td></tr>
+<tr><th>Bad side</th><td>One blocking call stops the whole process. No parallelism</td><td>Each user thread needs a kernel thread, which costs resources</td><td>Hard to build</td></tr>
+<tr><th>Example</th><td>Solaris Green Threads</td><td>Linux, Windows</td><td>Solaris before version 9</td></tr></tbody></table>
+<p>The <b>two-level model</b> is a form of many-to-many that also lets one user thread be bound to its own kernel thread.</p>
+<box type="mistake"><p>In the names, the <b>first</b> word is about user threads and the <b>second</b> is about kernel threads. "Many-to-one" means many user threads on one kernel thread, not the other way round.</p></box>
+<check><q>In a many-to-one system on a computer with 8 cores, how many threads of one process can run at the same instant?</q><a>Only one, because there is only one kernel thread for the whole process.</a></check>
+</topic>
+
+<topic title="Threading issues" covers="Threading issues">
+<p class="lead">Old system calls were designed for processes with one thread. With many threads, new questions appear.</p>
+<ul><li><b>fork() and exec().</b> If one thread calls fork(), should the child copy all threads or only the caller? Some UNIX systems have both versions. If exec() is called right after, copying only the caller is enough, because exec() replaces the whole process.</li><li><b>Signal handling.</b> A <b>signal</b> tells a process that an event happened. With many threads, it can go to the thread it concerns, to every thread, to some threads, or to one chosen thread.</li><li><b>Thread cancellation.</b> This means ending a thread before it has finished. In <b>asynchronous</b> cancellation it ends at once. In <b>deferred</b> cancellation the thread checks at safe points if it should end.</li><li><b>Thread-local storage (TLS).</b> This is data of which each thread has its own copy.</li><li><b>Scheduler activations.</b> The kernel tells the thread library about events, such as a thread that is about to block, with an <b>upcall</b>.</li></ul>
+<box type="example"><p>You press Stop while a web page loads. The threads that were loading pictures must be cancelled. If a thread is killed while it updates shared data, the data stays half written. That is why deferred cancellation is safer.</p></box>
+</topic>
+
+<recap><li>IPC has two models: shared memory (fast) and message passing (simple, works over a network).</li><li>Message passing can be direct or indirect, blocking or non-blocking.</li><li>Threads of a process share code, data and files. Each has its own registers, stack and program counter.</li><li>Benefits: responsiveness, resource sharing, economy, scalability.</li><li>Concurrency is taking turns. Parallelism is running at the same time.</li><li>Models: many-to-one, one-to-one, many-to-many.</li><li>Issues: fork and exec, signals, cancellation, thread-local storage, scheduler activations.</li></recap>
+
+<mcq><q>Which of these is NOT shared by the threads of one process?</q><a>Stack</a><a>Code section</a><a>Data section</a><a>Open files</a><why>Each thread needs its own stack, registers and program counter.</why></mcq>
+<mcq><q>In which IPC model does the kernel take part in every exchange?</q><a>Message passing</a><a>Shared memory</a><a>Thread-local storage</a><a>Memory mapping</a><why>send() and receive() are system calls. Shared memory needs the kernel only for the set-up.</why></mcq>
+<mcq><q>In which model does one blocking system call block the entire process?</q><a>Many-to-one</a><a>One-to-one</a><a>Many-to-many</a><a>Two-level</a><why>All user threads depend on a single kernel thread. If it blocks, none of them can run.</why></mcq>
+<mcq><q>Linux and Windows use which multithreading model?</q><a>One-to-one</a><a>Many-to-one</a><a>Many-to-many</a><a>One-to-many</a><why>Each user thread is mapped to its own kernel thread.</why></mcq>
+<mcq><q>A thread is asked to stop, but it ends only when it reaches a safe point. This is</q><a>deferred cancellation</a><a>asynchronous cancellation</a><a>synchronous signal delivery</a><a>an upcall</a><why>Asynchronous cancellation would end the thread immediately, even in the middle of an update.</why></mcq>
+<mcq><q>Half of a program is serial. What is the greatest speedup possible, even with an unlimited number of cores?</q><a>2 times</a><a>4 times</a><a>1.5 times</a><a>There is no limit</a><why>As N grows, (1 - S) / N goes to 0, so the speedup approaches 1 / S = 1 / 0.5 = 2.</why></mcq>
+
+<short marks="3"><q>Compare shared memory and message passing.</q><p>In shared memory, processes read and write a common region. It is fast because the kernel is needed only for the set-up, but the processes must synchronize themselves. In message passing, processes use send() and receive() through the kernel. It is slower, but easier for small data and works between different computers.</p></short>
+<short marks="3"><q>Differentiate between a process and a thread.</q><p>A process has its own memory and resources, so creating and switching processes is slow. A thread is a unit of execution inside a process. It shares code, data and files with other threads and has only its own registers, stack and program counter. So threads are cheaper and communicate easily.</p></short>
+<short marks="4"><q>Write four benefits of multithreaded programming.</q><p>Responsiveness: the program continues even if one part is blocked. Resource sharing: threads share the memory of the process. Economy: creating and switching threads costs less than processes. Scalability: threads can run in parallel on several cores.</p></short>
+<short marks="2"><q>What is the difference between concurrency and parallelism?</q><p>In concurrency, several tasks make progress by taking turns, even on one core. In parallelism, several tasks run at the same instant, which needs more than one core.</p></short>
+<short marks="3"><q>What is thread cancellation? Name its two types.</q><p>Thread cancellation is ending a thread before it has completed. In asynchronous cancellation the target thread is ended immediately. In deferred cancellation the target thread checks regularly whether it should end, so it can stop safely.</p></short>
+
+<long marks="10"><q>What is a thread? Explain the multithreading models with diagrams, and describe any three threading issues.</q><plan><li>Define a thread, and say what it shares and what it owns.</li><li>Explain user threads and kernel threads.</li><li>Draw and explain the three models with one good and one bad point each.</li><li>Describe three issues in two lines each.</li></plan>
+<p>A thread is a basic unit of CPU utilization. It has its own thread ID, program counter, registers and stack, and shares the code, data and open files of its process. User threads are managed by a thread library. Kernel threads are managed by the OS. A multithreading model maps user threads to kernel threads. Draw the picture of Fig 3.4 for this part.</p>
+<ul><li><b>Many-to-one:</b> many user threads use one kernel thread. Management is fast, but one blocking call stops all threads, and they cannot run in parallel.</li><li><b>One-to-one:</b> each user thread has its own kernel thread. Other threads run when one blocks, and parallelism is possible. The cost is one kernel thread for every user thread. Linux and Windows use it.</li><li><b>Many-to-many:</b> many user threads share an equal or smaller number of kernel threads. It allows parallelism without too many kernel threads, but it is hard to build.</li></ul>
+<p><b>Issues</b></p><ul><li><b>fork() and exec():</b> fork() may copy all threads or only the calling one. If exec() follows, copying the caller is enough.</li><li><b>Signal handling:</b> the system must decide which thread receives a signal sent to the process.</li><li><b>Thread cancellation:</b> asynchronous cancellation ends a thread at once and may leave data damaged. Deferred cancellation lets the thread end at a safe point.</li></ul></long>
+
+<card><q>Cooperating process</q><a>A process that can affect or be affected by other processes.</a></card>
+<card><q>Shared memory</q><a>IPC through a common memory region. Fast, needs synchronization.</a></card>
+<card><q>Message passing</q><a>IPC with send() and receive() through the kernel.</a></card>
+<card><q>Mailbox (port)</q><a>An object to which messages are sent in indirect communication.</a></card>
+<card><q>Thread</q><a>A basic unit of CPU utilization inside a process.</a></card>
+<card><q>Many-to-one model</q><a>Many user threads on one kernel thread. One block stops all.</a></card>
+<card><q>One-to-one model</q><a>Each user thread has its own kernel thread.</a></card>
+<card><q>Many-to-many model</q><a>Many user threads share an equal or smaller number of kernel threads.</a></card>
+<card><q>Amdahl's Law</q><a>speedup ≤ 1 / (S + (1 - S) / N), where S is the serial part.</a></card>
+<card><q>Deferred cancellation</q><a>A thread ends itself at a safe point after it is asked to stop.</a></card>

@@ -1,0 +1,124 @@
+<title>TCP/IP and its application services</title>
+<bigidea>The Internet works because each protocol does one small job and trusts the layer below it. The Web is only one of many services that sit on top of TCP/IP.</bigidea>
+<before>In week 1 a browser found a server, connected to it and sent a request. This week shows which protocols do that work, and which other services use the same network.</before>
+<goals><li>name the four TCP/IP layers and the job of each</li><li>explain the difference between IP, TCP and UDP</li><li>trace how DNS turns a name into an address</li><li>say which protocol sends email and which ones read it</li><li>recall the port numbers of common services</li></goals>
+
+<topic title="Why networks are built in layers" covers="TCP/IP application services">
+<p class="lead">When you post a parcel, you write the address and hand it over. You do not plan the truck route. The post office does not care what is inside. Each person does one job. Networks work in the same way.</p>
+<p>A <b>protocol</b> is a set of rules that two programs follow when they talk. <b>TCP/IP</b> is the family of protocols used on the Internet. It is arranged in four <b>layers</b>. Each layer uses the service of the layer below it.</p>
+<figure><ol class="layers"><li><b>Application</b><span>What the user wants: HTTP, SMTP, POP, IMAP, FTP, DNS, Telnet</span></li><li><b>Transport</b><span>Program to program: TCP and UDP, using port numbers</span></li><li><b>Internet</b><span>Computer to computer across networks: IP, using IP addresses</span></li><li><b>Network access</b><span>The next device on the same link: Ethernet, Wi-Fi</span></li></ol><figcaption>The four TCP/IP layers. Almost everything in this course is in the top one.</figcaption></figure>
+<box type="trick"><p>From top to bottom: <b>A</b>pplication, <b>T</b>ransport, <b>I</b>nternet, <b>N</b>etwork access. Say "<b>A T</b>rain <b>I</b>s <b>N</b>ear".</p></box>
+<p>When data goes down the layers, each layer adds its own <b>header</b>. A header is a small label with control information. This is called <b>encapsulation</b>. The receiver removes the headers in the opposite order.</p>
+<figure><svg class="dia" viewBox="0 0 720 262" role="img" aria-label="Each layer adds a header in front of the data">
+<text x="10" y="42" class="b">Application</text><text x="10" y="106" class="b">Transport</text><text x="10" y="170" class="b">Internet</text><text x="10" y="234" class="b">Network access</text>
+<rect class="c0" x="470" y="14" width="230" height="46" rx="10"/><text x="585" y="42" text-anchor="middle" class="b ong">HTTP message</text>
+<rect class="c1" x="360" y="78" width="106" height="46" rx="10"/><text x="413" y="106" text-anchor="middle" class="b ong">TCP header</text><rect class="c0" x="470" y="78" width="230" height="46" rx="10"/><text x="585" y="106" text-anchor="middle" class="b ong">HTTP message</text>
+<rect class="c2" x="250" y="142" width="106" height="46" rx="10"/><text x="303" y="170" text-anchor="middle" class="b ong">IP header</text><rect class="c1" x="360" y="142" width="106" height="46" rx="10"/><text x="413" y="170" text-anchor="middle" class="b ong">TCP header</text><rect class="c0" x="470" y="142" width="230" height="46" rx="10"/><text x="585" y="170" text-anchor="middle" class="b ong">HTTP message</text>
+<rect class="c3" x="164" y="206" width="82" height="46" rx="10"/><text x="205" y="234" text-anchor="middle" class="b ong">Frame</text><rect class="c2" x="250" y="206" width="106" height="46" rx="10"/><text x="303" y="234" text-anchor="middle" class="b ong">IP header</text><rect class="c1" x="360" y="206" width="106" height="46" rx="10"/><text x="413" y="234" text-anchor="middle" class="b ong">TCP header</text><rect class="c0" x="470" y="206" width="230" height="46" rx="10"/><text x="585" y="234" text-anchor="middle" class="b ong">HTTP message</text></svg><figcaption>Encapsulation. The message stays the same, and one more label is added at each lower layer.</figcaption></figure>
+<p>Some books use the seven-layer OSI model. There, the presentation and session layers are separate. In TCP/IP they are part of the application layer.</p>
+</topic>
+
+<topic title="IP, TCP, UDP and ports">
+<p class="lead">IP finds the right building. The port number finds the right room in that building. TCP makes sure that every page of your letter arrives.</p>
+<p><b>IP</b> (Internet Protocol) carries small blocks of data, called <b>packets</b>, from one computer to another. It uses IP addresses such as <code>192.0.2.10</code>. IP gives no promise. A packet may be lost, repeated or late.</p>
+<p>The transport layer sits above IP and offers two choices:</p>
+<table><thead><tr><th></th><th>TCP</th><th>UDP</th></tr></thead><tbody>
+<tr><th>Connection</th><td>Opens one first, with a three-way handshake</td><td>No connection, just send</td></tr>
+<tr><th>Reliability</th><td>Lost data is sent again, order is kept</td><td>No guarantee</td></tr>
+<tr><th>Speed</th><td>More overhead</td><td>Less overhead, quick start</td></tr>
+<tr><th>Used by</th><td>HTTP/1.1, SMTP, POP, IMAP, FTP, Telnet</td><td>Most DNS queries, live voice and video</td></tr></tbody></table>
+<p>A <b>port</b> is a number from 0 to 65535 that identifies a program on a computer. An IP address together with a port is called a <b>socket address</b>. Well-known services have fixed ports, so that clients know where to knock.</p>
+<box type="exam"><p><b>TCP</b> is a connection-oriented and reliable transport protocol. It delivers a stream of bytes in order and without loss. <b>UDP</b> is connectionless and gives no guarantee of delivery or order. <b>IP</b> sends packets between computers by their addresses.</p></box>
+<check><q>A web server and a mail server run on the same computer with one IP address. How does arriving data reach the right program?</q><a>By the port number. For example, port 80 leads to the web server and port 25 to the mail server.</a></check>
+</topic>
+
+<topic title="DNS: names to addresses">
+<p class="lead">You remember a friend by name, not by phone number. Your phone's contact list does the conversion. <b>DNS</b>, the <b>Domain Name System</b>, is the contact list of the Internet.</p>
+<p>No single computer holds all the names. DNS is a <b>distributed database</b> arranged as a tree. At the top are the root servers. Below them are the servers for top-level domains such as <code>.com</code> and <code>.pk</code>. Below those are the servers of each domain.</p>
+<figure><svg class="dia" viewBox="0 0 720 284" role="img" aria-label="A resolver asks the root, top-level domain and authoritative servers in turn, then answers the laptop">
+<use href="#laptop" x="24" y="96" width="84" height="84"/><text x="66" y="198" text-anchor="middle" class="b">Your laptop</text><use href="#server" x="248" y="96" width="84" height="84"/><text x="290" y="198" text-anchor="middle" class="b">DNS resolver</text><text x="290" y="218" text-anchor="middle" class="sm">often run by your ISP</text>
+<path class="line" d="M120 124H236M228 116l8 8-8 8"/><path class="line" d="M236 154H120M128 146l-8 8 8 8"/><circle class="solid" cx="178" cy="100" r="13"/><text x="178" y="105" text-anchor="middle" class="b onsolid">1</text><circle class="solid" cx="178" cy="180" r="13"/><text x="178" y="185" text-anchor="middle" class="b onsolid">5</text>
+<rect class="fill" x="460" y="12" width="250" height="60" rx="10"/><text x="585" y="38" text-anchor="middle" class="b">Root server</text><text x="585" y="58" text-anchor="middle" class="sm">knows who handles .com</text><rect class="fill" x="460" y="108" width="250" height="60" rx="10"/><text x="585" y="134" text-anchor="middle" class="b">.com server</text><text x="585" y="154" text-anchor="middle" class="sm">knows who handles example.com</text><rect class="fill" x="460" y="204" width="250" height="60" rx="10"/><text x="585" y="230" text-anchor="middle" class="b">example.com server</text><text x="585" y="250" text-anchor="middle" class="sm">knows the IP address of www</text>
+<path class="line" d="M340 112L452 46M449.2 57.0L452.0 46.0L441.0 43.2M342.8 101.0L340.0 112.0L351.0 114.8"/><path class="line" d="M340 138L452 138M444.0 146.0L452.0 138.0L444.0 130.0M348.0 130.0L340.0 138.0L348.0 146.0"/><path class="line" d="M340 164L452 230M441.0 232.8L452.0 230.0L449.2 219.0M351.0 161.2L340.0 164.0L342.8 175.0"/><circle class="solid" cx="396" cy="79" r="13"/><text x="396" y="84" text-anchor="middle" class="b onsolid">2</text><circle class="solid" cx="396" cy="138" r="13"/><text x="396" y="143" text-anchor="middle" class="b onsolid">3</text><circle class="solid" cx="396" cy="197" r="13"/><text x="396" y="202" text-anchor="middle" class="b onsolid">4</text></svg><figcaption>Finding www.example.com. The resolver asks three servers in turn, then gives you the answer in step 5.</figcaption></figure>
+<p>The resolver then keeps the answer in its <b>cache</b> for some time. The next student who wants the same name gets the address at once. This saves many trips to the root.</p>
+<p>A DNS server stores records of different types. An <b>A</b> record gives an IPv4 address, <b>AAAA</b> gives an IPv6 address, <b>CNAME</b> gives an alias, and <b>MX</b> names the mail server of a domain.</p>
+<check><q>You can open a site by its IP address but not by its name. Which service is most likely failing?</q><a>DNS. The network works, but the name cannot be turned into an address.</a></check>
+</topic>
+
+<topic title="Email: SMTP, POP, IMAP and MIME">
+<p class="lead">Email works like a post office box. The sender's side pushes the letter to your box. Later, you go and collect it. Pushing and collecting use different protocols.</p>
+<figure><svg class="dia" viewBox="0 36 720 140" role="img" aria-label="Email goes by SMTP from the sender to the receiver's mail server, and by POP or IMAP to the receiver's phone">
+<use href="#laptop" x="23" y="46" width="78" height="78"/><text x="62" y="142" text-anchor="middle" class="b">Ali</text><text x="62" y="162" text-anchor="middle" class="sm">writes the mail</text><use href="#server" x="223" y="46" width="78" height="78"/><text x="262" y="142" text-anchor="middle" class="b">Ali's mail server</text><use href="#server" x="429" y="46" width="78" height="78"/><text x="468" y="142" text-anchor="middle" class="b">Sana's mail server</text><text x="468" y="162" text-anchor="middle" class="sm">keeps the mailbox</text><use href="#phone" x="619" y="46" width="78" height="78"/><text x="658" y="142" text-anchor="middle" class="b">Sana</text><text x="658" y="162" text-anchor="middle" class="sm">reads the mail</text>
+<path class="line" d="M112 86H212M204 78l8 8-8 8"/><path class="line" d="M312 86H418M410 78l8 8-8 8"/><path class="line" d="M612 86H518M526 78l-8 8 8 8"/>
+<text x="162" y="72" text-anchor="middle" class="b">SMTP</text><text x="365" y="72" text-anchor="middle" class="b">SMTP</text><text x="565" y="72" text-anchor="middle" class="b">POP / IMAP</text></svg><figcaption>SMTP pushes mail towards the mailbox. With POP or IMAP, the reader's device goes to the mailbox and asks for it.</figcaption></figure>
+<ul><li><b>SMTP</b> (Simple Mail Transfer Protocol) sends mail from client to server and from server to server.</li><li><b>POP3</b> (Post Office Protocol) downloads mail to one device and usually removes it from the server.</li><li><b>IMAP</b> (Internet Message Access Protocol) keeps mail and folders on the server, so all your devices show the same state.</li><li><b>MIME</b> (Multipurpose Internet Mail Extensions) lets a mail carry pictures, files and other alphabets. Early mail could carry only plain ASCII text.</li></ul>
+<p>SMTP is a text conversation. Here <code>C</code> is the client and <code>S</code> is the server:</p>
+<pre><code>S: 220 mail.example.com ready
+C: HELO pc1.example.org
+S: 250 mail.example.com
+C: MAIL FROM:&lt;ali@example.org&gt;
+S: 250 OK
+C: RCPT TO:&lt;sana@example.com&gt;
+S: 250 OK
+C: DATA
+S: 354 End data with a line that has only a dot
+C: Subject: Notes
+C:
+C: The web notes are ready.
+C: .
+S: 250 OK, message accepted
+C: QUIT
+S: 221 Bye</code></pre>
+<p>Notice the numeric codes and the header line <code>Subject:</code>, then an empty line, then the body. HTTP borrowed this style. It also borrowed MIME types such as <code>text/html</code> to say what kind of data is inside a message.</p>
+<box type="mistake"><p>Do not write "SMTP is used to receive email". SMTP <b>sends</b>. A user reads mail with POP or IMAP. Remember SMTP as "<b>S</b>end <b>M</b>ail <b>T</b>o <b>P</b>eople".</p></box>
+<box type="example"><p>You delete a mail on your phone and it also disappears on the lab computer. Your account uses IMAP, because both devices look at one mailbox on the server. With POP, each device has its own copy.</p></box>
+</topic>
+
+<topic title="Telnet, FTP and HTTP">
+<p class="lead">Before the Web, people already used the Internet to work on far computers and to copy files. Each task had its own service.</p>
+<p><b>Telnet</b> gives you a text terminal on a remote computer. Your keys go to that machine, and its output comes back to your screen. Telnet sends everything as plain text, even passwords. Today <b>SSH</b> is used in its place, because SSH encrypts the session.</p>
+<p><b>FTP</b> (File Transfer Protocol) copies files between a client and a server. It is unusual because it uses <b>two connections</b>: a <b>control connection</b> on port 21 for commands and a separate <b>data connection</b> for the files. In classic active mode the server uses port 20 for data.</p>
+<p>Other early services were <b>Usenet</b> newsgroups, which are message forums carried by NNTP, and <b>IRC</b> for live chat.</p>
+<p><b>HTTP</b> (HyperText Transfer Protocol) came later than all of these. Its idea was simple: one request, one response, then forget. HTTP is <b>stateless</b>, which means that the server does not remember earlier requests by itself.</p>
+<table><thead><tr><th>Service</th><th>What it does</th><th>Port</th></tr></thead><tbody>
+<tr><th>FTP</th><td>Copies files</td><td>21 control, 20 data</td></tr>
+<tr><th>SSH</th><td>Secure remote login</td><td>22</td></tr>
+<tr><th>Telnet</th><td>Remote login, not encrypted</td><td>23</td></tr>
+<tr><th>SMTP</th><td>Sends mail</td><td>25</td></tr>
+<tr><th>DNS</th><td>Turns names into addresses</td><td>53</td></tr>
+<tr><th>HTTP</th><td>Transfers web resources</td><td>80</td></tr>
+<tr><th>POP3</th><td>Downloads mail</td><td>110</td></tr>
+<tr><th>IMAP</th><td>Reads mail on the server</td><td>143</td></tr>
+<tr><th>HTTPS</th><td>HTTP over an encrypted link</td><td>443</td></tr></tbody></table>
+<box type="exam"><p><b>TCP/IP application services</b> are the application layer protocols that give useful work to users and programs. Examples are DNS for name lookup, SMTP, POP and IMAP for email, FTP for files, Telnet for remote login and HTTP for the Web.</p></box>
+<check><q>Why do administrators use SSH and not Telnet to log in to a server?</q><a>Telnet sends the password and all text without encryption, so anyone who can watch the network can read it. SSH encrypts the session.</a></check>
+</topic>
+
+<recap><li>TCP/IP has four layers: application, transport, Internet, network access.</li><li>Each lower layer adds a header. This is encapsulation.</li><li>IP moves packets between computers. TCP adds reliability. UDP is light but gives no guarantee.</li><li>DNS turns a domain name into an IP address by asking root, top-level and domain servers.</li><li>SMTP sends mail. POP downloads it. IMAP manages it on the server. MIME adds other content types.</li><li>FTP uses two connections: control and data.</li><li>HTTP is a stateless request and response protocol, normally on TCP port 80.</li></recap>
+
+<mcq><q>Which layer of TCP/IP contains HTTP and SMTP?</q><a>Application</a><a>Transport</a><a>Internet</a><a>Network access</a><why>They are services for users and programs, so they belong to the top layer.</why></mcq>
+<mcq><q>Which protocol is used to send mail from one mail server to another?</q><a>SMTP</a><a>POP3</a><a>IMAP</a><a>FTP</a><why>SMTP pushes mail. POP3 and IMAP are used by the reader to collect it.</why></mcq>
+<mcq><q>What is the main job of DNS?</q><a>Turning domain names into IP addresses</a><a>Encrypting data between two computers</a><a>Giving port numbers to web servers</a><a>Resending packets that were lost</a><why>People use names, but IP needs addresses. DNS connects the two.</why></mcq>
+<mcq><q>Which service uses separate control and data connections?</q><a>FTP</a><a>HTTP</a><a>Telnet</a><a>SMTP</a><why>FTP sends commands on port 21 and moves files on another connection.</why></mcq>
+<mcq><q>A user wants the same inbox and folders on a phone, a laptop and a lab computer. Which protocol fits best?</q><a>IMAP</a><a>POP3</a><a>SMTP</a><a>MIME</a><why>IMAP keeps mail on the server, so every device sees the same mailbox.</why></mcq>
+<mcq><q>During encapsulation, an HTTP message is first placed inside</q><a>a TCP segment</a><a>an IP packet</a><a>an Ethernet frame</a><a>a DNS record</a><why>Data goes down the stack, so the transport layer adds its header first, then IP, then the link.</why></mcq>
+
+<short marks="4"><q>Name the four layers of TCP/IP and write one protocol or technology of each.</q><p>1. Application layer: HTTP. 2. Transport layer: TCP. 3. Internet layer: IP. 4. Network access layer: Ethernet. The application layer serves the user, the transport layer connects programs, the Internet layer connects computers, and the network access layer moves data over one link.</p></short>
+<short marks="3"><q>Differentiate between TCP and UDP.</q><p>TCP is connection-oriented. It opens a connection first, resends lost data and keeps the order. UDP is connectionless. It gives no guarantee of delivery or order but has less overhead. HTTP/1.1, SMTP and FTP use TCP. Most DNS queries and live voice use UDP.</p></short>
+<short marks="3"><q>Differentiate between POP and IMAP.</q><p>POP downloads messages to one device and usually removes them from the server, so mail can be read offline on that device. IMAP keeps messages and folders on the server, so several devices show the same mailbox. IMAP needs more server storage and works best with a connection.</p></short>
+<short marks="3"><q>What is DNS and why is caching used in it?</q><p>DNS is a distributed database that turns domain names into IP addresses. A lookup may need questions to a root server, a top-level domain server and the domain's own server. Caching stores the answer for a limited time, so later lookups are faster and these servers get less load.</p></short>
+<short marks="2"><q>What is the purpose of MIME?</q><p>MIME extends email so that it can carry pictures, sound, files and non-English text, not only ASCII text. It describes the type of content, for example image/png. HTTP uses the same types in its Content-Type header.</p></short>
+
+<long marks="10"><q>Explain the TCP/IP model with a diagram and describe five application layer services.</q><plan><li>Define protocol and TCP/IP.</li><li>Draw the four layers with the job and one example each.</li><li>Explain encapsulation in two lines.</li><li>Describe five services: job, port, one special point.</li></plan>
+<p>A protocol is a set of rules for communication. TCP/IP is the family of protocols used on the Internet. It has four layers, and each uses the layer below.</p><figure><ol class="layers"><li><b>Application</b><span>Services for the user: HTTP, SMTP, FTP, DNS</span></li><li><b>Transport</b><span>Program to program delivery: TCP, UDP</span></li><li><b>Internet</b><span>Addressing and routing between networks: IP</span></li><li><b>Network access</b><span>Delivery over one link: Ethernet, Wi-Fi</span></li></ol><figcaption>The TCP/IP model.</figcaption></figure><p>When a message is sent, every lower layer adds its header. This is encapsulation. The receiver removes the headers in reverse order.</p><p>Five application services:</p><ul><li><b>DNS (port 53):</b> turns a domain name into an IP address by using a tree of servers and caching.</li><li><b>SMTP (port 25):</b> sends email from client to server and between servers. POP3 (110) and IMAP (143) are used to read it.</li><li><b>FTP (ports 21 and 20):</b> copies files. It uses one connection for commands and another for data.</li><li><b>Telnet (port 23):</b> gives remote login in a text terminal. It is not encrypted, so SSH has replaced it.</li><li><b>HTTP (port 80):</b> carries web pages by request and response. It is stateless. HTTPS (443) is the encrypted form.</li></ul></long>
+
+<card><q>Protocol</q><a>A set of rules that two programs follow to communicate.</a></card>
+<card><q>Encapsulation</q><a>Adding a header at each lower layer when data is sent.</a></card>
+<card><q>TCP</q><a>Reliable, connection-oriented transport. Keeps order and resends lost data.</a></card>
+<card><q>UDP</q><a>Connectionless transport with low overhead and no delivery guarantee.</a></card>
+<card><q>Port number</q><a>A number that identifies a program on a computer.</a></card>
+<card><q>DNS</q><a>Distributed system that turns domain names into IP addresses. Port 53.</a></card>
+<card><q>SMTP, POP3, IMAP ports</q><a>25, 110 and 143.</a></card>
+<card><q>MIME</q><a>A standard for describing and carrying different content types, first in email, then in HTTP.</a></card>
+<card><q>Telnet and SSH</q><a>Remote login. Telnet (23) is plain text, SSH (22) is encrypted.</a></card>
+<card><q>Stateless</q><a>The server does not remember earlier requests by itself.</a></card>

@@ -1,0 +1,142 @@
+<title>Disk structure and disk scheduling</title>
+<bigidea>In a hard disk, moving the arm is slow. If the OS serves the requests in a clever order, the arm moves less and everything becomes faster.</bigidea>
+<before>In week 4 the OS chose which process gets the CPU. This week it makes the same kind of choice for the disk: which request comes next?</before>
+<goals><li>name the parts of a hard disk</li><li>calculate disk access time</li><li>draw head movement for FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK</li><li>find the total head movement and compare the algorithms</li></goals>
+
+<topic title="Inside a hard disk" covers="Disk structure">
+<p class="lead">A hard disk is like a stack of music records with a reading arm that moves in and out. The records turn all the time.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 296" role="img" aria-label="Left, a disk surface seen from above with tracks, a sector and the read-write head. Right, platters from the side with arms">
+<text x="170" y="24" text-anchor="middle" class="b">From above</text>
+<circle class="box" cx="170" cy="160" r="112"/><circle class="fill" cx="170" cy="160" r="84"/><circle class="box" cx="170" cy="160" r="52"/><circle class="solid" cx="170" cy="160" r="9"/>
+<path class="solid" d="M170 76A84 84 0 0 1 229.400 100.600L206.800 123.200A52 52 0 0 0 170 108z"/>
+<path class="thin" d="M196 86L262 46"/>
+<text x="266" y="44" class="b">sector</text>
+<text x="266" y="62" class="sm">part of a track</text>
+<path class="thin" d="M86 160L34 244"/>
+<text x="10" y="262" class="b">track</text>
+<text x="10" y="281" class="sm">one circle</text>
+<path class="dash" d="M380 16L380 284"/>
+<text x="556" y="24" text-anchor="middle" class="b">From the side</text>
+<rect class="fill" x="450" y="62" width="150" height="12" rx="4"/>
+<rect class="fill" x="450" y="122" width="150" height="12" rx="4"/>
+<rect class="fill" x="450" y="182" width="150" height="12" rx="4"/>
+<rect class="solid" x="518" y="44" width="12" height="170" rx="2"/>
+<text x="524" y="236" text-anchor="middle" class="sm">spindle turns</text>
+<rect class="box" x="640" y="48" width="12" height="160" rx="0"/>
+<path class="line" d="M640 86L580 86"/>
+<path class="line" d="M640 146L580 146"/>
+<path class="line" d="M640 206L580 206"/>
+<circle class="solid" cx="580" cy="84" r="5"/>
+<circle class="solid" cx="580" cy="144" r="5"/>
+<circle class="solid" cx="580" cy="204" r="5"/>
+<text x="660" y="132" class="sm">arm</text>
+<text x="443" y="73" text-anchor="end" class="sm">platter</text>
+<path class="dash" d="M580 212L580 262"/>
+<text x="580" y="280" text-anchor="middle" class="b">cylinder: same track on all surfaces</text>
+</svg>
+<figcaption>All heads move together. So all tracks at the same arm position, one on each surface, form a cylinder.</figcaption></figure>
+<ul><li><b>Platter:</b> a round plate with a magnetic surface.</li><li><b>Track:</b> one circle on a surface.</li><li><b>Sector:</b> a small part of a track, traditionally 512 bytes, and 4096 bytes on newer disks.</li><li><b>Cylinder:</b> the set of tracks at one arm position.</li><li><b>Read-write head:</b> reads and writes the data. All heads are fixed to one arm.</li></ul>
+<p>The OS does not work with these parts directly. It sees the disk as a long one-dimensional array of <b>logical blocks</b>. Block 0 is the first sector of the first track on the outermost cylinder. The numbers go through that track, then through the other tracks of the cylinder, and then inward.</p>
+<check><q>Why is it fast to read tracks that belong to the same cylinder?</q><a>The arm does not have to move. The disk only changes to another head.</a></check>
+</topic>
+
+<topic title="Disk access time">
+<p class="lead">You want one song on the record. First the arm goes to the right circle. Then you wait until the song comes under the arm. Then it plays.</p>
+<figure><ol class="flow"><li><b>Seek time</b><span>the arm moves to the right cylinder</span></li><li><b>Rotational latency</b><span>the sector turns until it is under the head</span></li><li><b>Transfer time</b><span>the data is read or written</span></li></ol><figcaption>Access time is the sum of the three. Scheduling can reduce only the first one, seek time.</figcaption></figure>
+<p>On average the disk must make <b>half a turn</b>. Example: 7200 turns per minute, average seek 5 ms, a 4 KB block (4096 bytes), transfer rate 100 MB per second (100,000,000 bytes).</p>
+<ul><li>One turn = 60 ÷ 7200 s = 8.33 ms. Average latency = 8.33 ÷ 2 = <b>4.17 ms</b>.</li><li>Transfer = 4096 ÷ 100,000,000 s = <b>0.04 ms</b>.</li><li>Access time = 5 + 4.17 + 0.04 = <b>9.21 ms</b>.</li></ul>
+<p>Almost all the time goes to moving and turning. That is why the order of requests matters.</p>
+<box type="note"><p>An SSD has no arm and no rotation, so seek-based algorithms do not help it. Systems use very simple scheduling for SSDs. The exam still asks about hard disks.</p></box>
+</topic>
+
+<topic title="FCFS and SSTF" covers="Disk scheduling">
+<p class="lead">For the rest of the week we use one queue of cylinder numbers. The disk has cylinders 0 to 199, and the head is now at <b>53</b>.</p>
+<p>Queue: <b>98, 183, 37, 122, 14, 124, 65, 67</b></p>
+<p><b>FCFS</b> serves the requests in the order they came. It is fair, but the head swings across the disk.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 306" role="img" aria-label="FCFS head movement 53, 98, 183, 37, 122, 14, 124, 65, 67">
+<path class="thin" d="M60 44H660M60 39V49M210.8 39V49M361.5 39V49M512.3 39V49M660 39V49"/><text x="60" y="34" text-anchor="middle" class="sm">0</text><text x="210.8" y="34" text-anchor="middle" class="sm">50</text><text x="361.5" y="34" text-anchor="middle" class="sm">100</text><text x="512.3" y="34" text-anchor="middle" class="sm">150</text><text x="660" y="34" text-anchor="middle" class="sm">199</text><path class="line" d="M219.8 74L355.5 101"/><path class="line" d="M355.5 101L611.8 128"/><path class="line" d="M611.8 128L171.6 155"/><path class="line" d="M171.6 155L427.8 182"/><path class="line" d="M427.8 182L102.2 209"/><path class="line" d="M102.2 209L433.9 236"/><path class="line" d="M433.9 236L256 263"/><path class="line" d="M256 263L262 290"/><circle class="solid" cx="219.8" cy="74" r="4.5"/><text x="210.8" y="79" text-anchor="end" class="b">53</text><circle class="solid" cx="355.5" cy="101" r="4.5"/><text x="362.5" y="98" class="sm">98</text><circle class="solid" cx="611.8" cy="128" r="4.5"/><text x="620.8" y="133" class="sm">183</text><circle class="solid" cx="171.6" cy="155" r="4.5"/><text x="162.6" y="160" text-anchor="end" class="sm">37</text><circle class="solid" cx="427.8" cy="182" r="4.5"/><text x="436.8" y="187" class="sm">122</text><circle class="solid" cx="102.2" cy="209" r="4.5"/><text x="93.2" y="214" text-anchor="end" class="sm">14</text><circle class="solid" cx="433.9" cy="236" r="4.5"/><text x="442.9" y="241" class="sm">124</text><circle class="solid" cx="256" cy="263" r="4.5"/><text x="247" y="268" text-anchor="end" class="sm">65</text><circle class="solid" cx="262" cy="290" r="4.5"/><text x="271" y="295" class="sm">67</text>
+</svg>
+<figcaption>FCFS. Read from top to bottom. 45 + 85 + 146 + 85 + 108 + 110 + 59 + 2 = 640 cylinders.</figcaption></figure>
+<p><b>SSTF</b> (shortest seek time first) always goes to the request that is <b>nearest</b> to the head now. It is like SJF, and like SJF it can cause <b>starvation</b>: a far request may wait forever if near ones keep coming.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 306" role="img" aria-label="SSTF head movement 53, 65, 67, 37, 14, 98, 122, 124, 183">
+<path class="thin" d="M60 44H660M60 39V49M210.8 39V49M361.5 39V49M512.3 39V49M660 39V49"/><text x="60" y="34" text-anchor="middle" class="sm">0</text><text x="210.8" y="34" text-anchor="middle" class="sm">50</text><text x="361.5" y="34" text-anchor="middle" class="sm">100</text><text x="512.3" y="34" text-anchor="middle" class="sm">150</text><text x="660" y="34" text-anchor="middle" class="sm">199</text><path class="line" d="M219.8 74L256 101"/><path class="line" d="M256 101L262 128"/><path class="line" d="M262 128L171.6 155"/><path class="line" d="M171.6 155L102.2 182"/><path class="line" d="M102.2 182L355.5 209"/><path class="line" d="M355.5 209L427.8 236"/><path class="line" d="M427.8 236L433.9 263"/><path class="line" d="M433.9 263L611.8 290"/><circle class="solid" cx="219.8" cy="74" r="4.5"/><text x="210.8" y="79" text-anchor="end" class="b">53</text><circle class="solid" cx="256" cy="101" r="4.5"/><text x="263" y="98" class="sm">65</text><circle class="solid" cx="262" cy="128" r="4.5"/><text x="271" y="133" class="sm">67</text><circle class="solid" cx="171.6" cy="155" r="4.5"/><text x="164.6" y="152" text-anchor="end" class="sm">37</text><circle class="solid" cx="102.2" cy="182" r="4.5"/><text x="93.2" y="187" text-anchor="end" class="sm">14</text><circle class="solid" cx="355.5" cy="209" r="4.5"/><text x="362.5" y="206" class="sm">98</text><circle class="solid" cx="427.8" cy="236" r="4.5"/><text x="434.8" y="233" class="sm">122</text><circle class="solid" cx="433.9" cy="263" r="4.5"/><text x="440.9" y="260" class="sm">124</text><circle class="solid" cx="611.8" cy="290" r="4.5"/><text x="620.8" y="295" class="sm">183</text>
+</svg>
+<figcaption>SSTF. 12 + 2 + 30 + 23 + 84 + 24 + 2 + 59 = 236 cylinders. From 67, the request 37 is nearer (30) than 98 (31).</figcaption></figure>
+<box type="mistake"><p>In SSTF, measure the distance from the <b>current</b> position of the head each time, not from the start position 53.</p></box>
+<check><q>The head is at 100 and the queue is 90, 115, 40. Which request does SSTF serve first?</q><a>90, because its distance is 10. The distances of the others are 15 and 60.</a></check>
+</topic>
+
+<topic title="SCAN and C-SCAN">
+<p class="lead">A lift goes up to the last floor, stopping on the way, and then comes down. <b>SCAN</b> does the same. That is why it is called the <b>elevator algorithm</b>.</p>
+<p>For these algorithms you must know the <b>direction</b>. Here the head moves towards the larger numbers.</p>
+<ul><li><b>SCAN:</b> serve requests up to the <b>end of the disk</b> (199), then turn and serve the others on the way back.</li><li><b>C-SCAN</b> (circular SCAN): go to the end (199), then return to <b>0 without serving</b> anything, and continue in the same direction.</li></ul>
+<figure>
+<svg class="dia" viewBox="0 0 720 344" role="img" aria-label="SCAN goes from 53 up to 199 and back to 14. C-SCAN goes up to 199, jumps to 0 and goes up to 37">
+<text x="165" y="32" text-anchor="middle" class="b">SCAN: 331</text><path class="thin" d="M30 66H300M30 61V71M97.8 61V71M165.7 61V71M233.5 61V71M300 61V71"/><text x="30" y="56" text-anchor="middle" class="sm">0</text><text x="97.8" y="56" text-anchor="middle" class="sm">50</text><text x="165.7" y="56" text-anchor="middle" class="sm">100</text><text x="233.5" y="56" text-anchor="middle" class="sm">150</text><text x="300" y="56" text-anchor="middle" class="sm">199</text><path class="line" d="M101.9 96L118.2 120"/><path class="line" d="M118.2 120L120.9 144"/><path class="line" d="M120.9 144L163 168"/><path class="line" d="M163 168L195.5 192"/><path class="line" d="M195.5 192L198.2 216"/><path class="line" d="M198.2 216L278.3 240"/><path class="line" d="M278.3 240L300 264"/><path class="line" d="M300 264L80.2 288"/><path class="line" d="M80.2 288L49 312"/><circle class="solid" cx="101.9" cy="96" r="4.5"/><text x="92.9" y="101" text-anchor="end" class="b">53</text><circle class="solid" cx="118.2" cy="120" r="4.5"/><text x="125.2" y="117" class="sm">65</text><circle class="solid" cx="120.9" cy="144" r="4.5"/><text x="127.9" y="141" class="sm">67</text><circle class="solid" cx="163" cy="168" r="4.5"/><text x="170" y="165" class="sm">98</text><circle class="solid" cx="195.5" cy="192" r="4.5"/><text x="202.5" y="189" class="sm">122</text><circle class="solid" cx="198.2" cy="216" r="4.5"/><text x="205.2" y="213" class="sm">124</text><circle class="solid" cx="278.3" cy="240" r="4.5"/><text x="285.3" y="237" class="sm">183</text><circle class="box" cx="300" cy="264" r="4.5"/><text x="309" y="269" class="sm">199</text><circle class="solid" cx="80.2" cy="288" r="4.5"/><text x="73.2" y="285" text-anchor="end" class="sm">37</text><circle class="solid" cx="49" cy="312" r="4.5"/><text x="40" y="317" text-anchor="end" class="sm">14</text>
+<text x="535" y="32" text-anchor="middle" class="b">C-SCAN: 382</text><path class="thin" d="M400 66H670M400 61V71M467.8 61V71M535.7 61V71M603.5 61V71M670 61V71"/><text x="400" y="56" text-anchor="middle" class="sm">0</text><text x="467.8" y="56" text-anchor="middle" class="sm">50</text><text x="535.7" y="56" text-anchor="middle" class="sm">100</text><text x="603.5" y="56" text-anchor="middle" class="sm">150</text><text x="670" y="56" text-anchor="middle" class="sm">199</text><path class="line" d="M471.9 96L488.2 120"/><path class="line" d="M488.2 120L490.9 144"/><path class="line" d="M490.9 144L533 168"/><path class="line" d="M533 168L565.5 192"/><path class="line" d="M565.5 192L568.2 216"/><path class="line" d="M568.2 216L648.3 240"/><path class="line" d="M648.3 240L670 264"/><path class="dash" d="M670 264L400 288"/><path class="line" d="M400 288L419 312"/><path class="line" d="M419 312L450.2 336"/><circle class="solid" cx="471.9" cy="96" r="4.5"/><text x="462.9" y="101" text-anchor="end" class="b">53</text><circle class="solid" cx="488.2" cy="120" r="4.5"/><text x="495.2" y="117" class="sm">65</text><circle class="solid" cx="490.9" cy="144" r="4.5"/><text x="497.9" y="141" class="sm">67</text><circle class="solid" cx="533" cy="168" r="4.5"/><text x="540" y="165" class="sm">98</text><circle class="solid" cx="565.5" cy="192" r="4.5"/><text x="572.5" y="189" class="sm">122</text><circle class="solid" cx="568.2" cy="216" r="4.5"/><text x="575.2" y="213" class="sm">124</text><circle class="solid" cx="648.3" cy="240" r="4.5"/><text x="655.3" y="237" class="sm">183</text><circle class="box" cx="670" cy="264" r="4.5"/><text x="679" y="269" class="sm">199</text><circle class="box" cx="400" cy="288" r="4.5"/><text x="391" y="293" text-anchor="end" class="sm">0</text><circle class="solid" cx="419" cy="312" r="4.5"/><text x="426" y="309" class="sm">14</text><circle class="solid" cx="450.2" cy="336" r="4.5"/><text x="459.2" y="341" class="sm">37</text>
+</svg>
+<figcaption>Empty dots are the ends of the disk, not requests. The dashed line is the return of C-SCAN, where nothing is served.</figcaption></figure>
+<ul><li>SCAN: (199 - 53) + (199 - 14) = 146 + 185 = <b>331</b></li><li>C-SCAN: (199 - 53) + (199 - 0) + (37 - 0) = 146 + 199 + 37 = <b>382</b></li></ul>
+<p>Why use C-SCAN if it moves more? After SCAN turns, the places near the end were served a moment ago, while the other side has waited long. C-SCAN gives everyone a <b>more uniform waiting time</b>.</p>
+<box type="note"><p>If the head first moves towards 0, SCAN gives 53 + 183 = 236. Also, some teachers do not count the return jump of C-SCAN. State the direction and what you count.</p></box>
+</topic>
+
+<topic title="LOOK and C-LOOK">
+<p class="lead">Why go to the last floor if nobody is waiting there? A clever lift looks first and turns at the last request.</p>
+<ul><li><b>LOOK</b> is SCAN that turns at the <b>last request</b>, not at the end of the disk.</li><li><b>C-LOOK</b> is C-SCAN that goes from the last request straight to the <b>first request</b> on the other side.</li></ul>
+<figure>
+<svg class="dia" viewBox="0 0 720 322" role="img" aria-label="LOOK goes from 53 up to 183 and back to 14. C-LOOK goes up to 183, jumps to 14 and goes to 37">
+<text x="165" y="32" text-anchor="middle" class="b">LOOK: 299</text><path class="thin" d="M30 66H300M30 61V71M97.8 61V71M165.7 61V71M233.5 61V71M300 61V71"/><text x="30" y="56" text-anchor="middle" class="sm">0</text><text x="97.8" y="56" text-anchor="middle" class="sm">50</text><text x="165.7" y="56" text-anchor="middle" class="sm">100</text><text x="233.5" y="56" text-anchor="middle" class="sm">150</text><text x="300" y="56" text-anchor="middle" class="sm">199</text><path class="line" d="M101.9 96L118.2 122"/><path class="line" d="M118.2 122L120.9 148"/><path class="line" d="M120.9 148L163 174"/><path class="line" d="M163 174L195.5 200"/><path class="line" d="M195.5 200L198.2 226"/><path class="line" d="M198.2 226L278.3 252"/><path class="line" d="M278.3 252L80.2 278"/><path class="line" d="M80.2 278L49 304"/><circle class="solid" cx="101.9" cy="96" r="4.5"/><text x="92.9" y="101" text-anchor="end" class="b">53</text><circle class="solid" cx="118.2" cy="122" r="4.5"/><text x="125.2" y="119" class="sm">65</text><circle class="solid" cx="120.9" cy="148" r="4.5"/><text x="127.9" y="145" class="sm">67</text><circle class="solid" cx="163" cy="174" r="4.5"/><text x="170" y="171" class="sm">98</text><circle class="solid" cx="195.5" cy="200" r="4.5"/><text x="202.5" y="197" class="sm">122</text><circle class="solid" cx="198.2" cy="226" r="4.5"/><text x="205.2" y="223" class="sm">124</text><circle class="solid" cx="278.3" cy="252" r="4.5"/><text x="287.3" y="257" class="sm">183</text><circle class="solid" cx="80.2" cy="278" r="4.5"/><text x="73.2" y="275" text-anchor="end" class="sm">37</text><circle class="solid" cx="49" cy="304" r="4.5"/><text x="40" y="309" text-anchor="end" class="sm">14</text>
+<text x="535" y="32" text-anchor="middle" class="b">C-LOOK: 322</text><path class="thin" d="M400 66H670M400 61V71M467.8 61V71M535.7 61V71M603.5 61V71M670 61V71"/><text x="400" y="56" text-anchor="middle" class="sm">0</text><text x="467.8" y="56" text-anchor="middle" class="sm">50</text><text x="535.7" y="56" text-anchor="middle" class="sm">100</text><text x="603.5" y="56" text-anchor="middle" class="sm">150</text><text x="670" y="56" text-anchor="middle" class="sm">199</text><path class="line" d="M471.9 96L488.2 122"/><path class="line" d="M488.2 122L490.9 148"/><path class="line" d="M490.9 148L533 174"/><path class="line" d="M533 174L565.5 200"/><path class="line" d="M565.5 200L568.2 226"/><path class="line" d="M568.2 226L648.3 252"/><path class="dash" d="M648.3 252L419 278"/><path class="line" d="M419 278L450.2 304"/><circle class="solid" cx="471.9" cy="96" r="4.5"/><text x="462.9" y="101" text-anchor="end" class="b">53</text><circle class="solid" cx="488.2" cy="122" r="4.5"/><text x="495.2" y="119" class="sm">65</text><circle class="solid" cx="490.9" cy="148" r="4.5"/><text x="497.9" y="145" class="sm">67</text><circle class="solid" cx="533" cy="174" r="4.5"/><text x="540" y="171" class="sm">98</text><circle class="solid" cx="565.5" cy="200" r="4.5"/><text x="572.5" y="197" class="sm">122</text><circle class="solid" cx="568.2" cy="226" r="4.5"/><text x="575.2" y="223" class="sm">124</text><circle class="solid" cx="648.3" cy="252" r="4.5"/><text x="657.3" y="257" class="sm">183</text><circle class="solid" cx="419" cy="278" r="4.5"/><text x="410" y="283" text-anchor="end" class="sm">14</text><circle class="solid" cx="450.2" cy="304" r="4.5"/><text x="459.2" y="309" class="sm">37</text>
+</svg>
+<figcaption>The same shapes as SCAN and C-SCAN, but the head never goes to 199 or 0, because no request is there.</figcaption></figure>
+<ul><li>LOOK: (183 - 53) + (183 - 14) = 130 + 169 = <b>299</b></li><li>C-LOOK: (183 - 53) + (183 - 14) + (37 - 14) = 130 + 169 + 23 = <b>322</b></li></ul>
+<box type="trick"><p>Two questions name the algorithm. "Does it touch the end?" Yes: <b>SCAN</b>. No, it <b>LOOK</b>s first. "Does it serve on the way back?" No: put <b>C-</b> in front, because it goes in a <b>C</b>ircle.</p></box>
+<check><q>The head is at 50 and moves towards larger numbers. The queue is 60, 90, 20 on a disk with cylinders 0 to 99. Find the head movement for LOOK.</q><a>50 to 90 is 40, and 90 to 20 is 70. The total is 110.</a></check>
+</topic>
+
+<topic title="Comparing the algorithms">
+<p class="lead">All six served the same eight requests. Only the order was different, and the work of the arm changed from 640 to 236 cylinders.</p>
+<table><thead><tr><th>Algorithm</th><th>Movement here</th><th>Good side</th><th>Bad side</th></tr></thead><tbody>
+<tr><th>FCFS</th><td>640</td><td>Fair, simple</td><td>Slow, wild swings</td></tr>
+<tr><th>SSTF</th><td>236</td><td>Low movement</td><td>Starvation, not always optimal</td></tr>
+<tr><th>SCAN</th><td>331</td><td>No starvation of far requests</td><td>Goes to the end without need</td></tr>
+<tr><th>C-SCAN</th><td>382</td><td>Uniform waiting time</td><td>Long empty return</td></tr>
+<tr><th>LOOK</th><td>299</td><td>Better than SCAN</td><td>Waiting time not uniform</td></tr>
+<tr><th>C-LOOK</th><td>322</td><td>Uniform, shorter than C-SCAN</td><td>Empty return</td></tr></tbody></table>
+<p>SSTF is not optimal. For this queue, going to 37 and 14 first and then up gives only 208. For general use, <b>SSTF or LOOK</b> is a reasonable default. For systems with a heavy load on the disk, <b>SCAN and C-SCAN</b> are better, because they avoid starvation.</p>
+<box type="exam"><p><b>Disk scheduling</b> decides the order in which pending disk I/O requests are served. The aim is to reduce the <b>seek time</b>, measured by the total head movement in cylinders, and to give a fair waiting time to all requests.</p></box>
+<box type="example"><p>A rickshaw driver has eight passengers to drop. FCFS drops them in the order they sat down and crosses the city many times. SSTF always goes to the nearest house. LOOK drives to the far end of the route and drops the others on the way back.</p></box>
+</topic>
+
+<recap><li>Platter, track, sector, cylinder, head: the parts of a hard disk.</li><li>Access time = seek time + rotational latency + transfer time. Average latency is half a turn.</li><li>FCFS: order of arrival. SSTF: nearest request, risk of starvation.</li><li>SCAN goes to the end of the disk and serves on the way back.</li><li>C-SCAN goes to the end, returns to 0 without serving, and starts again.</li><li>LOOK and C-LOOK turn at the last request, not at the end.</li><li>Always write the direction of the head before you solve.</li></recap>
+
+<mcq><q>The set of tracks at one arm position on all surfaces is called a</q><a>cylinder</a><a>sector</a><a>platter</a><a>spindle</a><why>All heads move together, so these tracks can be read without moving the arm.</why></mcq>
+<mcq><q>Which part of the access time do disk scheduling algorithms try to reduce?</q><a>Seek time</a><a>Transfer time</a><a>Rotational latency</a><a>Controller time</a><why>The order of requests decides how far the arm moves.</why></mcq>
+<mcq><q>Which algorithm is also called the elevator algorithm?</q><a>SCAN</a><a>SSTF</a><a>FCFS</a><a>C-LOOK</a><why>Like a lift, the head goes to one end, serving on the way, and then comes back.</why></mcq>
+<mcq><q>Which algorithm may cause starvation of requests that are far away?</q><a>SSTF</a><a>FCFS</a><a>SCAN</a><a>C-SCAN</a><why>New requests near the head can always be served before the far ones.</why></mcq>
+<mcq><q>What is the difference between SCAN and LOOK?</q><a>LOOK turns at the last request, SCAN at the end of the disk</a><a>LOOK serves requests in one direction, SCAN in both directions</a><a>LOOK starts at cylinder 0, SCAN at the current position</a><a>LOOK serves the nearest request, SCAN the oldest request</a><why>LOOK checks if there are more requests ahead. If not, it turns at once.</why></mcq>
+<mcq><q>The head is at 50 and the queue is 20, 80, 60. What is the total head movement with FCFS?</q><a>110</a><a>60</a><a>90</a><a>100</a><why>|50 - 20| + |20 - 80| + |80 - 60| = 30 + 60 + 20 = 110.</why></mcq>
+
+<short marks="3"><q>Define seek time, rotational latency and transfer time.</q><p>Seek time is the time for the arm to move the heads to the required cylinder. Rotational latency is the time for the required sector to turn under the head. Transfer time is the time to move the data between the disk and memory. Access time is the sum of the three.</p></short>
+<short marks="3"><q>A disk turns at 6000 rpm. The average seek time is 8 ms and the transfer takes 1 ms. Find the average access time.</q><p>One turn takes 60 / 6000 s = 10 ms. The average rotational latency is half a turn, 5 ms. Access time = 8 + 5 + 1 = 14 ms.</p></short>
+<short marks="3"><q>Differentiate between SCAN and C-SCAN.</q><p>In SCAN, the head goes to one end of the disk, then changes direction and serves requests on the way back. In C-SCAN, the head goes to one end, returns to the other end without serving any request, and then serves again in the same direction. C-SCAN gives a more uniform waiting time.</p></short>
+<short marks="2"><q>Why is SSTF better than FCFS, and what is its problem?</q><p>SSTF chooses the request nearest to the head, so the total head movement is much smaller. Its problem is starvation: requests far from the head may wait for a very long time if near requests keep arriving.</p></short>
+
+<long marks="10"><q>A disk has 200 cylinders (0 to 199). The head is at 53 and moves towards larger numbers. The queue is 98, 183, 37, 122, 14, 124, 65, 67. Draw and calculate the total head movement for FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK.</q><plan><li>Write the queue sorted: 14, 37, 65, 67, 98, 122, 124, 183.</li><li>Mark where 53 lies in it.</li><li>For each algorithm write the order of service, then add up the distances.</li><li>Draw the zigzag line for each.</li><li>End with a table and a conclusion.</li></plan>
+<p>Assumption: the head moves towards 199, and the return movement of the circular algorithms is counted.</p>
+<ul><li><b>FCFS:</b> 53, 98, 183, 37, 122, 14, 124, 65, 67. Total = 45 + 85 + 146 + 85 + 108 + 110 + 59 + 2 = <b>640</b>.</li><li><b>SSTF:</b> 53, 65, 67, 37, 14, 98, 122, 124, 183. Total = 12 + 2 + 30 + 23 + 84 + 24 + 2 + 59 = <b>236</b>.</li><li><b>SCAN:</b> 53, 65, 67, 98, 122, 124, 183, 199, 37, 14. Total = 146 + 185 = <b>331</b>.</li><li><b>C-SCAN:</b> 53, 65, 67, 98, 122, 124, 183, 199, 0, 14, 37. Total = 146 + 199 + 37 = <b>382</b>.</li><li><b>LOOK:</b> 53, 65, 67, 98, 122, 124, 183, 37, 14. Total = 130 + 169 = <b>299</b>.</li><li><b>C-LOOK:</b> 53, 65, 67, 98, 122, 124, 183, 14, 37. Total = 130 + 169 + 23 = <b>322</b>.</li></ul>
+<p>Draw the pictures of Fig 15.3 to Fig 15.6. SSTF has the lowest movement here, but far requests may starve. LOOK is better than SCAN because it does not go to the end without need. C-SCAN and C-LOOK move more, but the waiting time is more uniform. FCFS is fair but the slowest.</p></long>
+
+<card><q>Track</q><a>One circle on the surface of a platter.</a></card>
+<card><q>Cylinder</q><a>All tracks at the same arm position.</a></card>
+<card><q>Seek time</q><a>Time to move the head to the right cylinder.</a></card>
+<card><q>Average rotational latency</q><a>Half the time of one full turn.</a></card>
+<card><q>SSTF</q><a>Serve the request nearest to the head. Risk of starvation.</a></card>
+<card><q>SCAN</q><a>Go to the end of the disk, then serve on the way back. The elevator algorithm.</a></card>
+<card><q>C-SCAN</q><a>Go to the end, return to the start without serving, continue in the same direction.</a></card>
+<card><q>LOOK</q><a>Like SCAN, but turns at the last request.</a></card>
+<card><q>C-LOOK</q><a>Like C-SCAN, but jumps from the last request to the first one on the other side.</a></card>

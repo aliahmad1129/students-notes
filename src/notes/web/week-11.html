@@ -1,0 +1,148 @@
+<title>Web service operations and HTTP messages</title>
+<bigidea>A program must first find a service, then learn how to call it, and then call it. The call itself is an HTTP request, and the answer is an HTTP response. Both have a fixed structure that you can read line by line.</bigidea>
+<before>In week 10 you saw a SOAP message and REST calls. In week 3 you saw a web server read a request. Now you put the pieces together and look closely at the messages.</before>
+<goals><li>explain publish, find and bind</li><li>say what WSDL and UDDI do</li><li>read and write an HTTP request and response</li><li>compare GET with POST</li><li>choose the right status code group</li></goals>
+
+<topic title="Publish, find, bind" covers="Web services: operations">
+<p class="lead">You need a plumber. A plumber has put a card in the market office. You go to the office, find the card, and then call the plumber directly. Web services were planned in the same way.</p>
+<p>There are three roles. The <b>service provider</b> owns the service. The <b>service requester</b> is the program that wants to use it. The <b>service broker</b>, or registry, is the market office. Between them there are three <b>operations</b>:</p>
+<figure><svg class="dia" viewBox="0 0 720 322" role="img" aria-label="Provider publishes to the registry, requester finds in the registry, then requester binds to the provider">
+<use href="#folder" x="322" y="4" width="76" height="76"/><text x="360" y="98" text-anchor="middle" class="b">Service broker</text><text x="360" y="118" text-anchor="middle" class="sm">registry (UDDI)</text><use href="#laptop" x="70" y="200" width="80" height="80"/><text x="110" y="298" text-anchor="middle" class="b">Service requester</text><text x="110" y="318" text-anchor="middle" class="sm">the client program</text><use href="#server" x="570" y="200" width="80" height="80"/><text x="610" y="298" text-anchor="middle" class="b">Service provider</text><text x="610" y="318" text-anchor="middle" class="sm">runs the service</text>
+<path class="line" d="M296 70L146 196M147.0 184.7L146.0 196.0L157.3 197.0M295.0 81.3L296.0 70.0L284.7 69.0"/><path class="line" d="M576 196L424 70M435.3 68.9L424.0 70.0L425.1 81.3"/><path class="line" d="M176 240L546 240M538.0 248.0L546.0 240.0L538.0 232.0M184.0 232.0L176.0 240.0L184.0 248.0"/>
+<circle class="solid" cx="221" cy="133" r="13"/><text x="221" y="138" text-anchor="middle" class="b onsolid">2</text><circle class="solid" cx="500" cy="133" r="13"/><text x="500" y="138" text-anchor="middle" class="b onsolid">1</text><circle class="solid" cx="360" cy="240" r="13"/><text x="360" y="245" text-anchor="middle" class="b onsolid">3</text>
+<text x="524" y="124" class="b">Publish</text><text x="524" y="144" class="sm">send the WSDL</text><text x="196" y="124" text-anchor="end" class="b">Find</text><text x="196" y="144" text-anchor="end" class="sm">get the WSDL</text><text x="360" y="276" text-anchor="middle" class="b">Bind</text><text x="360" y="296" text-anchor="middle" class="sm">call it with SOAP</text></svg><figcaption>The service triangle. The broker is needed only to find the service. The call in step 3 goes directly to the provider.</figcaption></figure>
+<ul><li><b>Publish:</b> the provider puts a description of the service in the registry.</li><li><b>Find:</b> the requester searches the registry and gets the description.</li><li><b>Bind:</b> the requester uses the description to connect and call the service.</li></ul>
+<box type="trick"><p>First <b>P</b>ublish, then <b>F</b>ind, then <b>B</b>ind: "<b>P</b>ut it up, <b>F</b>ind it, <b>B</b>uy it".</p></box>
+</topic>
+
+<topic title="WSDL and UDDI">
+<p class="lead">To use a machine, you need its manual. To buy it, you need a shop list. WSDL is the manual of a web service. UDDI is the shop list.</p>
+<p><b>WSDL</b> (Web Services Description Language) is an XML language. A WSDL file tells <b>what</b> a service can do, <b>how</b> to talk to it and <b>where</b> it is.</p>
+<table><thead><tr><th>Part (WSDL 1.1)</th><th>Question</th><th>Meaning</th></tr></thead><tbody>
+<tr><th>types</th><td>What?</td><td>Data types, written in XML Schema</td></tr>
+<tr><th>message</th><td>What?</td><td>The data that goes in or comes out</td></tr>
+<tr><th>portType</th><td>What?</td><td>A group of operations, like a class with methods</td></tr>
+<tr><th>binding</th><td>How?</td><td>The protocol and format, for example SOAP over HTTP</td></tr>
+<tr><th>service, port</th><td>Where?</td><td>The network address of the service</td></tr></tbody></table>
+<p>This is a part of a WSDL 1.1 file, without the types, messages and binding:</p>
+<pre><code>&lt;portType name="GradePort"&gt;
+  &lt;operation name="GetGrade"&gt;
+    &lt;input message="tns:GetGradeRequest"/&gt;
+    &lt;output message="tns:GetGradeResponse"/&gt;
+  &lt;/operation&gt;
+&lt;/portType&gt;
+&lt;service name="GradeService"&gt;
+  &lt;port name="GradePort" binding="tns:GradeBinding"&gt;
+    &lt;soap:address location="http://api.example.com/grades"/&gt;
+  &lt;/port&gt;
+&lt;/service&gt;</code></pre>
+<p>WSDL 1.1 allows four kinds of operation. In <b>request-response</b> the client sends and the service answers. In <b>one-way</b> the client sends and expects nothing. In <b>solicit-response</b> the service sends first and the client answers. In <b>notification</b> the service only sends. WSDL 2.0 renamed portType to <b>interface</b> and port to <b>endpoint</b>.</p>
+<p><b>UDDI</b> (Universal Description, Discovery and Integration) is the standard for the registry. Its data is often described like a telephone book: <b>white pages</b> for the name and contact of a company, <b>yellow pages</b> for its type of business, and <b>green pages</b> for technical details of its services.</p>
+<p>In practice, the main public UDDI registry was closed in 2006. Today a developer finds a service on the provider's website and reads its documentation. WSDL and SOAP are still used in some banks and older company systems.</p>
+<box type="mistake"><p>Do not mix the three names. <b>WSDL describes</b> the service, <b>UDDI lists</b> it, and <b>SOAP carries</b> the messages.</p></box>
+<check><q>Which part of a WSDL file changes if a service moves to a new server but works in the same way?</q><a>The service and port part, because it holds the address. The types, messages and operations stay the same.</a></check>
+</topic>
+
+<topic title="The HTTP request" covers="Processing HTTP requests">
+<p class="lead">An HTTP message is like a letter. The first line says what it is about, the next lines give details, then there is an empty line, and then the content.</p>
+<figure><svg class="dia" viewBox="0 0 720 238" role="img" aria-label="The four parts of an HTTP request with an example for each part">
+<rect class="c0" x="10" y="10" width="480" height="44" rx="10"/><rect class="c1" x="10" y="60" width="480" height="84" rx="10"/><rect class="c2" x="10" y="150" width="480" height="28" rx="10"/><rect class="c3" x="10" y="184" width="480" height="44" rx="10"/>
+<text x="26" y="37" class="ong">POST /register HTTP/1.1</text><text x="26" y="82" class="ong">Host: www.example.com</text><text x="26" y="106" class="ong">Content-Type: application/x-www-form-urlencoded</text><text x="26" y="130" class="ong">Content-Length: 15</text><text x="26" y="211" class="ong">name=Sana&amp;sem=5</text>
+<text x="510" y="29" class="b">Request line</text><text x="510" y="48" class="sm">method, URL, version</text><text x="510" y="98" class="b">Headers</text><text x="510" y="117" class="sm">name: value</text><text x="510" y="169" class="b">Empty line</text><text x="510" y="203" class="b">Body</text><text x="510" y="222" class="sm">not in every request</text></svg><figcaption>A request has four parts. Content-Length is 15 because the body has 15 bytes.</figcaption></figure>
+<p>The <b>method</b> tells the server what to do:</p>
+<table><thead><tr><th>Method</th><th>Purpose</th><th>Safe</th><th>Idempotent</th></tr></thead><tbody>
+<tr><th>GET</th><td>Get a resource</td><td>yes</td><td>yes</td></tr>
+<tr><th>HEAD</th><td>Like GET, but headers only</td><td>yes</td><td>yes</td></tr>
+<tr><th>POST</th><td>Send data to be processed</td><td>no</td><td>no</td></tr>
+<tr><th>PUT</th><td>Store a resource at this URL</td><td>no</td><td>yes</td></tr>
+<tr><th>DELETE</th><td>Remove the resource</td><td>no</td><td>yes</td></tr>
+<tr><th>OPTIONS</th><td>Ask which methods are allowed</td><td>yes</td><td>yes</td></tr></tbody></table>
+<p><b>Safe</b> means that the method only reads. <b>Idempotent</b> means that doing it twice leaves the server in the same state as doing it once. Deleting student 7 twice still leaves student 7 deleted.</p>
+<p>To <b>process</b> a request, the server reads the first line, then the headers up to the empty line. If Content-Length or chunked encoding is present, it reads the body. Then it finds the resource, checks the user's rights and starts the right program.</p>
+<check><q>You press "Pay" twice by mistake and pay twice. Which property is missing in this operation?</q><a>It is not idempotent. Repeating the request changed the state again. This is typical for POST.</a></check>
+</topic>
+
+<topic title="GET versus POST">
+<p class="lead">GET is a question written on a postcard. Everyone who sees the card can read it. POST is a letter with the data inside.</p>
+<pre><code>GET /search?q=css+grid&amp;page=2 HTTP/1.1
+Host: www.example.com
+</code></pre>
+<table><thead><tr><th></th><th>GET</th><th>POST</th></tr></thead><tbody>
+<tr><th>Purpose</th><td>Read data</td><td>Send data that changes something</td></tr>
+<tr><th>Data is in</th><td>The URL, after ?</td><td>The body</td></tr>
+<tr><th>Size</th><td>Limited in practice by URL length</td><td>Large data and files</td></tr>
+<tr><th>Bookmark, cache</th><td>Yes</td><td>Normally no</td></tr>
+<tr><th>Reload</th><td>Harmless</td><td>May repeat the action, browser warns</td></tr>
+<tr><th>Use for</th><td>Search, open a page</td><td>Login, registration, upload</td></tr></tbody></table>
+<p>POST is not secret by itself. The body is also plain text unless the site uses HTTPS. But a password in a URL is worse, because URLs are kept in the browser history and in server logs.</p>
+<box type="example"><p>You can send a friend the link of a search page, because all the data is in the URL. You cannot send him a link to "my submitted form", because a POST body is not in the URL.</p></box>
+</topic>
+
+<topic title="The HTTP response" covers="Processing HTTP responses">
+<p class="lead">The answer has the same shape as the question. Only the first line is different.</p>
+<pre><code>HTTP/1.1 201 Created
+Date: Mon, 05 Jan 2026 09:00:00 GMT
+Content-Type: text/html
+Location: /students/102
+Content-Length: 25
+
+&lt;p&gt;Registration done.&lt;/p&gt;</code></pre>
+<p>The <b>status line</b> has the version, a three-digit <b>status code</b> and a short <b>reason phrase</b>. The first digit gives the group:</p>
+<table><thead><tr><th>Group</th><th>Meaning</th><th>Common codes</th></tr></thead><tbody>
+<tr><th>1xx</th><td>Information, please continue</td><td>100 Continue, 101 Switching Protocols</td></tr>
+<tr><th>2xx</th><td>Success</td><td>200 OK, 201 Created, 204 No Content</td></tr>
+<tr><th>3xx</th><td>Redirection, one more step</td><td>301 Moved Permanently, 302 Found, 304 Not Modified</td></tr>
+<tr><th>4xx</th><td>Client error</td><td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found</td></tr>
+<tr><th>5xx</th><td>Server error</td><td>500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable</td></tr></tbody></table>
+<p>How does a browser <b>process</b> a response? It reads the status code first. For 3xx it follows the Location header or uses its cache. Then it reads Content-Type to decide what the data is. It shows HTML, displays a picture or offers a download. If there are cookies, it saves them.</p>
+<box type="exam"><p>An HTTP <b>request</b> has a request line (method, URL, version), headers, an empty line and an optional body. An HTTP <b>response</b> has a status line (version, status code, reason phrase), headers, an empty line and an optional body.</p></box>
+<check><q>Which group of codes would you use for each: a wrong password, a database that is down, a page that moved?</q><a>4xx (401), because the client must correct something. 5xx (500 or 503), because the server failed. 3xx (301), because the client must go to a new address.</a></check>
+</topic>
+
+<topic title="Common headers">
+<p class="lead">Headers are small notes that travel with the message. You do not need all of them. Learn the ones that answer an everyday question.</p>
+<figure><div class="quad"><div><b>What do I want?</b><p>Host, Accept, Accept-Language, If-None-Match</p></div><div><b>Who am I?</b><p>User-Agent, Authorization, Cookie, Referer</p></div><div><b>What is in the body?</b><p>Content-Type, Content-Length, Content-Encoding</p></div><div><b>What should you do now?</b><p>Location, Set-Cookie, Cache-Control, WWW-Authenticate</p></div></div><figcaption>Headers by question. The first two groups are sent by the client, the third by both sides, the fourth mostly by the server.</figcaption></figure>
+<p>The header name Referer is spelled with a mistake in the standard itself, so you must write it in that way.</p>
+</topic>
+
+<recap><li>Provider, requester and broker work by publish, find and bind.</li><li>WSDL describes a service, UDDI lists it, SOAP carries the messages.</li><li>A request has a request line, headers, an empty line and maybe a body.</li><li>Safe methods only read. Idempotent methods can be repeated with the same final state.</li><li>GET puts data in the URL. POST puts data in the body.</li><li>A response starts with a status line.</li><li>1xx information, 2xx success, 3xx redirection, 4xx client error, 5xx server error.</li></recap>
+
+<mcq><q>Which language describes the operations and address of a web service?</q><a>WSDL</a><a>UDDI</a><a>HTML</a><a>WML</a><why>WSDL is the description. UDDI is the registry in which descriptions are listed.</why></mcq>
+<mcq><q>In the service triangle, what does the requester do with the broker?</q><a>Find</a><a>Bind</a><a>Publish</a><a>Compile</a><why>The provider publishes to the broker, the requester finds there and then binds to the provider.</why></mcq>
+<mcq><q>What separates the headers from the body in an HTTP message?</q><a>An empty line</a><a>A semicolon</a><a>The word BODY</a><a>The Host header</a><why>The first empty line shows that the headers are finished.</why></mcq>
+<mcq><q>Which group of status codes means that the client made an error?</q><a>4xx</a><a>2xx</a><a>3xx</a><a>5xx</a><why>4xx is for client errors, such as 404. 5xx is for server errors.</why></mcq>
+<mcq><q>Which method is idempotent but not safe?</q><a>DELETE</a><a>GET</a><a>POST</a><a>HEAD</a><why>DELETE changes the server, so it is not safe. Repeating it leaves the same final state.</why></mcq>
+<mcq><q>A form changes a user's password. Which choice is best?</q><a>POST over HTTPS, data in the body</a><a>GET over HTTPS, data in the URL</a><a>GET over HTTP, data in the fragment</a><a>HEAD over HTTPS, data in the headers</a><why>The request changes data, and a password must not appear in a URL or travel without encryption.</why></mcq>
+
+<short marks="3"><q>Explain publish, find and bind in web services.</q><p>The provider publishes a description of its service (WSDL) in a registry. The requester finds a suitable service in the registry and gets its description. Then the requester binds, which means it connects directly to the provider and calls the service, usually with SOAP messages.</p></short>
+<short marks="3"><q>What is WSDL? Name its main parts.</q><p>WSDL is the Web Services Description Language, an XML language that describes what a service does, how to call it and where it is. Its main parts in version 1.1 are types, message, portType with operations, binding, and service with port.</p></short>
+<short marks="4"><q>Give four differences between GET and POST.</q><p>1. GET reads data, and POST sends data that may change something. 2. GET data is in the URL, and POST data is in the body. 3. GET requests can be bookmarked and cached, but POST requests normally cannot. 4. GET is safe and idempotent, while POST is neither. A repeated POST may repeat the action.</p></short>
+<short marks="3"><q>Write the five groups of HTTP status codes with one example of each.</q><p>1xx is information, such as 100 Continue. 2xx is success, such as 200 OK. 3xx is redirection, such as 301 Moved Permanently. 4xx is a client error, such as 404 Not Found. 5xx is a server error, such as 500 Internal Server Error.</p></short>
+<short marks="2"><q>What do safe and idempotent mean for HTTP methods?</q><p>A safe method only reads and does not change the state of the server, for example GET. An idempotent method can be sent many times with the same final state as sending it once, for example PUT and DELETE.</p></short>
+
+<long marks="10"><q>Explain the structure of HTTP request and response messages with examples. Describe how a server processes a request and how a browser processes a response.</q><plan><li>List the four parts of a message.</li><li>Write a full request and label its parts.</li><li>Write a full response and label its parts.</li><li>Give the steps of the server, then the steps of the browser.</li></plan>
+<p>HTTP messages are text messages with four parts: a start line, headers, an empty line and an optional body.</p><p><b>Request:</b> the start line is the request line with method, URL and version.</p>
+<pre><code>POST /login HTTP/1.1
+Host: www.example.com
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 19
+
+user=sana&amp;pass=x1y2</code></pre>
+<p><b>Response:</b> the start line is the status line with version, code and reason phrase.</p>
+<pre><code>HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 20
+
+&lt;p&gt;Welcome, Sana&lt;/p&gt;</code></pre>
+<p><b>The server</b> does this:</p><ol><li>Reads the request line and learns the method and the path.</li><li>Reads the headers up to the empty line. The Host header selects the site.</li><li>Reads the body if Content-Length or chunked encoding shows that there is one.</li><li>Checks access rights and runs the program or reads the file.</li><li>Sends the status line, headers and body.</li></ol><p><b>The browser</b> does this:</p><ol><li>Reads the status code. A 3xx code makes it go to another address or use its cache.</li><li>Saves cookies and caching information from the headers.</li><li>Uses Content-Type to decide how to treat the body.</li><li>Shows the page and requests the pictures, styles and scripts it needs.</li></ol></long>
+
+<card><q>Publish, find, bind</q><a>The three operations between provider, broker and requester.</a></card>
+<card><q>WSDL</q><a>XML description of what a service does, how to call it and where it is.</a></card>
+<card><q>UDDI</q><a>A standard for a registry in which web services are listed.</a></card>
+<card><q>Request line</q><a>Method, URL and HTTP version.</a></card>
+<card><q>Status line</q><a>HTTP version, status code and reason phrase.</a></card>
+<card><q>Safe method</q><a>A method that only reads, such as GET.</a></card>
+<card><q>Idempotent method</q><a>Repeating it leaves the same state as doing it once, such as PUT.</a></card>
+<card><q>401 and 403</q><a>401: log in first. 403: access is refused, and logging in again will not help.</a></card>
+<card><q>3xx codes</q><a>Redirection: the client must take one more step.</a></card>
+<card><q>5xx codes</q><a>Server error: the request may be fine, but the server failed.</a></card>

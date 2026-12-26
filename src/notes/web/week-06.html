@@ -1,0 +1,141 @@
+<title>CSS3 and XML-based languages</title>
+<bigidea>HTML says what a thing is, and CSS says how it looks. XML goes the other way. It lets you invent tags, so that many new languages can be made for data, pictures and services.</bigidea>
+<before>In week 5 you wrote HTML that describes the meaning of a page. The font and color tags of old HTML were removed. This week shows the tool that took their place.</before>
+<goals><li>write CSS rules with different selectors</li><li>work out which rule wins by calculating specificity</li><li>calculate the full size of a box</li><li>lay out a page with flexbox and grid</li><li>name common XML-based languages and their uses</li></goals>
+
+<topic title="CSS rules and selectors" covers="CSS3">
+<p class="lead">A school says, "All class 5 students wear a blue shirt." This sentence has two parts: who, and what to wear. A CSS rule has the same two parts.</p>
+<p><b>CSS</b> means <b>Cascading Style Sheets</b>. A rule has a <b>selector</b> (who) and <b>declarations</b> (what). Each declaration is a property and a value.</p>
+<figure><svg class="dia" viewBox="0 0 720 150" role="img" aria-label="A CSS rule with selector, property and value marked">
+<rect class="c0" x="20" y="46" width="130" height="48" rx="10"/><text x="85" y="75" text-anchor="middle" class="b ong">.notice</text><text x="170" y="76" text-anchor="middle" class="b">{</text><rect class="c1" x="190" y="46" width="130" height="48" rx="10"/><text x="255" y="75" text-anchor="middle" class="b ong">color</text><text x="335" y="76" text-anchor="middle" class="b">:</text><rect class="c2" x="350" y="46" width="130" height="48" rx="10"/><text x="415" y="75" text-anchor="middle" class="b ong">navy</text><text x="498" y="76" text-anchor="middle" class="b">;</text><text x="520" y="76" text-anchor="middle" class="b">}</text>
+<text x="85" y="122" text-anchor="middle" class="b">Selector</text><text x="255" y="122" text-anchor="middle" class="b">Property</text><text x="415" y="122" text-anchor="middle" class="b">Value</text><text x="85" y="142" text-anchor="middle" class="sm">who</text><text x="255" y="142" text-anchor="middle" class="sm">what to change</text><text x="415" y="142" text-anchor="middle" class="sm">change to what</text>
+<path class="thin" d="M190 34v-10H480v10"/><text x="335" y="16" text-anchor="middle" class="sm">one declaration</text><text x="560" y="76">for every element</text><text x="560" y="96">with class notice</text></svg><figcaption>The parts of one CSS rule. A rule may hold many declarations, each ending with a semicolon.</figcaption></figure>
+<p>You can add CSS in three places: in a separate file with <code>&lt;link&gt;</code> (<b>external</b>), in a <code>&lt;style&gt;</code> element in the page (<b>internal</b>), or in a <code>style</code> attribute (<b>inline</b>). External is best, because one file can style the whole site and the browser can cache it.</p>
+<table><thead><tr><th>Selector</th><th>Selects</th></tr></thead><tbody>
+<tr><th>p</th><td>every p element</td></tr>
+<tr><th>.note</th><td>elements with class="note"</td></tr>
+<tr><th>#fees</th><td>the element with id="fees"</td></tr>
+<tr><th>nav a</th><td>every a at any depth inside a nav</td></tr>
+<tr><th>ul > li</th><td>li that is a direct child of a ul</td></tr>
+<tr><th>input[type="email"]</th><td>inputs whose type is email</td></tr>
+<tr><th>li:nth-child(odd)</th><td>1st, 3rd, 5th child, and so on</td></tr>
+<tr><th>p::first-line</th><td>the first line of every paragraph</td></tr></tbody></table>
+<p>The last kinds were made much richer in CSS3. A <b>pseudo-class</b> such as <code>:hover</code> or <code>:nth-child()</code> selects by state or position. A <b>pseudo-element</b> such as <code>::before</code> selects a part of an element.</p>
+</topic>
+
+<topic title="Cascade and specificity: who wins?">
+<p class="lead">Your mother says "sleep at 10", your teacher says "study till 11". Which rule do you follow? When CSS rules disagree, the browser has a clear method to decide.</p>
+<p>This method is the <b>cascade</b>. For normal rules written by the page author, it compares them in this order:</p>
+<ol><li><b>Importance:</b> a declaration with <code>!important</code> beats a normal one.</li><li><b>Specificity:</b> the more exact selector wins.</li><li><b>Order:</b> if they are still equal, the last rule wins.</li></ol>
+<p><b>Specificity</b> is three counts: (number of ids, number of classes, number of elements). Attribute selectors and pseudo-classes count as classes. Pseudo-elements count as elements. An inline style beats all selectors.</p>
+<p>Take this HTML and four rules that all match the paragraph:</p>
+<pre><code>&lt;div class="box"&gt;&lt;p id="fees" class="note"&gt;Pay by Friday&lt;/p&gt;&lt;/div&gt;
+
+p          { color: black; }
+.note      { color: blue;  }
+div.box p  { color: green; }
+#fees      { color: red;   }</code></pre>
+<table class="cells"><thead><tr><th>Selector</th><th>Ids</th><th>Classes</th><th>Elements</th></tr></thead><tbody>
+<tr><td>p</td><td>0</td><td>0</td><td>1</td></tr><tr><td>.note</td><td>0</td><td>1</td><td>0</td></tr><tr><td>div.box p</td><td>0</td><td>1</td><td>2</td></tr><tr><td>#fees</td><td class="a">1</td><td>0</td><td>0</td></tr></tbody></table>
+<p>Compare from left to right. Only <code>#fees</code> has an id, so the text is <b>red</b>. Without that rule, <code>.note</code> and <code>div.box p</code> are equal in classes, but the second has more elements, so the text would be <b>green</b>.</p>
+<box type="mistake"><p>Do not add the counts into one number. Eleven classes (0,11,0) still lose to one id (1,0,0). Compare the first column first, and go to the next one only if they are equal.</p></box>
+<check><q>What is the specificity of <code>nav ul li.active a:hover</code>?</q><a>Ids 0. Classes 2: .active and :hover. Elements 4: nav, ul, li and a. So it is (0,2,4).</a></check>
+</topic>
+
+<topic title="The box model">
+<p class="lead">Think of a photo in a frame on a wall. There is the photo, the space around it, the frame, and the gap to the next frame. Every HTML element is a box with the same four parts.</p>
+<figure><svg class="dia" viewBox="0 0 720 290" role="img" aria-label="Content inside padding inside border inside margin">
+<rect class="dash" x="20" y="10" width="420" height="270" rx="6"/><rect class="c1" x="60" y="44" width="340" height="202" rx="6"/><rect class="c2" x="82" y="64" width="296" height="162" rx="4"/><rect class="c0" x="130" y="102" width="200" height="86" rx="4"/>
+<text x="230" y="32" text-anchor="middle">margin 10</text><text x="230" y="90" text-anchor="middle" class="ong">padding 20</text><text x="230" y="150" text-anchor="middle" class="b ong">content 200</text>
+<path class="thin" d="M392 146H480"/><text x="488" y="151">border 5</text>
+<text x="488" y="60" class="b">Width of the visible box</text><text x="488" y="84" class="sm">5 + 20 + 200 + 20 + 5 = 250</text>
+<text x="488" y="220" class="b">Space it takes</text><text x="488" y="244" class="sm">10 + 250 + 10 = 270</text></svg><figcaption>The box model from inside to outside: content, padding, border, margin. All sizes are in pixels.</figcaption></figure>
+<ul><li><b>Content:</b> the text or picture.</li><li><b>Padding:</b> space inside the border. It has the background of the box.</li><li><b>Border:</b> the line around the box.</li><li><b>Margin:</b> empty space outside the border. It is always transparent.</li></ul>
+<p>By default, <code>width</code> means only the content. This surprises many beginners. If you write <code>box-sizing: border-box</code>, then <code>width</code> includes content, padding and border. With <code>width: 200px</code> the visible box is then exactly 200 pixels wide.</p>
+<box type="trick"><p>From inside to outside: <b>C</b>ontent, <b>P</b>adding, <b>B</b>order, <b>M</b>argin. "<b>C</b>ats <b>P</b>refer <b>B</b>uffalo <b>M</b>ilk".</p></box>
+<check><q>A box has width 300px, padding 15px and border 2px on every side. How wide is the visible box?</q><a>300 + 2 x 15 + 2 x 2 = 334 pixels.</a></check>
+</topic>
+
+<topic title="Flexbox, grid and media queries">
+<p class="lead">Placing things in a line is one problem. Placing things in rows and columns together is another. CSS3 has one tool for each.</p>
+<figure><svg class="dia" viewBox="0 0 720 262" role="img" aria-label="Flexbox places items along one line, grid places items in rows and columns">
+<text x="165" y="22" text-anchor="middle" class="b">Flexbox: one direction</text><text x="550" y="22" text-anchor="middle" class="b">Grid: rows and columns</text>
+<rect class="fill" x="10" y="38" width="310" height="66" rx="10"/><rect class="c0" x="20" y="48" width="90" height="46" rx="10"/><text x="65" y="76" text-anchor="middle" class="b ong">A</text><rect class="c1" x="120" y="48" width="90" height="46" rx="10"/><text x="165" y="76" text-anchor="middle" class="b ong">B</text><rect class="c2" x="220" y="48" width="90" height="46" rx="10"/><text x="265" y="76" text-anchor="middle" class="b ong">C</text><path class="line" d="M14 128H316M308 120l8 8-8 8"/><text x="165" y="152" text-anchor="middle" class="sm">main axis</text>
+<rect class="fill" x="390" y="38" width="320" height="208" rx="10"/><rect class="c0" x="400" y="48" width="300" height="40" rx="10"/><text x="550" y="73" text-anchor="middle" class="b ong">header</text><rect class="c1" x="400" y="96" width="90" height="92" rx="10"/><text x="445" y="147" text-anchor="middle" class="b ong">menu</text><rect class="c2" x="498" y="96" width="202" height="92" rx="10"/><text x="599" y="147" text-anchor="middle" class="b ong">content</text><rect class="c3" x="400" y="196" width="300" height="40" rx="10"/><text x="550" y="221" text-anchor="middle" class="b ong">footer</text></svg><figcaption>Use flexbox for a menu bar or a row of cards. Use grid for the plan of a whole page.</figcaption></figure>
+<pre><code>.menu { display: flex; justify-content: space-between; }
+
+.page {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .page { grid-template-columns: 1fr; }
+}</code></pre>
+<p>In flexbox, <code>justify-content</code> places items along the main axis and <code>align-items</code> places them across it. In grid, <code>1fr</code> means one share of the free space. Here the menu column is 200 pixels and the content takes the rest.</p>
+<p>The last part is a <b>media query</b>. Its rules work only when the condition is true. On a screen up to 600 pixels wide, the page has one column. A design that changes with the screen size is called <b>responsive</b>.</p>
+<p>CSS3 is not one big document. It is divided into <b>modules</b>, and each one develops separately. Other well-known features are rounded corners (<code>border-radius</code>), shadows, gradients, transitions, animations and web fonts.</p>
+<box type="exam"><p><b>CSS3</b> is the third level of Cascading Style Sheets. It is divided into modules, such as selectors, flexbox, grid, media queries, transitions and animations. It separates presentation from HTML structure.</p></box>
+<check><q>You want five photos in one row on a laptop and in one column on a phone. Which two features help?</q><a>Flexbox (or grid) for the row, and a media query that changes it to one column on narrow screens.</a></check>
+</topic>
+
+<topic title="XML: one syntax, many languages" covers="XML languages and applications">
+<p class="lead">HTML has tags for headings and links, but none for medicine, recipes or bank payments. With <b>XML</b>, the <b>eXtensible Markup Language</b>, you make your own tags.</p>
+<p>XML has no ready tags. It only gives the rules of writing: how to open and close a tag, and how to add an attribute. A group that agrees on a set of tags has made an <b>XML language</b>, also called an XML application. Here is part of an RSS file, which lists news for other programs to read:</p>
+<pre><code>&lt;rss version="2.0"&gt;
+  &lt;channel&gt;
+    &lt;title&gt;Department news&lt;/title&gt;
+    &lt;link&gt;https://www.example.com/news&lt;/link&gt;
+    &lt;description&gt;Notices for students&lt;/description&gt;
+    &lt;item&gt;
+      &lt;title&gt;Date sheet announced&lt;/title&gt;
+      &lt;link&gt;https://www.example.com/news/12&lt;/link&gt;
+    &lt;/item&gt;
+  &lt;/channel&gt;
+&lt;/rss&gt;</code></pre>
+<p>You can read it without any manual. A program can read it too, because the data has names.</p>
+<table><thead><tr><th>Group</th><th>Language</th><th>Used for</th></tr></thead><tbody>
+<tr><th rowspan="2">Pages</th><td>XHTML</td><td>Web pages with XML rules</td></tr><tr><td>WML</td><td>Pages for old mobile phones</td></tr>
+<tr><th rowspan="3">Special content</th><td>SVG</td><td>Drawings made of shapes</td></tr><tr><td>MathML</td><td>Mathematical formulas</td></tr><tr><td>SMIL</td><td>Timed multimedia shows</td></tr>
+<tr><th rowspan="2">Services</th><td>SOAP</td><td>Messages between programs</td></tr><tr><td>WSDL</td><td>Description of a web service</td></tr>
+<tr><th rowspan="2">Data and style</th><td>RSS</td><td>News lists</td></tr><tr><td>XSL</td><td>Changing and formatting XML</td></tr></tbody></table>
+<p>Because all of them share one syntax, one <b>XML parser</b> can read any of them. This is the great advantage of XML.</p>
+<box type="example"><p>A university, a bank and a hostel office use different software. If they agree on XML tags such as &lt;student&gt; and &lt;fee&gt;, each program can read the files of the others, even if they are written in different programming languages.</p></box>
+<check><q>Is SVG an alternative to XML?</q><a>No. SVG is a language written with XML rules. XML is the syntax, and SVG is one use of it.</a></check>
+</topic>
+
+<topic title="CSS and XML together">
+<p class="lead">A browser knows how to show an HTML heading. It does not know how to show your own tag. Someone has to tell it.</p>
+<p>There are two ways. You can connect a CSS file, which gives a style to each tag. Or you can use <b>XSLT</b>, which changes the XML into HTML. The first way only changes the look. The second way can also change the order and add new text. You will write an XSLT example in week 10.</p>
+<figure><ol class="flow"><li><b>XML</b><span>the data with your own tags</span></li><li><b>CSS or XSLT</b><span>rules for how to show it</span></li><li><b>Screen</b><span>the user sees a normal page</span></li></ol><figcaption>Data and look are kept apart. The same XML can feed a web page, a phone and a printed report.</figcaption></figure>
+</topic>
+
+<recap><li>A CSS rule is a selector plus declarations of property and value.</li><li>CSS can be external, internal or inline. External is best for a whole site.</li><li>The cascade decides by importance, then specificity, then order.</li><li>Specificity is (ids, classes, elements), compared from left to right.</li><li>Box model: content, padding, border, margin. By default width covers only the content.</li><li>Flexbox works in one direction. Grid works with rows and columns. Media queries make a page responsive.</li><li>XML gives syntax only. XHTML, WML, SVG, SOAP and RSS are languages made with it.</li></recap>
+
+<mcq><q>Which selector selects all elements with class="note"?</q><a>.note</a><a>#note</a><a>note</a><a>*note</a><why>A dot means class. A hash sign means id.</why></mcq>
+<mcq><q>What is the correct order of the box model from inside to outside?</q><a>content, padding, border, margin</a><a>content, border, padding, margin</a><a>content, margin, border, padding</a><a>padding, content, margin, border</a><why>Padding is inside the border and margin is outside it.</why></mcq>
+<mcq><q>Which selector has the highest specificity?</q><a>#menu</a><a>ul li a.active</a><a>.menu .item .link</a><a>nav ul li a</a><why>One id (1,0,0) beats any number of classes or elements.</why></mcq>
+<mcq><q>A box has width 100px, padding 10px and border 5px on each side, with default box-sizing. How wide is the visible box?</q><a>130px</a><a>100px</a><a>115px</a><a>120px</a><why>100 + 20 + 10 = 130. The default width covers only the content.</why></mcq>
+<mcq><q>Which CSS3 feature changes the layout when the screen is narrow?</q><a>Media queries</a><a>Pseudo-elements</a><a>Transitions</a><a>Web fonts</a><why>A media query applies its rules only when a condition, such as max-width, is true.</why></mcq>
+<mcq><q>What does XML itself provide?</q><a>Rules for writing tags that you define yourself</a><a>A fixed set of tags for showing web pages</a><a>A set of colours and fonts for documents</a><a>A program that stores data in tables</a><why>XML is a meta-language. The tags come from the person or group that uses it.</why></mcq>
+
+<short marks="3"><q>Name the three ways to add CSS to a page. Which is best for a large site and why?</q><p>The three ways are external (a separate file joined with a link element), internal (a style element in the page) and inline (a style attribute on an element). External is best, because one file controls all pages, changes are made once, and browsers can cache the file.</p></short>
+<short marks="3"><q>What is specificity? Calculate it for #top .menu li.</q><p>Specificity is a value that decides which CSS rule wins when several rules set the same property on an element. It is written as (ids, classes, elements). For #top .menu li there is one id, one class and one element, so it is (1,1,1).</p></short>
+<short marks="4"><q>Explain the CSS box model. Find the total space taken by a box with width 150px, padding 10px, border 1px and margin 20px on each side.</q><p>Every element is a box with content, padding, border and margin, from inside to outside. The visible width is 150 + 2 x 10 + 2 x 1 = 172 px. With margins, the total horizontal space is 172 + 2 x 20 = 212 px.</p></short>
+<short marks="2"><q>Differentiate between flexbox and grid.</q><p>Flexbox places items in one direction, a row or a column, and suits menus and groups of cards. Grid places items in rows and columns at the same time, and suits the layout of a whole page.</p></short>
+<short marks="3"><q>Name any six XML-based languages and the use of each.</q><p>XHTML is for web pages, WML for old mobile pages, SVG for vector drawings, MathML for formulas, SOAP for messages between programs, and RSS for lists of news.</p></short>
+
+<long marks="10"><q>Explain the CSS cascade and specificity with an example. Also describe four new features of CSS3.</q><plan><li>Define the cascade and list its three tests in order.</li><li>Explain how specificity is counted.</li><li>Work out one example in a table.</li><li>Describe four CSS3 features, with a line of code for each.</li></plan>
+<p>When several rules set the same property on one element, the cascade decides which one is used. For author rules, it checks importance first, then specificity, then source order. The last rule wins only if all else is equal.</p><p>Specificity is written as (ids, classes, elements). Classes, attribute selectors and pseudo-classes go in the second place. Elements and pseudo-elements go in the third. The values are compared from left to right.</p><p>Example: a paragraph has id="fees" and class="note".</p><table><thead><tr><th>Rule</th><th>Specificity</th><th>Result</th></tr></thead><tbody><tr><th>p { color: black }</th><td>(0,0,1)</td><td>loses</td></tr><tr><th>.note { color: blue }</th><td>(0,1,0)</td><td>loses</td></tr><tr><th>#fees { color: red }</th><td>(1,0,0)</td><td>wins, the text is red</td></tr></tbody></table><p>Four features of CSS3:</p><ul><li><b>Flexbox</b> places items in one direction: <code>display: flex</code>.</li><li><b>Grid</b> places items in rows and columns: <code>display: grid</code>.</li><li><b>Media queries</b> give rules for a screen size: <code>@media (max-width: 600px)</code>.</li><li><b>Transitions</b> change a value smoothly: <code>transition: color 0.3s</code>.</li></ul><p>CSS3 is divided into modules, so browsers can add each feature separately.</p></long>
+
+<card><q>Selector</q><a>The part of a CSS rule that says which elements it applies to.</a></card>
+<card><q>Cascade</q><a>The method for choosing between rules: importance, specificity, then order.</a></card>
+<card><q>Specificity</q><a>Three counts (ids, classes, elements), compared from left to right.</a></card>
+<card><q>Box model</q><a>Content, padding, border and margin, from inside to outside.</a></card>
+<card><q>box-sizing: border-box</q><a>Makes width include content, padding and border.</a></card>
+<card><q>Flexbox</q><a>Layout in one direction, a row or a column.</a></card>
+<card><q>Grid</q><a>Layout in rows and columns together.</a></card>
+<card><q>Media query</q><a>CSS rules that work only when a condition such as screen width is true.</a></card>
+<card><q>XML</q><a>eXtensible Markup Language: syntax rules for tags that you define.</a></card>
+<card><q>SVG</q><a>An XML language for drawings made of shapes.</a></card>

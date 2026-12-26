@@ -1,0 +1,150 @@
+<title>Windows Mobile, Eclipse and fragments</title>
+<bigidea>Windows Mobile and Eclipse are the older platform and tool in this course, and you should know their place in history. Fragments are still used today: they are reusable pieces of a screen with their own lifecycle.</bigidea>
+<before>In week 1 you listed platforms and IDEs. In week 3 you learned the activity lifecycle. A fragment has the same callbacks, plus a few more.</before>
+<goals><li>describe Windows Mobile and how apps were written for it</li><li>explain what Eclipse with ADT did and what replaced it</li><li>say what a fragment is and why it is useful</li><li>list the fragment lifecycle callbacks in order</li><li>add a fragment in XML and in code</li></goals>
+
+<topic title="Windows Mobile and what became of it" covers="Application development with Windows Mobile">
+<p class="lead">Before the iPhone, many business people carried a small device with a pen and a tiny Start menu. It looked like a small Windows PC. That system was Windows Mobile.</p>
+<p><b>Windows Mobile</b> was Microsoft's operating system for smartphones and pocket computers. It was built on <b>Windows CE</b>, a small version of Windows for devices with little memory. Users often worked with a pen, called a stylus, on a resistive touch screen.</p>
+<figure><svg class="dia" viewBox="0 0 720 164" role="img" aria-label="Timeline of Microsoft mobile systems from Pocket PC to Windows 10 Mobile">
+<path class="line" d="M40 90h650m-8-7 8 7-8 7"/>
+<circle class="solid" cx="100" cy="90" r="9"/><circle class="solid" cx="265" cy="90" r="9"/><circle class="solid" cx="430" cy="90" r="9"/><circle class="solid" cx="595" cy="90" r="9"/>
+<text x="100" y="62" text-anchor="middle" class="b">2000</text><text x="265" y="62" text-anchor="middle" class="b">2003 to 2010</text><text x="430" y="62" text-anchor="middle" class="b">2010</text><text x="595" y="62" text-anchor="middle" class="b">2015</text>
+<text x="100" y="124" text-anchor="middle">Pocket PC</text><text x="100" y="146" text-anchor="middle" class="sm">on Windows CE</text>
+<text x="265" y="124" text-anchor="middle">Windows Mobile</text><text x="265" y="146" text-anchor="middle" class="sm">up to version 6.5</text>
+<text x="430" y="124" text-anchor="middle">Windows Phone 7</text><text x="430" y="146" text-anchor="middle" class="sm">new design, tiles</text>
+<text x="595" y="124" text-anchor="middle">Windows 10 Mobile</text><text x="595" y="146" text-anchor="middle" class="sm">support ended by 2020</text>
+<text x="360" y="24" text-anchor="middle" class="sm">Old Windows Mobile apps did not run on Windows Phone 7</text></svg><figcaption>Windows Phone was a new start, not an update. Developers had to write their apps again.</figcaption></figure>
+<p>The line has ended. Too few apps and users came to it, while Android and iOS grew. No new apps are made for it today, but exam papers still ask how it worked.</p>
+<h3>How an app was developed</h3>
+<ul><li><b>Managed code:</b> C# or Visual Basic .NET on the <b>.NET Compact Framework</b>, a small version of .NET for devices. Most business apps used it.</li><li><b>Native code:</b> C++ with the Windows CE functions, for speed and drivers.</li><li><b>Tool:</b> Visual Studio with the Windows Mobile SDK and a device emulator.</li></ul>
+<figure><ol class="flow"><li><b>Create</b><span>a Smart Device project in Visual Studio</span></li><li><b>Design</b><span>drag controls onto a form</span></li><li><b>Code</b><span>write C# for each event</span></li><li><b>Test</b><span>on the emulator or a device by ActiveSync</span></li><li><b>Deploy</b><span>as a CAB file</span></li></ol><figcaption>The steps to build a Windows Mobile app. A CAB file did the job that an APK does in Android.</figcaption></figure>
+<pre><code>private void btnGreet_Click(object sender, EventArgs e)
+{
+    MessageBox.Show("Salam, " + txtName.Text);
+}</code></pre>
+<p>Compare this with Android. Both wait for an event, here a tap on a button, and then run your method.</p>
+<box type="exam"><p><b>Windows Mobile</b> was a Microsoft mobile operating system based on Windows CE. Apps were written in C# or Visual Basic .NET with the .NET Compact Framework, or in C++, using Visual Studio. It was replaced by Windows Phone in 2010 and is now discontinued.</p></box>
+<check><q>Why did a Windows Mobile 6.5 app not run on Windows Phone 7?</q><a>Windows Phone 7 was a new platform with a different way to build apps. It was not an update of Windows Mobile.</a></check>
+</topic>
+
+<topic title="Eclipse with ADT" covers="Eclipse">
+<p class="lead">An IDE is a workshop where all tools hang on one wall. Eclipse was the first official workshop for Android.</p>
+<p><b>Eclipse</b> is a free, open source IDE written mainly in Java. Its strength is <b>plugins</b>: small packages that add support for a language or a platform. Google's plugin for it was <b>ADT</b>, the Android Development Tools.</p>
+<p>ADT added a new project wizard, a visual layout editor, the emulator manager, a debugger and an export tool for signed APK files.</p>
+<p>Three Eclipse words are useful:</p>
+<ul><li><b>Workspace:</b> the folder that holds all your projects.</li><li><b>View:</b> one panel, such as Package Explorer or Console.</li><li><b>Perspective:</b> a set of views for one task, such as the Java or the Debug perspective.</li></ul>
+<table><thead><tr><th></th><th>Eclipse with ADT</th><th>Android Studio</th></tr></thead><tbody>
+<tr><th>Based on</th><td>Eclipse and a plugin</td><td>IntelliJ IDEA</td></tr>
+<tr><th>Build tool</th><td>Ant</td><td>Gradle</td></tr>
+<tr><th>Manifest place</th><td>Project root</td><td><code>src/main</code></td></tr>
+<tr><th>Kotlin and new tools</th><td>No</td><td>Yes</td></tr>
+<tr><th>Status</th><td>Google ended support</td><td>Official IDE</td></tr></tbody></table>
+<p>Android Studio 1.0 came out in December 2014, and Google then ended its work on ADT. So write about Eclipse in the past tense for Android. Eclipse itself is alive and still used for Java.</p>
+<box type="mistake"><p>Do not write that "Eclipse is dead" or that "Eclipse is an Android SDK". Eclipse is a general IDE that still exists. Only the ADT plugin for Android has ended.</p></box>
+</topic>
+
+<topic title="Fragments: why they exist" covers="Fragments">
+<p class="lead">Open an e-mail app on a phone. You see the list, and one tap opens the message on a new screen. Open it on a tablet, and you see both side by side. Nobody wants to write these two parts twice.</p>
+<p>A <b>fragment</b> is a reusable part of a screen. It has its own layout, its own code and its own lifecycle. It cannot stand alone. It always lives inside an activity, called its <b>host</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="On a phone the list and the detail fragment appear on two screens, on a tablet side by side">
+<text x="150" y="22" text-anchor="middle" class="b">Phone: one at a time</text>
+<rect class="box" x="30" y="40" width="100" height="180" rx="14"/><rect class="c0" x="40" y="54" width="80" height="152" rx="6"/><text x="80" y="136" text-anchor="middle" class="ong">List</text>
+<path class="line" d="M138 130h34m-8-7 8 7-8 7"/><text x="155" y="112" text-anchor="middle" class="sm">tap</text>
+<rect class="box" x="180" y="40" width="100" height="180" rx="14"/><rect class="c1" x="190" y="54" width="80" height="152" rx="6"/><text x="230" y="136" text-anchor="middle" class="ong">Detail</text>
+<text x="155" y="250" text-anchor="middle" class="sm">detail replaces the list</text>
+<text x="535" y="22" text-anchor="middle" class="b">Tablet: both together</text>
+<rect class="box" x="370" y="40" width="330" height="180" rx="14"/><rect class="c0" x="382" y="54" width="110" height="152" rx="6"/><text x="437" y="136" text-anchor="middle" class="ong">List</text><rect class="c1" x="502" y="54" width="186" height="152" rx="6"/><text x="595" y="136" text-anchor="middle" class="ong">Detail</text>
+<text x="535" y="250" text-anchor="middle" class="sm">one activity, two fragments</text></svg><figcaption>The same two fragments in two arrangements. This is the main reason why fragments were added in Android 3.0 for tablets.</figcaption></figure>
+<ul><li><b>Reuse:</b> one fragment serves several activities.</li><li><b>Flexible layout:</b> show one or two parts according to screen size.</li><li><b>Change at run time:</b> add, remove or replace a part while the activity stays open.</li></ul>
+<box type="example"><p>A bank app has a bottom bar with Home, Cards and Profile. The bar stays still, and only the middle part changes. Each middle part is a fragment inside one activity.</p></box>
+<check><q>Can a fragment be opened directly from the launcher, without any activity?</q><a>No. A fragment must be hosted by an activity. The launcher opens the activity, and the activity shows the fragment.</a></check>
+</topic>
+
+<topic title="The fragment lifecycle">
+<p class="lead">A tenant follows the rules of the building and also has his own steps: getting the key, bringing furniture in, taking it out, giving the key back. A fragment follows its host activity, with extra steps for joining it and for its view.</p>
+<figure><svg class="dia" viewBox="0 0 720 390" role="img" aria-label="Fragment callbacks on the way up on the left and on the way down on the right, each paired">
+<text x="205" y="22" text-anchor="middle" class="b">Coming in</text><text x="515" y="22" text-anchor="middle" class="b">Going out</text>
+<rect class="c0" x="110" y="36" width="190" height="40" rx="8"/><text x="205" y="62" text-anchor="middle" class="ong">onAttach</text>
+<rect class="c0" x="110" y="94" width="190" height="40" rx="8"/><text x="205" y="120" text-anchor="middle" class="ong">onCreate</text>
+<rect class="c2" x="110" y="152" width="190" height="56" rx="8"/><text x="205" y="176" text-anchor="middle" class="ong">onCreateView</text><text x="205" y="198" text-anchor="middle" class="ong">onViewCreated</text>
+<rect class="c1" x="110" y="226" width="190" height="40" rx="8"/><text x="205" y="252" text-anchor="middle" class="ong">onStart</text>
+<rect class="c1" x="110" y="284" width="190" height="40" rx="8"/><text x="205" y="310" text-anchor="middle" class="ong">onResume</text>
+<rect class="c0" x="420" y="36" width="190" height="40" rx="8"/><text x="515" y="62" text-anchor="middle" class="ong">onDetach</text>
+<rect class="c0" x="420" y="94" width="190" height="40" rx="8"/><text x="515" y="120" text-anchor="middle" class="ong">onDestroy</text>
+<rect class="c2" x="420" y="152" width="190" height="56" rx="8"/><text x="515" y="186" text-anchor="middle" class="ong">onDestroyView</text>
+<rect class="c1" x="420" y="226" width="190" height="40" rx="8"/><text x="515" y="252" text-anchor="middle" class="ong">onStop</text>
+<rect class="c1" x="420" y="284" width="190" height="40" rx="8"/><text x="515" y="310" text-anchor="middle" class="ong">onPause</text>
+<path class="line" d="M205 78v14m-5-6 5 6 5-6M205 136v14m-5-6 5 6 5-6M205 210v14m-5-6 5 6 5-6M205 268v14m-5-6 5 6 5-6"/>
+<path class="line" d="M515 92V78m-5 6 5-6 5 6M515 150v-14m-5 6 5-6 5 6M515 224v-14m-5 6 5-6 5 6M515 282v-14m-5 6 5-6 5 6"/>
+<path class="line" d="M205 326v36h310v-36m-7 8 7-8 7 8"/><text x="360" y="352" text-anchor="middle" class="b">fragment is running</text>
+<path class="dash" d="M306 56h108M306 114h108M306 180h108M306 246h108M306 304h108"/><text x="360" y="172" text-anchor="middle" class="sm">pairs</text></svg><figcaption>Go down the left side, then up the right side. Each dashed line joins a step with the step that undoes it.</figcaption></figure>
+<ul><li><b>onAttach:</b> the fragment joins its activity.</li><li><b>onCreate:</b> set up data that does not need the view.</li><li><b>onCreateView:</b> build and return the layout. <b>onViewCreated:</b> find the views and set listeners.</li><li><b>onDestroyView:</b> the layout is removed, but the fragment object may live on.</li><li><b>onDetach:</b> the link to the activity ends.</li></ul>
+<p>Old books also list <code>onActivityCreated()</code> after <code>onCreateView()</code>. It is deprecated now, and its work belongs in <code>onViewCreated()</code>.</p>
+<box type="trick"><p>Take the activity callbacks you already know. Then add the extra ones around them: <b>Attach</b> and <b>Detach</b> to the activity on the outside, <b>CreateView</b> and <b>DestroyView</b> on the inside.</p></box>
+<check><q>Which fragment callback returns the layout, and which one removes it?</q><a>onCreateView returns the layout. onDestroyView is called when the layout is removed.</a></check>
+</topic>
+
+<topic title="Adding a fragment">
+<p class="lead">First you write the fragment class. Then you put it into an activity, either fixed in XML or by code while the app runs.</p>
+<pre><code>public class DetailFragment extends Fragment {
+  @Override
+  public View onCreateView(@NonNull LayoutInflater inflater,
+      ViewGroup container, Bundle state) {
+    return inflater.inflate(
+        R.layout.fragment_detail, container, false);
+  }
+}</code></pre>
+<p><b>Inflate</b> means to turn an XML layout into real view objects. The last argument is <code>false</code> because the system itself will attach the view to its container.</p>
+<p><b>Static way.</b> Name the fragment in the activity's layout with a <code>FragmentContainerView</code> and the attribute <code>android:name</code>. It is always there.</p>
+<pre><code>&lt;androidx.fragment.app.FragmentContainerView
+    android:id="@+id/container"
+    android:name="pk.example.DetailFragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" /&gt;</code></pre>
+<p><b>Dynamic way.</b> Use a <b>fragment transaction</b>, which is a group of changes done together:</p>
+<pre><code>getSupportFragmentManager()
+    .beginTransaction()
+    .replace(R.id.container, new DetailFragment())
+    .addToBackStack(null)
+    .commit();</code></pre>
+<p><code>add()</code> puts a fragment on top of what is there. <code>replace()</code> removes the old one first. <code>remove()</code> takes a fragment away. Nothing happens until you call <code>commit()</code>. This is a common reason for an empty screen.</p>
+<p>Without <code>addToBackStack()</code>, the Back button leaves the activity instead of returning to the earlier fragment. Two fragments should not call each other directly. They share data through the host activity or a shared ViewModel.</p>
+</topic>
+
+<recap><li>Windows Mobile was based on Windows CE and used C# with the .NET Compact Framework in Visual Studio.</li><li>Windows Phone replaced it in 2010. The whole line has ended.</li><li>Eclipse with the ADT plugin was the first official Android IDE. Android Studio with Gradle replaced it.</li><li>A fragment is a reusable part of a screen that lives inside an activity.</li><li>Order in: onAttach, onCreate, onCreateView, onViewCreated, onStart, onResume.</li><li>Order out: onPause, onStop, onDestroyView, onDestroy, onDetach.</li><li>A transaction adds, removes or replaces fragments. addToBackStack makes Back undo it.</li></recap>
+
+<mcq><q>Windows Mobile was built on which system?</q><a>Windows CE</a><a>Windows NT</a><a>Linux</a><a>Darwin</a><why>Windows CE was a small Windows for devices with little memory.</why></mcq>
+<mcq><q>What was ADT?</q><a>A plugin that added Android tools to Eclipse</a><a>A version of the Android system</a><a>A database inside Android</a><a>A build tool used by Android Studio</a><why>ADT means Android Development Tools. Android Studio uses Gradle as its build tool.</why></mcq>
+<mcq><q>Which callback is the first in the fragment lifecycle?</q><a>onAttach</a><a>onCreate</a><a>onCreateView</a><a>onStart</a><why>The fragment must first be joined to its activity.</why></mcq>
+<mcq><q>Where does a fragment normally build its layout?</q><a>onCreateView</a><a>onAttach</a><a>onResume</a><a>onDestroyView</a><why>onCreateView inflates the XML file and returns the view.</why></mcq>
+<mcq><q>A user opens a detail fragment by replace() and presses Back. The app closes instead of showing the list. What was forgotten?</q><a>addToBackStack()</a><a>beginTransaction()</a><a>onDetach()</a><a>setContentView()</a><why>Without it, the transaction is not remembered, so Back acts on the whole activity.</why></mcq>
+<mcq><q>Which statement about fragments is correct?</q><a>One activity can hold several fragments</a><a>A fragment runs without an activity</a><a>A fragment has no lifecycle of its own</a><a>A fragment can be used in one activity only</a><why>Hosting several fragments is the usual tablet layout. The other three statements are false.</why></mcq>
+
+<short marks="3"><q>Write a short note on Windows Mobile.</q><p>Windows Mobile was Microsoft's operating system for smartphones and pocket devices, based on Windows CE. Apps were written in C# or Visual Basic .NET with the .NET Compact Framework, or in C++, using Visual Studio. Windows Phone replaced it in 2010, and the platform is now discontinued.</p></short>
+<short marks="3"><q>What is Eclipse? Why is it not used for Android now?</q><p>Eclipse is a free, open source IDE that is extended by plugins. With the ADT plugin it was the first official Android IDE. Google then released Android Studio, which has the Gradle build system and better tools, and ended support for ADT.</p></short>
+<short marks="2"><q>Define a fragment.</q><p>A fragment is a reusable part of an activity's user interface, with its own layout, code and lifecycle. It must be hosted by an activity.</p></short>
+<short marks="4"><q>Differentiate between an activity and a fragment.</q><p>An activity is a full app component that shows a screen, is declared in the manifest and can be started by an intent. A fragment is a part of a screen, is not declared in the manifest and cannot run without a host activity. A fragment also has extra callbacks such as onAttach, onCreateView, onDestroyView and onDetach. One activity can hold many fragments.</p></short>
+<short marks="3"><q>What is a fragment transaction?</q><p>It is a group of fragment changes, such as add, remove or replace, carried out together through the FragmentManager. It starts with beginTransaction() and ends with commit(). Calling addToBackStack() lets the user undo it with the Back button.</p></short>
+
+<long marks="10"><q>What are fragments? Explain their advantages and lifecycle, and show how to add one at run time.</q><plan><li>Define a fragment and its host.</li><li>Give three advantages, with the phone and tablet example.</li><li>List the callbacks in order, with one line for each.</li><li>Write a fragment transaction and explain addToBackStack.</li></plan>
+<p>A fragment is a reusable part of a user interface with its own layout and lifecycle. It always lives inside a host activity.</p>
+<p><b>Advantages.</b> Fragments can be reused in several activities. They allow flexible layouts: a tablet shows list and detail side by side, while a phone shows one at a time. They can be added, removed or replaced while the activity is running.</p>
+<p><b>Lifecycle.</b></p><table><thead><tr><th>Coming in</th><th>Going out</th></tr></thead><tbody><tr><td>onAttach: joins the activity</td><td>onPause: loses focus</td></tr><tr><td>onCreate: sets up data</td><td>onStop: not visible</td></tr><tr><td>onCreateView: builds the layout</td><td>onDestroyView: layout removed</td></tr><tr><td>onViewCreated: sets up the views</td><td>onDestroy: final clean-up</td></tr><tr><td>onStart, onResume: visible, then usable</td><td>onDetach: leaves the activity</td></tr></tbody></table>
+<p><b>Adding at run time.</b></p><pre><code>getSupportFragmentManager()
+    .beginTransaction()
+    .replace(R.id.container, new DetailFragment())
+    .addToBackStack(null)
+    .commit();</code></pre>
+<p>The code replaces whatever is in the container with a new DetailFragment. Because of addToBackStack, the Back button brings the earlier fragment back.</p></long>
+
+<card><q>Windows Mobile</q><a>Microsoft's old mobile system based on Windows CE, now discontinued.</a></card>
+<card><q>.NET Compact Framework</q><a>A small .NET for devices, used with C# or Visual Basic on Windows Mobile.</a></card>
+<card><q>Eclipse</q><a>An open source IDE extended by plugins.</a></card>
+<card><q>ADT</q><a>Android Development Tools, the old Android plugin for Eclipse.</a></card>
+<card><q>Gradle</q><a>The build tool used by Android Studio.</a></card>
+<card><q>Fragment</q><a>A reusable part of a screen, hosted by an activity.</a></card>
+<card><q>Fragment transaction</q><a>A group of add, remove or replace changes committed together.</a></card>
+<card><q>addToBackStack</q><a>Lets the Back button undo a fragment transaction.</a></card>
+<card><q>Inflate</q><a>To turn an XML layout into view objects.</a></card>
+<card><q>Extra fragment callbacks</q><a>onAttach, onCreateView, onViewCreated, onDestroyView, onDetach.</a></card>

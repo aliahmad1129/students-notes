@@ -1,0 +1,221 @@
+<title>Computer function, buses and memory chips</title>
+<bigidea>A computer runs a program by repeating fetch and execute. Buses carry the traffic between the parts, and semiconductor chips hold the bits. This week looks at all three from close.</bigidea>
+<before>Week 5 followed one instruction inside the CPU. Week 2 told you that main memory is DRAM and cache is SRAM. Now you see the whole computer at work, and you go inside the memory chips.</before>
+<goals>
+<li>trace a short program through fetch and execute</li>
+<li>explain how one or many interrupts are handled</li>
+<li>describe the data, address and control lines of a bus</li>
+<li>compare SRAM with DRAM and list the ROM types</li>
+<li>find and correct a one-bit error with a Hamming code</li>
+</goals>
+
+<topic title="Tracing a small program" covers="Top-level view of computer function">
+<p class="lead">The CPU is like a person who follows a list. Look at the next line, do it, move the finger down, repeat.</p>
+<p>Take a simple machine with one data register, the AC. Each instruction is 4 hexadecimal digits. The first digit is the opcode and the other three are a memory address. Opcode 1 means load AC, 5 means add to AC, and 2 means store AC.</p>
+<table><thead><tr><th>Step</th><th>PC and IR</th><th>What happens</th></tr></thead><tbody>
+<tr><th>Fetch 1</th><td>PC = 300, IR = 1950</td><td>PC becomes 301</td></tr>
+<tr><th>Execute 1</th><td>load from 950</td><td>AC = 0007</td></tr>
+<tr><th>Fetch 2</th><td>PC = 301, IR = 5951</td><td>PC becomes 302</td></tr>
+<tr><th>Execute 2</th><td>add word 951</td><td>AC = 0007 + 0005 = 000C</td></tr>
+<tr><th>Fetch 3</th><td>PC = 302, IR = 2952</td><td>PC becomes 303</td></tr>
+<tr><th>Execute 3</th><td>store into 952</td><td>Word 952 = 000C</td></tr></tbody></table>
+<p>Before the program, memory word 950 held 0007 and word 951 held 0005. The result 000C is hexadecimal for 12. Three instruction cycles did the work of one line: <code>c = a + b</code>.</p>
+<box type="exam"><p>The basic function of a computer is <b>program execution</b>. The processor repeats the <b>instruction cycle</b>: it fetches an instruction from the address in the PC, increments the PC, and executes the instruction, until the program halts.</p></box>
+<check><q>A machine fetches the instruction 1960. What does it do?</q><a>Opcode 1 means load AC. It copies memory word 960 into the AC.</a></check>
+</topic>
+
+<topic title="Interrupts" covers="Top-level view of computer function">
+<p class="lead">You are studying and the doorbell rings. You mark your page, open the door, and then continue from the same page. An interrupt works like this.</p>
+<p>An <b>interrupt</b> is a signal that makes the CPU stop its normal sequence and run another routine, the <b>interrupt handler</b>. There are four classes: <b>program</b> (such as division by zero), <b>timer</b>, <b>I/O</b> and <b>hardware failure</b>.</p>
+<p>What if a second interrupt comes while the first is being handled? There are two methods:</p>
+<ul>
+<li><b>Sequential:</b> disable interrupts until the handler finishes. This is simple, but an urgent device must wait.</li>
+<li><b>Nested:</b> give each device a priority. A higher-priority interrupt can stop a lower-priority handler.</li>
+</ul>
+<figure><gantt unit="ms">User 0-10 | Printer 10-14 | Network 14-20 | Printer 20-26 | User 26-32</gantt>
+<figcaption>Nested interrupts. The network card has higher priority, so at time 14 it stops the printer handler. The printer handler continues at time 20.</figcaption></figure>
+<box type="example"><p>At a pharmacy, the seller is serving one customer. An emergency patient comes, so he serves that person first and then returns to the first customer. That is a nested interrupt with priority.</p></box>
+<check><q>In the picture, how long does the printer handler need in total?</q><a>4 ms before the network interrupt and 6 ms after it, so 10 ms.</a></check>
+</topic>
+
+<topic title="Buses" covers="Interconnection">
+<p class="lead">A <b>bus</b> is a shared road that connects two or more devices. Only one device can drive on it at a time. If two send together, their signals mix and become useless.</p>
+<figure><svg class="dia" viewBox="0 0 720 290" role="img" aria-label="CPU, memory and I/O connected to control, address and data lines">
+<use href="#chip" x="60" y="10" width="76" height="76"/>
+<text x="98" y="106" text-anchor="middle" class="b">CPU</text>
+<use href="#ram" x="322" y="10" width="76" height="76"/>
+<text x="360" y="106" text-anchor="middle" class="b">Memory</text>
+<use href="#disk" x="584" y="10" width="76" height="76"/>
+<text x="622" y="106" text-anchor="middle" class="b">I/O</text>
+<rect class="c1" x="30" y="150" width="660" height="30" rx="6"/>
+<text x="360" y="170.5" text-anchor="middle" class="b ong">Control lines: read, write, interrupt, clock</text>
+<rect class="c0" x="30" y="190" width="660" height="30" rx="6"/>
+<text x="360" y="210.5" text-anchor="middle" class="b ong">Address lines: where</text>
+<rect class="c2" x="30" y="230" width="660" height="30" rx="6"/>
+<text x="360" y="250.5" text-anchor="middle" class="b ong">Data lines: what</text>
+<path class="line" d="M98 116L98 146M90.8 137.3L98 146L105.2 137.3M105.2 124.7L98 116L90.8 124.7"/>
+<path class="line" d="M360 116L360 146M352.8 137.3L360 146L367.2 137.3M367.2 124.7L360 116L352.8 124.7"/>
+<path class="line" d="M622 116L622 146M614.8 137.3L622 146L629.2 137.3M629.2 124.7L622 116L614.8 124.7"/></svg>
+<figcaption>Three groups of lines make one system bus.</figcaption></figure>
+<ul>
+<li><b>Data lines</b> carry the data. Their number is the <b>width</b> of the bus. More lines move more bits at once.</li>
+<li><b>Address lines</b> say where. Their number decides the <b>maximum memory</b>. With 32 address lines, a machine can address 2<sup>32</sup> bytes = 4 GB.</li>
+<li><b>Control lines</b> give commands and timing.</li>
+</ul>
+<p><b>Worked example.</b> A bus has 64 data lines and makes 100 million transfers per second. It moves 8 bytes × 100 million = <b>800 MB per second</b>.</p>
+<p>Bus designs differ in some points. <b>Dedicated</b> lines have one job, while <b>multiplexed</b> lines carry addresses first and data later. <b>Arbitration</b> decides who may use the bus. It is centralized (one controller) or distributed (all modules decide together). Timing is <b>synchronous</b> (events follow a clock) or <b>asynchronous</b> (each event follows the previous one).</p>
+<box type="mistake"><p>The width of the <b>data</b> bus affects speed. The width of the <b>address</b> bus affects how much memory can be used. Students often exchange these two.</p></box>
+<check><q>How much memory can be addressed with 20 address lines, one byte per address?</q><a>2 to the power 20 bytes = 1,048,576 bytes = 1 MB.</a></check>
+</topic>
+
+<topic title="Point-to-point links and PCI Express" covers="Interconnection">
+<p class="lead">One shared road becomes a traffic jam when many cars use it. The answer is to give each house its own road.</p>
+<p>A shared bus becomes slow when many devices wait for it. At high speed it is also hard to keep many parallel wires in step. So modern computers use <b>point-to-point</b> links: a direct connection between two parts. Other parts join through switches.</p>
+<p><b>PCI Express (PCIe)</b> is the common example. It took the place of the older shared PCI bus. Its main ideas:</p>
+<ul>
+<li>A link has 1, 2, 4, 8 or 16 <b>lanes</b>. A lane has one pair of wires for each direction, so both sides can send at the same time.</li>
+<li>Data travels as serial bits in <b>packets</b>, as in a network.</li>
+<li>It has three layers: <b>transaction</b> (makes requests such as read and write), <b>data link</b> (checks for errors and resends) and <b>physical</b> (wires and bits).</li>
+</ul>
+<figure><svg class="dia" viewBox="0 0 720 230" role="img" aria-label="A PCI Express root complex connects the processor and memory to a graphics card, an SSD and a switch by separate links">
+<use href="#chip" x="10" y="30" width="76" height="76"/>
+<text x="48" y="126" text-anchor="middle" class="b">CPU</text>
+<use href="#ram" x="10" y="140" width="76" height="76"/>
+<text x="48" y="220" text-anchor="middle" class="b">Memory</text>
+<rect class="solid" x="180" y="80" width="160" height="80" rx="10"/>
+<text x="260" y="115" text-anchor="middle" class="b onsolid">Root complex</text>
+<text x="260" y="136" text-anchor="middle" class="sm onsolid">joins all links</text>
+<path class="line" d="M96 70L172 104M161.1 107L172 104L167 93.9M106.9 67L96 70L101 80.1"/>
+<path class="line" d="M96 178L172 136M167.9 146.5L172 136L160.9 133.9M100.1 167.5L96 178L107.1 180.1"/>
+<path class="line" d="M348 100L462 40M457.6 50.4L462 40L450.9 37.7M352.4 89.6L348 100L359.1 102.3"/>
+<path class="line" d="M348 120L462 120M453.3 127.2L462 120L453.3 112.8M356.7 112.8L348 120L356.7 127.2"/>
+<path class="line" d="M348 140L462 200M450.9 202.3L462 200L457.6 189.6M359.1 137.7L348 140L352.4 150.4"/>
+<rect class="c0" x="470" y="14" width="220" height="50" rx="10"/>
+<text x="580" y="44.5" text-anchor="middle" class="b ong">Graphics card: 16 lanes</text>
+<rect class="c1" x="470" y="95" width="220" height="50" rx="10"/>
+<text x="580" y="125.5" text-anchor="middle" class="b ong">SSD: 4 lanes</text>
+<rect class="c2" x="470" y="176" width="220" height="50" rx="10"/>
+<text x="580" y="206.5" text-anchor="middle" class="b ong">Switch: other devices</text></svg>
+<figcaption>Every device has its own link, so the graphics card does not wait for the SSD.</figcaption></figure>
+</topic>
+
+<topic title="SRAM and DRAM cells" covers="Internal memory technology">
+<p class="lead">A DRAM cell is a tiny bucket of water with a small leak. Someone must refill it all the time. An SRAM cell is a light switch. It stays where you put it while there is power.</p>
+<p><b>Dynamic RAM (DRAM)</b> stores a bit as charge in a <b>capacitor</b>, with one transistor as a gate. The charge leaks away, so each cell must be read and written again many times each second. This is called <b>refresh</b>. Reading also empties the capacitor, so the bit must be written back.</p>
+<p><b>Static RAM (SRAM)</b> stores a bit in a <b>flip-flop</b> made of transistors, usually six. No refresh is needed.</p>
+<figure><svg class="dia" viewBox="0 0 720 250" role="img" aria-label="A DRAM cell has one transistor and one capacitor that leaks. An SRAM cell has two circuits that hold each other in place">
+<text x="170" y="26" text-anchor="middle" class="b">DRAM cell</text>
+<path class="line" d="M40 110L110 110"/>
+<rect class="c0" x="110" y="84" width="110" height="52" rx="10"/>
+<text x="165" y="115.5" text-anchor="middle" class="b ong">Transistor</text>
+<path class="line" d="M220 110L280 110L280 140"/>
+<path class="line" d="M250 140L310 140"/>
+<path class="line" d="M250 154L310 154"/>
+<path class="line" d="M280 154L280 184"/>
+<text x="322" y="153" class="b">Capacitor</text>
+<text x="322" y="175" class="sm">charge = 1</text>
+<text x="64" y="96" text-anchor="middle" class="sm">bit line</text>
+<path class="dash" d="M250 160L218 192"/>
+<path class="thin" d="M219.1 180.7L218 192L229.3 190.9"/>
+<text x="170" y="212" text-anchor="middle" class="sm">charge leaks, so refresh</text>
+<path class="thin" d="M440 20L440 230"/>
+<text x="580" y="26" text-anchor="middle" class="b">SRAM cell</text>
+<rect class="c1" x="480" y="84" width="80" height="52" rx="10"/>
+<text x="520" y="115.5" text-anchor="middle" class="b ong">1</text>
+<rect class="c1" x="600" y="84" width="80" height="52" rx="10"/>
+<text x="640" y="115.5" text-anchor="middle" class="b ong">0</text>
+<path class="line" d="M520 80L520 56L640 56L640 78M632.8 69.3L640 78L647.2 69.3"/>
+<path class="line" d="M640 140L640 166L520 166L520 142M527.2 150.7L520 142L512.8 150.7"/>
+<text x="580" y="194" text-anchor="middle" class="sm">each side holds the other</text>
+<text x="580" y="216" text-anchor="middle" class="sm">no refresh needed</text></svg>
+<figcaption>DRAM needs only one transistor and one capacitor per bit, so it is small and cheap. SRAM needs about six transistors, so it is larger but faster.</figcaption></figure>
+<table><thead><tr><th></th><th>SRAM</th><th>DRAM</th></tr></thead><tbody>
+<tr><th>Stores a bit in</th><td>Flip-flop</td><td>Capacitor</td></tr>
+<tr><th>Refresh</th><td>Not needed</td><td>Needed</td></tr>
+<tr><th>Speed</th><td>Faster</td><td>Slower</td></tr>
+<tr><th>Size and cost per bit</th><td>Larger, higher cost</td><td>Smaller, lower cost</td></tr>
+<tr><th>Used for</th><td>Cache</td><td>Main memory</td></tr></tbody></table>
+<p>Both are volatile. Modern main memory is <b>SDRAM</b>, a DRAM that works in step with the clock. <b>DDR</b> SDRAM sends data on both edges of the clock, so it moves data twice per clock cycle.</p>
+<box type="trick"><p><b>S</b>RAM: <b>S</b>table, <b>S</b>peedy, <b>S</b>pendy, used in cache. <b>D</b>RAM: <b>D</b>ense and it <b>D</b>rains, so it needs refresh.</p></box>
+</topic>
+
+<topic title="ROM types" covers="Internal memory technology">
+<p class="lead">Some programs must be there before anything is loaded, such as the start-up code. They live in nonvolatile memory. The ROM types differ in how you write and how you erase.</p>
+<table><thead><tr><th>Type</th><th>How it is written</th><th>How it is erased</th></tr></thead><tbody>
+<tr><th>ROM</th><td>In the factory, by masks</td><td>Cannot be erased</td></tr>
+<tr><th>PROM</th><td>Once, electrically, by the user</td><td>Cannot be erased</td></tr>
+<tr><th>EPROM</th><td>Electrically, many times</td><td>Whole chip, by ultraviolet light</td></tr>
+<tr><th>EEPROM</th><td>Electrically</td><td>Electrically, byte by byte</td></tr>
+<tr><th>Flash</th><td>Electrically</td><td>Electrically, block by block</td></tr></tbody></table>
+<check><q>Why do USB drives use flash and not EEPROM?</q><a>Flash erases a whole block at once and needs fewer transistors per bit, so it is faster to erase, denser and cheaper.</a></check>
+</topic>
+
+<topic title="Error correction with a Hamming code" covers="Internal memory technology">
+<p class="lead">A noisy phone line can change one word. If you also send a few check facts, the listener can find the wrong word and fix it.</p>
+<p>A <b>soft error</b> changes a bit by accident, without damaging the chip. A <b>hard failure</b> is permanent damage. To fix errors, memory stores K extra <b>check bits</b> with each M data bits. To find any single wrong bit we need <b>2<sup>K</sup> - 1 ≥ M + K</b>. For M = 8: K = 3 gives 7, which is less than 11. K = 4 gives 15, which is at least 12. So K = 4.</p>
+<p>Check bits stand at positions 1, 2, 4 and 8. Data bits D1 to D8 fill the other places. Each check bit is the XOR of the data bits whose position number contains it. (XOR of many bits is 1 when the number of ones is odd.)</p>
+<ul>
+<li>C1 = D1 ⊕ D2 ⊕ D4 ⊕ D5 ⊕ D7</li>
+<li>C2 = D1 ⊕ D3 ⊕ D4 ⊕ D6 ⊕ D7</li>
+<li>C4 = D2 ⊕ D3 ⊕ D4 ⊕ D8</li>
+<li>C8 = D5 ⊕ D6 ⊕ D7 ⊕ D8</li>
+</ul>
+<p><b>Worked example.</b> The data D8 to D1 is 1011 0010. Then C1 = 0⊕1⊕0⊕1⊕0 = 0. C2 = 0⊕0⊕0⊕1⊕0 = 1. C4 = 1⊕0⊕0⊕1 = 0. C8 = 1⊕1⊕0⊕1 = 1.</p>
+<figure>
+<table class="cells"><thead><tr><th>Position</th><th>12</th><th>11</th><th>10</th><th>9</th><th>8</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody>
+<tr><th>Bit name</th><td>D8</td><td>D7</td><td>D6</td><td>D5</td><td>C8</td><td>D4</td><td>D3</td><td>D2</td><td>C4</td><td>D1</td><td>C2</td><td>C1</td></tr>
+<tr><th>Stored</th><td>1</td><td>0</td><td>1</td><td>1</td><td class="b">1</td><td>0</td><td>0</td><td>1</td><td class="b">0</td><td>0</td><td class="b">1</td><td class="b">0</td></tr>
+<tr><th>Read back</th><td>1</td><td class="x">1</td><td>1</td><td>1</td><td class="b">1</td><td>0</td><td>0</td><td>1</td><td class="b">0</td><td>0</td><td class="b">1</td><td class="b">0</td></tr></tbody></table>
+<figcaption>Orange cells are check bits. Bit D7 changed from 0 to 1 while it was stored.</figcaption></figure>
+<p>The memory calculates the check bits again from the data it reads: C8 C4 C2 C1 = 0001. The stored ones were 1010. XOR them: 1010 ⊕ 0001 = <b>1011</b>. This result is the <b>syndrome</b>. 1011 is 11 in decimal, so the bit at <b>position 11</b> is wrong. That is D7. Flip it back and the word is correct again.</p>
+<box type="exam"><p>A <b>Hamming code</b> is an error-correcting code that stores check bits with the data. On a read, new check bits are compared with the stored ones by XOR. The result, called the <b>syndrome word</b>, is 0 if there is no error. Otherwise it gives the position of the wrong bit.</p></box>
+<check><q>The syndrome is 0100. Which bit is wrong?</q><a>Position 4, which is check bit C4 itself. The data is correct.</a></check>
+</topic>
+
+<recap>
+<li>Program execution repeats fetch and execute. The PC gives the address and then moves on.</li>
+<li>Interrupt classes: program, timer, I/O, hardware failure. Multiple interrupts are sequential or nested by priority.</li>
+<li>Data bus width gives speed. Address bus width gives maximum memory.</li>
+<li>PCIe uses point-to-point links made of lanes and sends packets.</li>
+<li>DRAM: capacitor, needs refresh, main memory. SRAM: flip-flop, faster, cache.</li>
+<li>EPROM is erased by ultraviolet light, EEPROM by byte, flash by block.</li>
+<li>Hamming: 2<sup>K</sup> - 1 ≥ M + K. The syndrome gives the position of the wrong bit.</li>
+</recap>
+
+<mcq><q>Which bus lines decide the maximum memory size of a system?</q><a>Address lines</a><a>Data lines</a><a>Control lines</a><a>Clock lines</a><why>With n address lines, 2 to the power n locations can be addressed.</why></mcq>
+<mcq><q>Why does DRAM need to be refreshed?</q><a>The charge in its capacitors leaks away</a><a>Its flip-flops lose their state with heat</a><a>Its contents are erased by ultraviolet light</a><a>Its address lines are shared with data</a><why>A DRAM bit is a charge in a capacitor. It must be restored many times each second.</why></mcq>
+<mcq><q>Which memory is erased electrically, one block at a time?</q><a>Flash memory</a><a>EPROM</a><a>PROM</a><a>EEPROM</a><why>Flash erases blocks. EEPROM can erase single bytes, and EPROM needs ultraviolet light.</why></mcq>
+<mcq><q>How many check bits does a single-error-correcting Hamming code need for 16 data bits?</q><a>5</a><a>4</a><a>6</a><a>3</a><why>K = 4 gives 15, which is less than 20. K = 5 gives 31, which is at least 21.</why></mcq>
+<mcq><q>A bus has 32 data lines and makes 200 million transfers per second. What is its data rate?</q><a>800 MB per second</a><a>6400 MB per second</a><a>200 MB per second</a><a>1600 MB per second</a><why>32 bits = 4 bytes. 4 × 200 million = 800 million bytes per second.</why></mcq>
+<mcq><q>In a Hamming code the stored check bits are 0110 and the new check bits are 0011 (C8 C4 C2 C1). Which position is wrong?</q><a>5</a><a>3</a><a>6</a><a>9</a><why>0110 XOR 0011 = 0101, which is 5 in decimal.</why></mcq>
+
+<short marks="3"><q>Differentiate between SRAM and DRAM.</q><p>SRAM stores each bit in a flip-flop of about six transistors. It needs no refresh, it is faster and it costs more, so it is used for cache. DRAM stores each bit as charge in a capacitor with one transistor. It needs periodic refresh and is slower, but it is denser and cheaper, so it is used for main memory. Both are volatile.</p></short>
+<short marks="3"><q>What is an interrupt? Name its classes.</q><p>An interrupt is a signal that makes the CPU suspend the current program and run an interrupt handler. The classes are program interrupts (such as overflow or division by zero), timer interrupts, I/O interrupts and hardware failure interrupts.</p></short>
+<short marks="3"><q>Explain the three groups of bus lines.</q><p>Data lines carry data, and their number is the bus width. Address lines give the source or destination of the data, and their number decides the maximum memory size. Control lines carry commands and timing signals, such as memory read, memory write and interrupt request.</p></short>
+<short marks="3"><q>Give three advantages of a point-to-point interconnect such as PCIe over a shared bus.</q><p>Each device has its own link, so there is no waiting for the bus and no arbitration. Data can move in both directions at the same time. Speed can be raised by adding lanes, and serial links work at higher rates than wide parallel buses.</p></short>
+<short marks="2"><q>How do EPROM, EEPROM and flash differ in erasing?</q><p>EPROM is erased completely by ultraviolet light. EEPROM is erased electrically one byte at a time. Flash is erased electrically one block at a time.</p></short>
+
+<long marks="10"><q>Explain error correction in semiconductor memory. For the data word 1011 0010 (D8 to D1), find the Hamming check bits. Then show how an error in D7 is found.</q><plan>
+<li>Define soft error and hard failure.</li>
+<li>Give the rule for the number of check bits and find K for 8 bits.</li>
+<li>Draw the position table, 12 to 1.</li>
+<li>Calculate the four check bits.</li>
+<li>Change D7, calculate again, XOR to get the syndrome, and name the position.</li>
+</plan>
+<p>A soft error changes a stored bit without damaging the memory. A hard failure is permanent. Hamming codes store K check bits with M data bits, where 2<sup>K</sup> - 1 ≥ M + K. For M = 8, K = 4, because 15 ≥ 12.</p>
+<p>Check bits are placed at positions 1, 2, 4 and 8.</p>
+<p>C1 = D1⊕D2⊕D4⊕D5⊕D7 = 0⊕1⊕0⊕1⊕0 = 0. C2 = D1⊕D3⊕D4⊕D6⊕D7 = 0⊕0⊕0⊕1⊕0 = 1. C4 = D2⊕D3⊕D4⊕D8 = 1⊕0⊕0⊕1 = 0. C8 = D5⊕D6⊕D7⊕D8 = 1⊕1⊕0⊕1 = 1.</p>
+<p>The stored word from position 12 to 1 is 1011 1001 0010.</p>
+<p>If D7 changes to 1, the new check bits are C1 = 1, C2 = 0, C4 = 0, C8 = 0. Syndrome = 1010 ⊕ 0001 = 1011, which is 11. Position 11 holds D7, so the memory flips D7 back to 0. If the syndrome were 0000, there would be no error.</p>
+</long>
+
+<card><q>Interrupt</q><a>A signal that makes the CPU stop its program and run a handler.</a></card>
+<card><q>Nested interrupts</q><a>A higher-priority interrupt can stop a lower-priority handler.</a></card>
+<card><q>Bus width</q><a>The number of data lines, which is how many bits move at once.</a></card>
+<card><q>Bus arbitration</q><a>The method that decides which module may use the bus.</a></card>
+<card><q>PCIe lane</q><a>One pair of wires for each direction in a PCI Express link.</a></card>
+<card><q>Refresh</q><a>Reading and rewriting DRAM cells before their charge leaks away.</a></card>
+<card><q>EEPROM</q><a>ROM that is erased electrically, one byte at a time.</a></card>
+<card><q>Flash memory</q><a>Nonvolatile memory that is erased electrically, one block at a time.</a></card>
+<card><q>Soft error</q><a>An accidental change of a bit without damage to the chip.</a></card>
+<card><q>Syndrome word</q><a>XOR of old and new check bits. It gives the position of the wrong bit.</a></card>

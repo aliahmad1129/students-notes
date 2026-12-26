@@ -1,0 +1,183 @@
+<title>The memory hierarchy</title>
+<bigidea>No memory is fast, large and cheap at the same time. So a computer uses several kinds together, and keeps the data it needs now in the fastest one.</bigidea>
+<before>Week 1 showed that the CPU is much faster than main memory. This week you see how a small cache hides that problem. The details of cache mapping come in week 8.</before>
+<goals>
+<li>name the main components of a computer system</li>
+<li>explain the memory hierarchy and its trade-offs</li>
+<li>explain locality of reference and why cache works</li>
+<li>calculate hit ratio and average access time</li>
+<li>compare internal memory with external storage</li>
+</goals>
+
+<topic title="Components of a computer system" covers="Computer system components">
+<p class="lead">Look at any computer, from a phone to a server. You find the same four parts inside: a processor, main memory, I/O and something that connects them.</p>
+<figure><svg class="dia" viewBox="0 0 720 250" role="img" aria-label="CPU, main memory and I/O modules connected by a system bus">
+<use href="#chip" x="70" y="30" width="90" height="90"/>
+<text x="115" y="140" text-anchor="middle" class="b">CPU</text>
+<use href="#ram" x="315" y="30" width="90" height="90"/>
+<text x="360" y="140" text-anchor="middle" class="b">Main memory</text>
+<use href="#disk" x="540" y="30" width="70" height="70"/>
+<use href="#monitor" x="610" y="34" width="70" height="70"/>
+<text x="612" y="140" text-anchor="middle" class="b">I/O modules</text>
+<rect class="solid" x="40" y="190" width="640" height="36" rx="7.2"/>
+<text x="360" y="213.5" text-anchor="middle" class="b onsolid">System interconnection (bus)</text>
+<path class="line" d="M115 150L115 184M107.8 175.3L115 184L122.2 175.3M122.2 158.7L115 150L107.8 158.7"/>
+<path class="line" d="M360 150L360 184M352.8 175.3L360 184L367.2 175.3M367.2 158.7L360 150L352.8 158.7"/>
+<path class="line" d="M612 150L612 184M604.8 175.3L612 184L619.2 175.3M619.2 158.7L612 150L604.8 158.7"/></svg>
+<figcaption>The bus is a shared road. The CPU, memory and I/O modules all exchange data through it.</figcaption></figure>
+<table><thead><tr><th>Component</th><th>Its job</th></tr></thead><tbody>
+<tr><th>CPU</th><td>Controls the computer and processes data</td></tr>
+<tr><th>Main memory</th><td>Holds the running program and its data</td></tr>
+<tr><th>I/O</th><td>Moves data between the computer and the outside world</td></tr>
+<tr><th>System interconnection</th><td>Carries data, addresses and control signals between the parts</td></tr></tbody></table>
+<p>The CPU itself has four parts: the control unit, the ALU, the registers and the internal CPU interconnection.</p>
+<p>Memory inside the computer that the CPU can use directly is called <b>internal memory</b>: registers, cache and main memory. Memory reached through an I/O module, such as a disk or USB drive, is <b>external memory</b>.</p>
+<check><q>Is a USB flash drive internal or external memory?</q><a>External. The CPU reaches it through an I/O module, not directly.</a></check>
+</topic>
+
+<topic title="The memory hierarchy" covers="Cache memory system">
+<p class="lead">Your pocket holds a few things that you can reach at once. Your bag holds more. Your room at home holds everything, but it takes an hour to reach. Computer memory is arranged in the same way.</p>
+<p>Three facts force this design:</p>
+<ul>
+<li>faster memory costs more per bit</li>
+<li>larger memory costs less per bit</li>
+<li>larger memory has a longer access time</li>
+</ul>
+<figure><ol class="pyramid"><li><b>Registers</b><span>inside the CPU</span></li><li><b>Cache</b><span>a few nanoseconds</span></li><li><b>Main memory</b><span>tens of nanoseconds</span></li><li><b>SSD and magnetic disk</b><span>microseconds to milliseconds, keeps data without power</span></li><li><b>Optical disc and magnetic tape</b><span>off-line storage for backup and archive</span></li></ol>
+<figcaption>Going down the pyramid, memory becomes larger, cheaper and slower.</figcaption></figure>
+<p>The goal of the hierarchy is simple: give the CPU a memory that feels almost as fast as the top level and costs almost as little as the bottom level.</p>
+<box type="exam"><p>In a <b>memory hierarchy</b>, going down the levels: (a) cost per bit decreases, (b) capacity increases, (c) access time increases, and (d) the frequency of access by the processor decreases.</p></box>
+<box type="trick"><p>Going down: <b>"Cheap, Big, Slow, Seldom."</b> Cost falls, size grows, speed drops, and the CPU visits less often.</p></box>
+</topic>
+
+<topic title="Why cache works: locality" covers="Cache memory system">
+<p class="lead">While you revise one chapter, you keep that one book open on your desk. You do not run to the library for each page. Programs behave in the same way.</p>
+<p>A program does not use its whole memory at once. In any short time it uses only a small part, again and again. This habit is called <b>locality of reference</b>. It has two forms:</p>
+<ul>
+<li><b>Temporal locality</b> (time): an item used now will probably be used again soon. Example: the instructions and counter of a loop.</li>
+<li><b>Spatial locality</b> (space): if one address is used, its neighbours will probably be used soon. Example: the elements of an array.</li>
+</ul>
+<pre><code>sum = 0;
+for (i = 0; i &lt; 100; i++)
+    sum = sum + marks[i];</code></pre>
+<p>Here <code>sum</code> and <code>i</code> show temporal locality, because they are used 100 times. The array <code>marks</code> shows spatial locality, because its elements sit side by side.</p>
+<p><b>Cache</b> is a small, fast memory between the CPU and main memory. It holds copies of the parts that are in use now.</p>
+<figure><svg class="dia" viewBox="0 0 720 250" role="img" aria-label="The CPU exchanges words with the cache, and the cache exchanges blocks with main memory">
+<use href="#chip" x="40" y="60" width="100" height="100"/>
+<text x="90" y="184" text-anchor="middle" class="b">CPU</text>
+<rect class="fill" x="280" y="70" width="130" height="80" rx="10"/>
+<text x="345" y="105" text-anchor="middle" class="b">Cache</text>
+<text x="345" y="126" text-anchor="middle" class="sm">small and fast</text>
+<text x="345" y="184" text-anchor="middle" class="b">SRAM</text>
+<use href="#ram" x="560" y="60" width="110" height="110"/>
+<text x="615" y="184" text-anchor="middle" class="b">Main memory</text>
+<path class="line" d="M152 110L270 110M261.3 117.2L270 110L261.3 102.8M160.7 102.8L152 110L160.7 117.2"/>
+<path class="line" d="M420 110L550 110M541.3 117.2L550 110L541.3 102.8M428.7 102.8L420 110L428.7 117.2"/>
+<text x="211" y="90" text-anchor="middle" class="sm">word</text>
+<text x="485" y="90" text-anchor="middle" class="sm">block</text>
+<text x="211" y="142" text-anchor="middle" class="sm">fast</text>
+<text x="485" y="142" text-anchor="middle" class="sm">slow</text>
+<text x="345" y="226" text-anchor="middle" class="sm">On a miss, a whole block is copied, so the neighbours come too.</text></svg>
+<figcaption>The CPU asks for one word. The cache brings a whole block from memory, which uses spatial locality.</figcaption></figure>
+<p>When the CPU needs a word, it looks in the cache first. If the word is there, it is a <b>cache hit</b>. If not, it is a <b>cache miss</b>, and the whole block that contains the word is copied from main memory into the cache.</p>
+<box type="exam"><p><b>Locality of reference</b> is the tendency of a program to refer to a small group of addresses during any short period of time. It is the reason why a small cache can serve most memory accesses.</p></box>
+<check><q>Which locality do you use when you bring a whole block and not only one word?</q><a>Spatial locality. The neighbouring words will probably be needed next.</a></check>
+</topic>
+
+<topic title="Hit ratio and average access time" covers="Cache memory system">
+<p class="lead">If most requests are answered by the fast cache, the average time stays close to the cache time.</p>
+<p>The <b>hit ratio</b> H is the fraction of memory accesses found in the cache. The <b>miss ratio</b> is 1 - H. Let T1 be the cache access time and T2 the main memory access time.</p>
+<p>On a hit you spend T1. On a miss you first check the cache and then go to memory, so you spend T1 + T2. The average is:</p>
+<p><b>T = H × T1 + (1 - H) × (T1 + T2)</b>, which is the same as <b>T = T1 + (1 - H) × T2</b></p>
+<p><b>Worked example.</b> T1 = 2 ns, T2 = 50 ns, and 950 of 1000 accesses are hits.</p>
+<figure><ol class="flow"><li><b>Hit ratio</b><span>950 / 1000 = 0.95</span></li><li><b>Hit part</b><span>0.95 × 2 = 1.9 ns</span></li><li><b>Miss part</b><span>0.05 × (2 + 50) = 2.6 ns</span></li><li><b>Average</b><span>1.9 + 2.6 = 4.5 ns</span></li></ol>
+<figcaption>Memory needs 50 ns, but the average is only 4.5 ns. Check: 2 + 0.05 × 50 = 4.5.</figcaption></figure>
+<p>If the hit ratio rises to 0.99, the average becomes 2 + 0.01 × 50 = <b>2.5 ns</b>. A small rise in the hit ratio makes a big difference.</p>
+<box type="mistake"><p>Some students use only T2 for a miss. In this model the CPU has already spent T1 checking the cache, so a miss costs <b>T1 + T2</b>. If the question gives a "miss penalty", then use: average = hit time + miss ratio × miss penalty.</p></box>
+<check><q>T1 = 1 ns, T2 = 100 ns, hit ratio = 0.9. Find the average access time.</q><a>1 + 0.1 × 100 = 11 ns.</a></check>
+</topic>
+
+<topic title="Internal memory in simple terms" covers="Internal memory system">
+<p class="lead">Main memory is like a whiteboard: quick to write and read, but it is wiped when the power goes off.</p>
+<p>Internal memory is made from semiconductor chips. There are two families:</p>
+<table><thead><tr><th></th><th>RAM</th><th>ROM</th></tr></thead><tbody>
+<tr><th>Full name</th><td>Random access memory</td><td>Read-only memory</td></tr>
+<tr><th>Can the CPU write?</th><td>Yes, easily</td><td>Not in normal use</td></tr>
+<tr><th>Without power</th><td>Data is lost (volatile)</td><td>Data stays (nonvolatile)</td></tr>
+<tr><th>Used for</th><td>Cache and main memory</td><td>Start-up program, fixed code</td></tr></tbody></table>
+<p>RAM itself has two types. <b>Dynamic RAM (DRAM)</b> is cheap and dense, so it is used for main memory. <b>Static RAM (SRAM)</b> is faster and costs more, so it is used for cache. Week 7 shows how both cells work, and how errors are corrected.</p>
+<p><b>Random access</b> means that every location takes the same time to reach. Compare it with a tape, where you must wind past everything before your data. That is <b>sequential access</b>.</p>
+</topic>
+
+<topic title="External storage in simple terms" covers="External storage system">
+<p class="lead">Loadshedding should not delete your assignment. Data that must survive without power goes to external storage.</p>
+<p>External storage is slower than main memory, but it is nonvolatile, much larger and much cheaper per bit. The CPU cannot run a program directly from it. The program is first copied into main memory.</p>
+<figure><svg class="dia" viewBox="0 0 720 210" role="img" aria-label="Three kinds of external storage: magnetic disk, solid state drive and optical or tape storage">
+<use href="#disk" x="75" y="30" width="90" height="90"/>
+<text x="120" y="146" text-anchor="middle" class="b">Magnetic disk (HDD)</text>
+<text x="120" y="172" text-anchor="middle" class="sm">spinning platters</text>
+<text x="120" y="194" text-anchor="middle" class="sm">large and cheap</text>
+<rect class="fill" x="312" y="42" width="96" height="66" rx="10"/>
+<rect class="c1" x="324" y="54" width="30" height="18" rx="3.6"/>
+<rect class="c1" x="366" y="54" width="30" height="18" rx="3.6"/>
+<rect class="c1" x="324" y="80" width="30" height="18" rx="3.6"/>
+<rect class="c1" x="366" y="80" width="30" height="18" rx="3.6"/>
+<text x="360" y="146" text-anchor="middle" class="b">SSD and flash</text>
+<text x="360" y="172" text-anchor="middle" class="sm">no moving parts</text>
+<text x="360" y="194" text-anchor="middle" class="sm">fast, costs more</text>
+<use href="#database" x="555" y="30" width="90" height="90"/>
+<text x="600" y="146" text-anchor="middle" class="b">Optical and tape</text>
+<text x="600" y="172" text-anchor="middle" class="sm">cheap per bit</text>
+<text x="600" y="194" text-anchor="middle" class="sm">backup and archive</text></svg>
+<figcaption>The main types of external storage. Week 3 describes how each one works, and week 8 calculates disk access time.</figcaption></figure>
+<box type="example"><p>A shopkeeper keeps today's cash in the drawer (cache), this week's stock on the shelf (main memory) and the rest in a godown (disk). Nobody walks to the godown for each customer.</p></box>
+<check><q>You press save in a word processor. In which direction does the data move?</q><a>From main memory (volatile) to external storage (nonvolatile).</a></check>
+</topic>
+
+<recap>
+<li>A computer has four parts: CPU, main memory, I/O and the system interconnection.</li>
+<li>Down the hierarchy, cost per bit falls, capacity rises, access time rises and the CPU visits less often.</li>
+<li>Cache works because of temporal and spatial locality.</li>
+<li>A miss brings a whole block, not just one word.</li>
+<li>Average access time = T1 + (1 - H) × T2.</li>
+<li>RAM is volatile. ROM and external storage are nonvolatile.</li>
+<li>SRAM is used for cache. DRAM is used for main memory.</li>
+</recap>
+
+<mcq><q>Which memory is the fastest?</q><a>Registers</a><a>Cache</a><a>Main memory</a><a>Solid state drive</a><why>Registers are inside the CPU, at the top of the memory hierarchy.</why></mcq>
+<mcq><q>What happens to the cost per bit as you move down the memory hierarchy?</q><a>It decreases</a><a>It increases</a><a>It stays the same</a><a>It first falls, then rises</a><why>Lower levels are slower and larger, and each bit costs less.</why></mcq>
+<mcq><q>A program reads the elements of an array one after another. Which property does this show?</q><a>Spatial locality</a><a>Temporal locality</a><a>Sequential access memory</a><a>Volatility</a><why>Neighbouring addresses are used soon after each other.</why></mcq>
+<mcq><q>A cache serves 480 of 500 memory requests. What is the hit ratio?</q><a>0.96</a><a>0.04</a><a>0.48</a><a>0.80</a><why>Hit ratio = 480 / 500 = 0.96. The miss ratio is 0.04.</why></mcq>
+<mcq><q>Cache time is 4 ns, memory time is 60 ns and the hit ratio is 0.9. What is the average access time, if a miss costs both times?</q><a>10 ns</a><a>6 ns</a><a>9.6 ns</a><a>64 ns</a><why>4 + 0.1 × 60 = 10 ns.</why></mcq>
+<mcq><q>Which technology is normally used for cache?</q><a>SRAM</a><a>DRAM</a><a>Flash memory</a><a>Magnetic disk</a><why>SRAM is faster than DRAM and needs no refresh, so it suits a small, fast cache.</why></mcq>
+
+<short marks="3"><q>What is locality of reference? Name and explain its two types.</q><p>Locality of reference means that a program uses a small group of addresses during a short time. Temporal locality: an item used now will probably be used again soon, such as a loop counter. Spatial locality: addresses close to the one used now will probably be used next, such as array elements.</p></short>
+<short marks="2"><q>Define hit ratio and miss ratio.</q><p>Hit ratio is the number of accesses found in the cache divided by the total number of accesses. Miss ratio is the fraction not found, which is 1 - hit ratio.</p></short>
+<short marks="3"><q>What are the four changes as you go down the memory hierarchy?</q><p>Cost per bit decreases. Capacity increases. Access time increases. The frequency of access by the processor decreases.</p></short>
+<short marks="3"><q>Differentiate between internal memory and external memory.</q><p>Internal memory is directly accessible by the CPU. It includes registers, cache and main memory. It is fast and mostly volatile. External memory is reached through I/O modules. It includes disks, SSDs and tape. It is slower, larger, cheaper per bit and nonvolatile.</p></short>
+<short marks="3"><q>Cache access time is 5 ns, memory access time is 80 ns and hit ratio is 0.95. Find the average access time.</q><p>A miss costs 5 + 80 = 85 ns. Average = 0.95 × 5 + 0.05 × 85 = 4.75 + 4.25 = 9 ns. Check: 5 + 0.05 × 80 = 9 ns.</p></short>
+
+<long marks="10"><q>What is the memory hierarchy? Explain how cache memory improves performance, with a numerical example.</q><plan>
+<li>Start with the problem: fast memory is expensive, cheap memory is slow.</li>
+<li>Draw the pyramid with five levels and give the four changes.</li>
+<li>Explain locality, hit and miss.</li>
+<li>Write the formula and solve one example.</li>
+<li>End with the result in one line.</li>
+</plan>
+<p>No single memory is fast, large and cheap. A memory hierarchy uses several levels together: registers, cache, main memory, disk or SSD, and tape or optical storage. Going down, cost per bit decreases, capacity increases, access time increases and the processor uses the level less often.</p>
+<p>Cache is a small, fast SRAM memory between the CPU and main memory. It keeps copies of the blocks in use now. The CPU checks the cache first. If the word is found, it is a hit. If not, it is a miss, and the whole block is copied from main memory.</p>
+<p>This works because of locality of reference. Temporal locality means the same item is used again soon. Spatial locality means nearby items are used soon. So most requests become hits.</p>
+<p>Example: T1 = 2 ns, T2 = 50 ns, H = 0.95. Average time = H × T1 + (1 - H) × (T1 + T2) = 0.95 × 2 + 0.05 × 52 = 1.9 + 2.6 = 4.5 ns.</p>
+<p>Without cache, each access takes 50 ns. With cache, the average is 4.5 ns, which is about 11 times faster.</p>
+</long>
+
+<card><q>Memory hierarchy</q><a>Several memory levels that together give high speed at low cost.</a></card>
+<card><q>Locality of reference</q><a>A program uses a small group of addresses during a short time.</a></card>
+<card><q>Temporal locality</q><a>An item used now will probably be used again soon.</a></card>
+<card><q>Spatial locality</q><a>Addresses near the current one will probably be used soon.</a></card>
+<card><q>Hit ratio</q><a>Accesses found in the cache divided by all accesses.</a></card>
+<card><q>Average access time</q><a>T1 + (1 - H) × T2, when a miss costs both times.</a></card>
+<card><q>Volatile memory</q><a>Memory that loses its data when the power is off, such as RAM.</a></card>
+<card><q>Internal memory</q><a>Memory the CPU can use directly: registers, cache and main memory.</a></card>
+<card><q>External memory</q><a>Storage reached through an I/O module, such as a disk or SSD.</a></card>
+<card><q>Block</q><a>The group of words moved between main memory and cache on a miss.</a></card>

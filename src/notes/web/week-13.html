@@ -1,0 +1,143 @@
+<title>Dynamic content, server configuration and security</title>
+<bigidea>A server that runs programs can give each user a different page. The same power makes it a target. So this week you learn three things together: how pages are built, how a server is set up, and how it is protected.</bigidea>
+<before>In week 4 you met CGI, SSI and server modules as ways to extend a server. In week 12 you saw login and session cookies. Now you see the programs that use them and the attacks against them.</before>
+<goals><li>explain how CGI passes a request to a program</li><li>compare CGI, PHP, JSP and templates</li><li>read a small server configuration file</li><li>describe the steps of a TLS connection</li><li>explain common attacks and the defence for each</li></goals>
+
+<topic title="CGI: how a program gets a request" covers="Dynamic content delivery">
+<p class="lead">A clerk who cannot solve a problem writes it on a slip, passes it to an expert in the back room, and reads the answer out to you. The web server is the clerk and the CGI program is the expert.</p>
+<p><b>CGI</b>, the Common Gateway Interface, is the agreement on how the slip is written. For every request the server starts a new process and uses three channels:</p>
+<figure><svg class="dia" viewBox="0 0 720 214" role="img" aria-label="The web server gives the program environment variables and standard input, and reads its standard output">
+<use href="#laptop" x="27" y="54" width="78" height="78"/><text x="66" y="150" text-anchor="middle" class="b">Browser</text><use href="#server" x="244" y="48" width="92" height="92"/><text x="290" y="158" text-anchor="middle" class="b">Web server</text><use href="#gear" x="588" y="48" width="92" height="92"/><text x="634" y="158" text-anchor="middle" class="b">CGI program</text><text x="634" y="178" text-anchor="middle" class="sm">new process</text>
+<path class="line" d="M116 92L232 92M224.0 100.0L232.0 92.0L224.0 84.0M124.0 84.0L116.0 92.0L124.0 100.0"/><text x="174" y="78" text-anchor="middle" class="sm">HTTP</text>
+<path class="line" d="M350 52H576M568 44l8 8-8 8"/><text x="463" y="40" text-anchor="middle">environment variables</text><path class="line" d="M350 94H576M568 86l8 8-8 8"/><text x="463" y="82" text-anchor="middle">standard input (body)</text><path class="line" d="M576 136H350M358 128l-8 8 8 8"/><text x="463" y="158" text-anchor="middle">standard output</text></svg><figcaption>Request data goes in through variables and standard input. The page comes out through standard output.</figcaption></figure>
+<table><thead><tr><th>Variable</th><th>Holds</th></tr></thead><tbody>
+<tr><th>REQUEST_METHOD</th><td>GET or POST</td></tr><tr><th>QUERY_STRING</th><td>The part of the URL after ?</td></tr><tr><th>CONTENT_LENGTH</th><td>Number of bytes in the body, for POST</td></tr><tr><th>REMOTE_ADDR</th><td>IP address of the client</td></tr></tbody></table>
+<p>A CGI program can be in any language. This one is in Python. It answers <code>/cgi-bin/hello?name=Ali</code>:</p>
+<pre><code>#!/usr/bin/env python3
+import os, html
+from urllib.parse import parse_qs
+
+query = parse_qs(os.environ.get("QUERY_STRING", ""))
+name = query.get("name", ["friend"])[0]
+
+print("Content-Type: text/html")
+print()                       # empty line ends the headers
+print("&lt;h1&gt;Hello, " + html.escape(name) + "&lt;/h1&gt;")</code></pre>
+<p>The program must print at least a Content-Type header, then an empty line, then the page. CGI is simple, but a new process for each request makes it slow under heavy load.</p>
+<check><q>In a CGI program, where do you read the data of a GET form, and where the data of a POST form?</q><a>GET data is in the QUERY_STRING variable. POST data comes from standard input, and CONTENT_LENGTH tells how many bytes to read.</a></check>
+</topic>
+
+<topic title="PHP, JSP and templates">
+<p class="lead">In the CGI example, HTML was hidden inside print commands. For a big page this is painful. It is easier to write the page and leave small holes for the changing parts.</p>
+<p>That is the idea of a <b>template</b>. <b>PHP</b> mixes code into HTML between <code>&lt;?php</code> and <code>?&gt;</code>. The server runs the code and sends only its output.</p>
+<pre><code>&lt;h1&gt;Hello, &lt;?php echo htmlspecialchars($_GET["name"]); ?&gt;&lt;/h1&gt;
+&lt;ul&gt;
+&lt;?php for ($i = 1; $i &lt;= 3; $i++) { ?&gt;
+  &lt;li&gt;Item &lt;?php echo $i; ?&gt;&lt;/li&gt;
+&lt;?php } ?&gt;
+&lt;/ul&gt;</code></pre>
+<p><b>JSP</b> (JavaServer Pages) does the same with Java. The server changes a JSP page into a Java class called a <b>servlet</b>, compiles it once and keeps it in memory. Each request is then handled by a thread, not by a new process.</p>
+<table><thead><tr><th>Approach</th><th>Idea</th><th>Examples</th><th>Weak side</th></tr></thead><tbody>
+<tr><th>Programs</th><td>Code that prints HTML</td><td>CGI, Java servlets</td><td>Designers cannot edit the page</td></tr>
+<tr><th>Templates</th><td>HTML with simple commands</td><td>SSI</td><td>Not enough power for real logic</td></tr>
+<tr><th>Hybrid</th><td>Page with code inside</td><td>PHP, ASP, JSP</td><td>Logic and look get mixed</td></tr>
+<tr><th>Separated (MVC)</th><td>Code prepares data, template shows it</td><td>Django, Laravel, Spring MVC</td><td>More files and rules to learn</td></tr></tbody></table>
+<p>The browser never sees PHP or JSP code. If you open "View source", you find only HTML.</p>
+</topic>
+
+<topic title="Server configuration" covers="Server configuration">
+<p class="lead">A new server is like a rented shop. Before opening, you decide the address, the opening rules and which rooms customers may enter. These decisions are written in a configuration file.</p>
+<p>In Apache the main file is usually called <code>httpd.conf</code> or <code>apache2.conf</code>. Each line is a <b>directive</b>:</p>
+<pre><code>Listen 80
+ServerName www.example.com
+DocumentRoot "/var/www/site"
+DirectoryIndex index.html index.php
+ErrorLog "logs/error.log"
+LoadModule rewrite_module modules/mod_rewrite.so
+
+&lt;Directory "/var/www/site"&gt;
+  Options -Indexes
+  AllowOverride None
+  Require all granted
+&lt;/Directory&gt;</code></pre>
+<table><thead><tr><th>Directive</th><th>Decides</th></tr></thead><tbody>
+<tr><th>Listen</th><td>The port on which the server waits</td></tr><tr><th>DocumentRoot</th><td>Where the public files begin</td></tr><tr><th>DirectoryIndex</th><td>The default file of a folder</td></tr><tr><th>LoadModule</th><td>Which extra module is loaded</td></tr><tr><th>Options -Indexes</th><td>Do not show a list of files in a folder</td></tr><tr><th>Require</th><td>Who may enter this folder</td></tr></tbody></table>
+<p>Apache can also read a file named <code>.htaccess</code> inside a folder, if AllowOverride permits it. Other settings control performance, such as the number of workers and how long a connection stays open.</p>
+<check><q>A visitor opens a folder that has no index file and sees a list of all files. Which line would prevent this?</q><a>Options -Indexes. The server then answers 403 Forbidden.</a></check>
+</topic>
+
+<topic title="HTTPS and TLS" covers="Server security">
+<p class="lead">Plain HTTP is a postcard. Every router on the way can read it or change it. HTTPS puts the message in a locked box.</p>
+<p><b>HTTPS</b> is HTTP sent over <b>TLS</b> (Transport Layer Security). TLS replaced the older SSL. It gives three things: <b>confidentiality</b> (nobody can read), <b>integrity</b> (nobody can change without being noticed) and <b>authentication</b> (you reached the real server).</p>
+<p>TLS uses two kinds of keys. With <b>public key</b> cryptography, the server has a public key that everyone knows and a private key that it keeps secret. It is slow, so it is used only at the start. Then both sides use one shared <b>session key</b>, which is fast.</p>
+<figure><svg class="dia" viewBox="0 0 720 390" role="img" aria-label="TLS handshake: hello, certificate, check, key agreement, then encrypted HTTP">
+<use href="#laptop" x="50" y="4" width="60" height="60"/><text x="80" y="82" text-anchor="middle" class="b">Browser</text><use href="#server" x="610" y="4" width="60" height="60"/><text x="640" y="82" text-anchor="middle" class="b">Server</text>
+<path class="dash" d="M80 94V384M640 94V384"/>
+<path class="line" d="M90 130H630M622 122l8 8-8 8"/><text x="360" y="118" text-anchor="middle">Hello, I know these ciphers, site name (SNI)</text>
+<path class="line" d="M630 176H90M98 168l-8 8 8 8"/><text x="360" y="164" text-anchor="middle">Hello, we use this cipher + my certificate</text>
+<use href="#shield" x="57" y="188" width="46" height="46"/><text x="118" y="216">browser checks the certificate</text>
+<path class="line" d="M90 266L630 266M622.0 274.0L630.0 266.0L622.0 258.0M98.0 258.0L90.0 266.0L98.0 274.0"/><text x="360" y="254" text-anchor="middle">both sides agree on a session key</text>
+<use href="#key" x="60" y="278" width="40" height="40"/><use href="#key" x="620" y="278" width="40" height="40"/><text x="360" y="304" text-anchor="middle" class="sm">the same secret key on both sides</text>
+<rect class="fill" x="104" y="328" width="512" height="46" rx="10"/><text x="360" y="356" text-anchor="middle" class="b">HTTP requests and responses, now encrypted</text></svg><figcaption>A simplified TLS handshake. Slow public key work happens once, and then the fast session key does the rest.</figcaption></figure>
+<p>A <b>certificate</b> is like an identity card for a domain. It holds the domain name and the public key, and it is signed by a <b>certificate authority (CA)</b> that the browser trusts. If the name is wrong or the date has passed, the browser shows a warning.</p>
+<box type="mistake"><p>The padlock does not mean that a site is honest. It means that the connection is private and the domain name is right. A cheating site can also have a valid certificate.</p></box>
+</topic>
+
+<topic title="Access control">
+<p class="lead">At an exam hall, the guard first checks your card (who are you?) and then your seat list (may you enter this hall?). A server asks the same two questions.</p>
+<ul><li><b>Authentication:</b> proving who you are, with a password, a one-time code or a key. Failure gives 401.</li><li><b>Authorization:</b> deciding what you may do. Failure gives 403.</li></ul>
+<p>Rules can be based on the user, on the IP address or on a role such as student or admin. A <b>firewall</b> in front of the server closes the ports that are not needed. Servers must also save passwords only as salted hashes, never as plain text.</p>
+<box type="trick"><p>Aut<b>hen</b>tication comes first: "w<b>hen</b> you arrive, show your card". Aut<b>hor</b>ization comes second: "the aut<b>hor</b>ity gives permission".</p></box>
+</topic>
+
+<topic title="Attacks and defences">
+<p class="lead">Almost all web attacks use one weakness: the server trusted something that came from outside.</p>
+<p><b>SQL injection</b> is the classic case. Bad code joins user text into a command:</p>
+<pre><code>sql = "SELECT * FROM users WHERE name='" + name + "'"
+
+name typed by the attacker:   ' OR '1'='1
+command that really runs:
+SELECT * FROM users WHERE name='' OR '1'='1'</code></pre>
+<p>The condition <code>'1'='1'</code> is always true, so every user is returned. The cure is a <b>prepared statement</b>. The command is sent with a <code>?</code> in it, and the text is sent separately. The database then treats the text as data only.</p>
+<table><thead><tr><th>Attack</th><th>What happens</th><th>Defence</th></tr></thead><tbody>
+<tr><th>SQL injection</th><td>Input becomes part of an SQL command</td><td>Prepared statements</td></tr>
+<tr><th>Cross-site scripting (XSS)</th><td>The attacker's script runs in other users' browsers</td><td>Escape output, HttpOnly cookies</td></tr>
+<tr><th>Cross-site request forgery (CSRF)</th><td>Another site makes your browser send a request while you are logged in</td><td>Secret token in forms, SameSite cookies</td></tr>
+<tr><th>Directory traversal</th><td><code>../</code> in a path reaches private files</td><td>Check paths, limit file rights</td></tr>
+<tr><th>Session hijacking</th><td>The session ID is stolen</td><td>HTTPS, Secure, new ID after login</td></tr>
+<tr><th>Denial of service (DoS)</th><td>Too many requests, real users get nothing</td><td>Rate limits, filtering, extra capacity</td></tr></tbody></table>
+<p>No single measure is enough. A good server has several layers, so that if one fails, the next one still protects it. This is called <b>defence in depth</b>.</p>
+<figure><ol class="layers"><li><b>Firewall</b><span>only the needed ports are open, for example 80 and 443</span></li><li><b>TLS</b><span>nobody can read or change the data on the way</span></li><li><b>Authentication</b><span>who are you?</span></li><li><b>Authorization</b><span>may you do this?</span></li><li><b>Input checking</b><span>is this data what we expect?</span></li></ol><figcaption>A request goes through all these layers, from top to bottom, before it touches the database.</figcaption></figure>
+<box type="exam"><p><b>Server security</b> protects the confidentiality, integrity and availability of a web server. Main measures are HTTPS, authentication and authorization, input validation, prepared statements, output escaping, regular updates, firewalls, least privilege and log monitoring.</p></box>
+<box type="example"><p>A comment box on a class forum shows whatever you type. A student writes a script in place of a comment, and it runs for everyone who opens the page. This is XSS. If the forum changed &lt; into &amp;lt; before showing it, the script would appear as harmless text.</p></box>
+<check><q>An attacker sends you a link. When you click it, your logged-in bank account changes its email address. Which attack is this?</q><a>CSRF. Your browser added your session cookie to a request that you did not intend.</a></check>
+</topic>
+
+<recap><li>CGI starts a new process for each request. Data goes in by variables and standard input, and the page comes out by standard output.</li><li>PHP and JSP put code inside a page. The browser gets only the output.</li><li>Configuration directives set the port, document root, modules and access rules.</li><li>TLS gives confidentiality, integrity and authentication.</li><li>Public keys are used at the start. A shared session key encrypts the data.</li><li>Authentication asks who you are. Authorization asks what you may do.</li><li>Never trust input: use prepared statements, escape output and check everything on the server.</li></recap>
+
+<mcq><q>Which variable gives a CGI program the data after the question mark in a URL?</q><a>QUERY_STRING</a><a>CONTENT_LENGTH</a><a>REQUEST_METHOD</a><a>REMOTE_ADDR</a><why>For GET, form data is in the URL, and the server copies it into QUERY_STRING.</why></mcq>
+<mcq><q>What does the browser receive when it requests a PHP page?</q><a>The output of the PHP code</a><a>The PHP source code itself</a><a>A compiled PHP program</a><a>The SQL commands in the page</a><why>PHP runs on the server. Only the HTML that it produces is sent.</why></mcq>
+<mcq><q>What does a certificate authority do?</q><a>Signs certificates that connect a domain with a public key</a><a>Encrypts every page before it leaves the web server</a><a>Stores the passwords of all users of a website</a><a>Gives an IP address to every new domain name</a><why>The browser trusts the CA's signature, so it can trust the public key in the certificate.</why></mcq>
+<mcq><q>A logged-in student opens the page for teachers and gets 403. Which check failed?</q><a>Authorization</a><a>Authentication</a><a>Encryption</a><a>Compression</a><why>The server knows who the student is but does not allow this action.</why></mcq>
+<mcq><q>Which is the best defence against SQL injection?</q><a>Prepared statements</a><a>Longer session IDs</a><a>HTTPS on all pages</a><a>Hiding error pages</a><why>A prepared statement keeps the command and the data apart, so input cannot change the command.</why></mcq>
+<mcq><q>Why does TLS use a session key after the handshake?</q><a>Symmetric encryption is much faster</a><a>Public keys can be used only once a day</a><a>The certificate is deleted after use</a><a>HTTP cannot carry a public key</a><why>Public key cryptography is slow, so it is used at the start. The shared key protects the actual data.</why></mcq>
+
+<short marks="3"><q>How does a CGI program receive a request and return a response?</q><p>The web server starts the program as a new process. It gives request data through environment variables such as REQUEST_METHOD and QUERY_STRING, and gives the POST body through standard input. The program prints a Content-Type header, an empty line and the page to standard output. The server sends this output to the browser.</p></short>
+<short marks="3"><q>Differentiate between CGI and JSP.</q><p>CGI starts a separate process for every request and can use any language, but it is slow. JSP pages are changed into Java servlets, compiled once and kept in memory. Each request uses a thread, so JSP is faster. JSP places Java code or tags inside HTML, while CGI programs print the HTML.</p></short>
+<short marks="3"><q>What three protections does TLS give?</q><p>Confidentiality: the data is encrypted, so others cannot read it. Integrity: any change on the way is detected. Authentication: the certificate shows that the browser is talking to the real server for that domain.</p></short>
+<short marks="3"><q>What is cross-site scripting (XSS)? How can it be prevented?</q><p>In XSS, an attacker puts a script into a page, for example through a comment box, and it runs in other users' browsers. It can steal cookies or change the page. It is prevented by escaping user text before showing it, by checking input and by using HttpOnly cookies.</p></short>
+<short marks="2"><q>Differentiate between authentication and authorization.</q><p>Authentication checks who the user is, for example with a password. Authorization checks what this user is allowed to do. Authentication comes first. A failed login gives 401, and a forbidden action gives 403.</p></short>
+
+<long marks="10"><q>Explain how a web server can be secured. Describe HTTPS with the TLS handshake and any three common attacks with their defences.</q><plan><li>State the three goals of security.</li><li>Explain HTTPS, certificate and the handshake in steps.</li><li>Describe three attacks: how it works, one defence.</li><li>List general measures for the server.</li></plan>
+<p>Server security protects confidentiality, integrity and availability.</p><p><b>HTTPS</b> is HTTP over TLS. A connection starts with a handshake:</p><ol><li>The browser says hello and lists the ciphers it supports.</li><li>The server chooses a cipher and sends its certificate with its public key.</li><li>The browser checks the certificate: trusted CA, correct domain, valid date.</li><li>Both sides agree on a shared session key.</li><li>All HTTP messages are then encrypted with this key.</li></ol><p>Public key cryptography is used at the start because it needs no shared secret. The session key is used later because it is faster.</p><p><b>Three attacks:</b></p><ul><li><b>SQL injection:</b> input such as ' OR '1'='1 becomes part of an SQL command. Use prepared statements.</li><li><b>XSS:</b> an injected script runs in other users' browsers. Escape all output and set HttpOnly on cookies.</li><li><b>CSRF:</b> another site makes the user's browser send an unwanted request with his cookie. Use a secret token in each form and SameSite cookies.</li></ul><p><b>General measures:</b> update the software, close ports that are not used, turn off directory listing, give each program the least rights it needs, store passwords as salted hashes, and read the logs regularly.</p></long>
+
+<card><q>CGI</q><a>A standard way for a web server to start an external program for a request.</a></card>
+<card><q>Servlet</q><a>A Java program that runs inside the server and answers requests. JSP pages become servlets.</a></card>
+<card><q>Template</q><a>An HTML page with places that are filled in at request time.</a></card>
+<card><q>Directive</q><a>One setting in a server configuration file, such as Listen 80.</a></card>
+<card><q>TLS</q><a>Transport Layer Security. It encrypts and protects the connection used by HTTPS.</a></card>
+<card><q>Certificate</q><a>A signed file that connects a domain name with a public key.</a></card>
+<card><q>Session key</q><a>The shared secret key that encrypts data after the TLS handshake.</a></card>
+<card><q>SQL injection</q><a>Input that becomes part of an SQL command. Defence: prepared statements.</a></card>
+<card><q>XSS</q><a>An injected script that runs in other users' browsers. Defence: escape output.</a></card>
+<card><q>CSRF</q><a>A foreign site makes your browser send a request with your cookie. Defence: secret token.</a></card>

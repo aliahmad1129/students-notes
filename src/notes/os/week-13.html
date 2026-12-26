@@ -1,0 +1,203 @@
+<title>Directories, partitions and volumes</title>
+<bigidea>A directory turns a file name into a place on the disk. The way directories are arranged decides how easily you can find, group and share files.</bigidea>
+<before>In week 12 you learned what a file is. A computer has many thousands of them. This week you see how the OS keeps them in order, and how the disk itself is divided.</before>
+<goals><li>describe the five directory structures and compare them</li><li>use absolute and relative paths</li><li>differentiate a partition and a volume</li><li>compare a linear list and a hash table for a directory</li></goals>
+
+<topic title="What a directory does">
+<p class="lead">A phone's contact list takes a name and gives you a number. A <b>directory</b> takes a file name and gives the OS the information it needs to find the file.</p>
+<p>So a directory is a table. Each entry has a file name and either the attributes of the file or a pointer to them. The directory is stored on the disk, like the files.</p>
+<p>Six operations are done on a directory: <b>search</b> for a file, <b>create</b> a file, <b>delete</b> a file, <b>list</b> the directory, <b>rename</b> a file, and <b>traverse</b> the file system (visit every directory, for example for a backup).</p>
+<p>A good structure has three goals: <b>efficiency</b> (find a file quickly), <b>naming</b> (two users can use the same name) and <b>grouping</b> (keep related files together).</p>
+</topic>
+
+<topic title="Single-level and two-level directories" covers="Directory structure">
+<p class="lead">Start with the simplest idea and improve it step by step. Each new structure solves a problem of the one before.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 320" role="img" aria-label="Left, all files in one directory. Right, a master directory with one directory for each user">
+<text x="150" y="24" text-anchor="middle" class="b">Single-level</text>
+<use href="#folder" x="120" y="36" width="60" height="60"/>
+<path class="thin" d="M150 100L150 122"/>
+<path class="thin" d="M50 122L250 122"/>
+<path class="thin" d="M50 122L50 146M57.8 138.2L50 146L42.2 138.2"/>
+<path class="thin" d="M150 122L150 146M157.8 138.2L150 146L142.2 138.2"/>
+<path class="thin" d="M250 122L250 146M257.8 138.2L250 146L242.2 138.2"/>
+<use href="#document" x="25" y="152" width="50" height="50"/>
+<use href="#document" x="125" y="152" width="50" height="50"/>
+<use href="#document" x="225" y="152" width="50" height="50"/>
+<text x="50" y="220" text-anchor="middle" class="sm">notes</text>
+<text x="150" y="220" text-anchor="middle" class="sm">game</text>
+<text x="250" y="220" text-anchor="middle" class="sm">data</text>
+<path class="dash" d="M320 16L320 306"/>
+<text x="520" y="24" text-anchor="middle" class="b">Two-level</text>
+<use href="#folder" x="490" y="36" width="60" height="60"/>
+<text x="562" y="72" class="sm">master directory</text>
+<path class="thin" d="M520 100L520 116"/>
+<path class="thin" d="M430 116L610 116"/>
+<path class="thin" d="M430 116L430 132M437.8 124.2L430 132L422.2 124.2"/>
+<path class="thin" d="M610 116L610 132M617.8 124.2L610 132L602.2 124.2"/>
+<use href="#folder" x="405" y="136" width="50" height="50"/>
+<use href="#folder" x="585" y="136" width="50" height="50"/>
+<text x="462" y="167" class="sm">Ali</text>
+<text x="642" y="167" class="sm">Sara</text>
+<path class="thin" d="M430 190L430 204"/>
+<path class="thin" d="M390 204L470 204"/>
+<path class="thin" d="M390 204L390 222M397.8 214.2L390 222L382.2 214.2"/>
+<path class="thin" d="M470 204L470 222M477.8 214.2L470 222L462.2 214.2"/>
+<path class="thin" d="M610 190L610 204"/>
+<path class="thin" d="M570 204L650 204"/>
+<path class="thin" d="M570 204L570 222M577.8 214.2L570 222L562.2 214.2"/>
+<path class="thin" d="M650 204L650 222M657.8 214.2L650 222L642.2 214.2"/>
+<use href="#document" x="367" y="226" width="46" height="46"/>
+<use href="#document" x="447" y="226" width="46" height="46"/>
+<use href="#document" x="547" y="226" width="46" height="46"/>
+<use href="#document" x="627" y="226" width="46" height="46"/>
+<text x="390" y="290" text-anchor="middle" class="sm">notes</text>
+<text x="470" y="290" text-anchor="middle" class="sm">game</text>
+<text x="570" y="290" text-anchor="middle" class="sm">notes</text>
+<text x="650" y="290" text-anchor="middle" class="sm">data</text>
+</svg>
+<figcaption>In a two-level directory, Ali and Sara can both have a file called "notes". In a single-level directory they cannot.</figcaption></figure>
+<ul><li><b>Single-level:</b> all files of all users are in one directory. It is easy, but every name must be unique, and there is no grouping.</li><li><b>Two-level:</b> each user has a <b>user file directory (UFD)</b>. The <b>master file directory (MFD)</b> points to them. Different users can use the same name, and searching is faster. But a user still cannot group his own files, and sharing is difficult.</li></ul>
+<check><q>Which of the three goals does the two-level structure still miss?</q><a>Grouping. A user cannot make sub-directories for his own files.</a></check>
+</topic>
+
+<topic title="Tree-structured directories and paths">
+<p class="lead">Let every directory contain files <b>and</b> other directories. The result is a tree. This is what you use every day.</p>
+<figure><ul class="tree"><li><b>/ (root)</b><ul><li><b>home</b><ul><li><b>ali</b><ul><li><b>os</b><ul><li>week13.txt</li><li>quiz.txt</li></ul></li><li>photo.jpg</li></ul></li><li><b>sara</b></li></ul></li><li><b>bin</b></li></ul></li></ul><figcaption>A tree-structured directory. Every file has exactly one path from the root.</figcaption></figure>
+<ul><li>An <b>absolute path</b> starts at the root: <code>/home/ali/os/quiz.txt</code></li><li>A <b>relative path</b> starts at the <b>current directory</b>. If you are in <code>/home/ali</code>, it is <code>os/quiz.txt</code></li></ul>
+<p>Deleting a directory needs a decision. Some systems delete it only if it is empty. Others, like the UNIX command <code>rm -r</code>, delete everything inside too. That is quick but dangerous.</p>
+<box type="trick"><p><b>A</b>bsolute = <b>A</b>ll the way from the root. <b>R</b>elative = from the place where you a<b>R</b>e.</p></box>
+<check><q>Your current directory is /home/sara. Write the relative path of /home/ali/photo.jpg on UNIX.</q><a>../ali/photo.jpg. The two dots mean "go up to the parent directory".</a></check>
+</topic>
+
+<topic title="Sharing files: graphs">
+<p class="lead">Ali and Sara do a project together. In a tree, a directory has only one parent, so they cannot both have it in their own folder. A graph allows this.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 256" role="img" aria-label="Left, an acyclic graph where Ali and Sara both point to one shared project folder. Right, a general graph where a link goes back up and makes a cycle">
+<text x="170" y="24" text-anchor="middle" class="b">Acyclic graph</text>
+<use href="#folder" x="62" y="46" width="56" height="56"/>
+<use href="#folder" x="222" y="46" width="56" height="56"/>
+<text x="90" y="118" text-anchor="middle" class="sm">Ali</text>
+<text x="250" y="118" text-anchor="middle" class="sm">Sara</text>
+<path class="line" d="M98 128L146 164M144.4 153.1L146 164L135.1 165.6"/>
+<path class="line" d="M242 128L194 164M204.9 165.6L194 164L195.6 153.1"/>
+<use href="#folder" x="140" y="154" width="60" height="60"/>
+<text x="170" y="230" text-anchor="middle" class="sm">one shared project</text>
+<path class="dash" d="M350 14L350 244"/>
+<text x="530" y="24" text-anchor="middle" class="b">General graph</text>
+<use href="#folder" x="502" y="40" width="56" height="56"/>
+<text x="566" y="72" class="sm">Ali</text>
+<path class="line" d="M530 96L530 154M537.8 146.2L530 154L522.2 146.2"/>
+<use href="#folder" x="500" y="154" width="60" height="60"/>
+<text x="530" y="230" text-anchor="middle" class="sm">project</text>
+<path class="line bad" d="M564 186L660 186L660 68L602 68M609.8 75.8L602 68L609.8 60.2"/>
+<text x="650" y="130" text-anchor="end" class="sm">link back</text>
+</svg>
+<figcaption>Left: two paths to one folder, but no circle. Right: a link back to a parent makes a cycle, and a search may never end.</figcaption></figure>
+<ul><li><b>Acyclic graph:</b> files and directories can be shared by <b>links</b>, but no cycle is allowed. One file can now have several paths.</li><li><b>General graph:</b> cycles are allowed. Searching must avoid endless loops, and the OS needs <b>garbage collection</b> to find files that nobody can reach.</li></ul>
+<p>What happens if a shared file is deleted? A <b>symbolic link</b> (soft link) is only a path. It stays behind and points to nothing: a <b>dangling pointer</b>. A <b>hard link</b> is a second directory entry for the same file. The OS keeps a <b>reference count</b>, and removes the file only when the count is 0.</p>
+<box type="exam"><p>Directory structures in order: <b>single-level, two-level, tree-structured, acyclic-graph, general graph</b>. For each one, write the idea, one advantage and one problem.</p></box>
+</topic>
+
+<topic title="Partitions and volumes" covers="Disk structure (partitions and volumes)">
+<p class="lead">A large house can be divided into flats. Also, two small houses can be joined into one. The same can be done with disks.</p>
+<p>A <b>partition</b> is a part of a disk that the OS treats separately. It can be <b>raw</b> (without a file system, for example for swap space) or <b>cooked</b> (with a file system). A <b>volume</b> is an area that holds one file system. Usually it is one partition, but it can also be a whole disk or several disks together.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 246" role="img" aria-label="One disk divided into three partitions, and two disks joined into one volume">
+<text x="175" y="24" text-anchor="middle" class="b">One disk, three partitions</text>
+<use href="#disk" x="15" y="62" width="70" height="70"/>
+<rect class="c0" x="100" y="46" width="90" height="100" rx="4"/><text x="145" y="91" text-anchor="middle" class="b ong">C:</text><text x="145" y="111" text-anchor="middle" class="sm ong">Windows</text>
+<rect class="c1" x="190" y="46" width="90" height="100" rx="4"/><text x="235" y="91" text-anchor="middle" class="b ong">D:</text><text x="235" y="111" text-anchor="middle" class="sm ong">files</text>
+<rect class="c2" x="280" y="46" width="60" height="100" rx="4"/><text x="310" y="91" text-anchor="middle" class="b ong">swap</text><text x="310" y="111" text-anchor="middle" class="sm ong">raw</text>
+<path class="thin" d="M102 158L102 166L278 166L278 158"/>
+<text x="190" y="188" text-anchor="middle" class="sm">two volumes, each with a file system</text>
+<path class="dash" d="M366 14L366 232"/>
+<text x="545" y="24" text-anchor="middle" class="b">Two disks, one volume</text>
+<use href="#disk" x="392" y="42" width="56" height="56"/>
+<use href="#disk" x="392" y="112" width="56" height="56"/>
+<path class="line" d="M456 70L520 88M514.6 78.4L520 88L510.4 93.4"/>
+<path class="line" d="M456 140L520 122M510.4 116.6L520 122L514.6 131.6"/>
+<rect class="c0" x="526" y="56" width="176" height="96" rx="4"/><text x="614" y="99" text-anchor="middle" class="b ong">E:</text><text x="614" y="119" text-anchor="middle" class="sm ong">one large volume</text>
+<text x="545" y="188" text-anchor="middle" class="sm">the user sees only one drive</text>
+</svg>
+<figcaption>A partition is about dividing the disk. A volume is about where one file system lives.</figcaption></figure>
+<p>The first part of a disk or volume that can start an OS is the <b>boot block</b>. Each volume also keeps a list of its files with name, location, size and type. It is the <b>device directory</b>, or <b>volume table of contents</b>.</p>
+<p>Before its files can be used, a volume must be <b>mounted</b>. The OS connects it to a directory, called the <b>mount point</b>. When you insert a USB drive, the OS usually mounts it for you.</p>
+<box type="mistake"><p>Partition and volume are not the same word. A raw swap partition is a partition, but it holds no file system. One volume can also use several partitions or disks.</p></box>
+</topic>
+
+<topic title="Directory implementation" covers="Directory implementation">
+<p class="lead">Now look inside one directory. The names must be stored in some data structure. There are two main choices.</p>
+<p><b>Linear list.</b> The names are kept one after another, each with a pointer to the data blocks. To create a file, the OS searches the whole list to be sure that the name is new. To delete, it also searches. This is easy to program but slow, because each search is linear. A sorted list or a B-tree makes it faster. Many systems also keep recently used directory entries in a memory cache.</p>
+<p><b>Hash table.</b> A <b>hash function</b> turns the name into a number, and the OS goes directly to that place. Let a = 1, b = 2, up to z = 26, add the letters, and take the remainder after division by 5:</p>
+<ul><li>dog = 4 + 15 + 7 = 26, and 26 mod 5 = <b>1</b></li><li>cat = 3 + 1 + 20 = 24, and 24 mod 5 = <b>4</b></li><li>act = 1 + 3 + 20 = 24, and 24 mod 5 = <b>4</b></li></ul>
+<figure>
+<svg class="dia" viewBox="0 0 720 256" role="img" aria-label="A hash table with five places. dog is at place 1. cat and act are both at place 4 and are joined in a chain">
+<text x="70" y="30" text-anchor="middle" class="b">Name</text>
+<rect class="fill" x="20" y="54" width="100" height="40" rx="10"/><text x="70" y="79" text-anchor="middle" class="b">dog</text>
+<rect class="fill" x="20" y="114" width="100" height="40" rx="10"/><text x="70" y="139" text-anchor="middle" class="b">cat</text>
+<rect class="fill" x="20" y="174" width="100" height="40" rx="10"/><text x="70" y="199" text-anchor="middle" class="b">act</text>
+<rect class="solid" x="185" y="104" width="120" height="60" rx="10"/><text x="245" y="129" text-anchor="middle" class="b onsolid">mod 5</text><text x="245" y="149" text-anchor="middle" class="sm onsolid">hash function</text>
+<path class="line" d="M124 74L181 116M179.4 105.1L181 116L170.1 117.6"/>
+<path class="line" d="M124 134L181 134M173.2 126.2L181 134L173.2 141.8"/>
+<path class="line" d="M124 194L181 152M170.1 150.4L181 152L179.4 162.9"/>
+<path class="line" d="M309 134L358 134M350.2 126.2L358 134L350.2 141.8"/>
+<text x="415" y="30" text-anchor="middle" class="b">Table</text>
+<text x="378" y="64" text-anchor="end" class="sm">0</text>
+<text x="378" y="104" text-anchor="end" class="sm">1</text>
+<text x="378" y="144" text-anchor="end" class="sm">2</text>
+<text x="378" y="184" text-anchor="end" class="sm">3</text>
+<text x="378" y="224" text-anchor="end" class="sm">4</text>
+<rect class="box" x="385" y="40" width="60" height="40" rx="0"/>
+<rect class="c0" x="385" y="80" width="60" height="40" rx="4"/>
+<rect class="box" x="385" y="120" width="60" height="40" rx="0"/>
+<rect class="box" x="385" y="160" width="60" height="40" rx="0"/>
+<rect class="c1" x="385" y="200" width="60" height="40" rx="4"/>
+<path class="line" d="M449 100L496 100M488.2 92.2L496 100L488.2 107.8"/>
+<rect class="c0" x="500" y="82" width="80" height="36" rx="4"/><text x="540" y="105" text-anchor="middle" class="b ong">dog</text>
+<path class="line" d="M449 220L496 220M488.2 212.2L496 220L488.2 227.8"/>
+<rect class="c1" x="500" y="202" width="80" height="36" rx="4"/><text x="540" y="225" text-anchor="middle" class="b ong">cat</text>
+<path class="line" d="M584 220L616 220M608.2 212.2L616 220L608.2 227.8"/>
+<rect class="c1" x="620" y="202" width="80" height="36" rx="4"/><text x="660" y="225" text-anchor="middle" class="b ong">act</text>
+<text x="600" y="186" text-anchor="middle" class="sm">collision: a chain</text>
+</svg>
+<figcaption>cat and act get the same number. This is a collision. A linked list at place 4 keeps both names.</figcaption></figure>
+<p>If the table becomes full, a larger table is needed, and every name must be hashed again with a new function.</p>
+<table><thead><tr><th></th><th>Linear list</th><th>Hash table</th></tr></thead><tbody>
+<tr><th>Search time</th><td>Long, grows with the number of files</td><td>Short, almost constant</td></tr>
+<tr><th>Programming</th><td>Simple</td><td>Must handle collisions</td></tr>
+<tr><th>Size</th><td>Grows easily</td><td>Table size is usually fixed</td></tr></tbody></table>
+<box type="example"><p>A linear list is a pile of exam papers in no order. You check them one by one. A hash table is a rack with a box for each last digit of the roll number. You go straight to one box and look at a few papers.</p></box>
+<check><q>A directory has 1000 files in an unsorted linear list. How many names are compared, at most, before the OS knows that a new name is unique?</q><a>All 1000, because it must reach the end of the list.</a></check>
+</topic>
+
+<recap><li>A directory maps file names to the information needed to find the files.</li><li>Goals: efficiency, naming, grouping.</li><li>Structures: single-level, two-level, tree, acyclic graph, general graph.</li><li>An absolute path starts at the root, a relative path at the current directory.</li><li>Acyclic graphs allow sharing. Watch out for dangling pointers after a delete.</li><li>A partition is a part of a disk. A volume holds one file system.</li><li>Linear list: simple but slow. Hash table: fast but has collisions and a fixed size.</li></recap>
+
+<mcq><q>In which directory structure must every file name in the whole system be unique?</q><a>Single-level</a><a>Two-level</a><a>Tree-structured</a><a>Acyclic graph</a><why>All files are in the same directory, so two files cannot have the same name.</why></mcq>
+<mcq><q>Which path is an absolute path?</q><a>/home/ali/quiz.txt</a><a>ali/quiz.txt</a><a>../ali/quiz.txt</a><a>quiz.txt</a><why>It starts at the root directory. The others start at the current directory.</why></mcq>
+<mcq><q>What is the main advantage of an acyclic-graph directory over a tree?</q><a>Files and directories can be shared</a><a>File names can be longer</a><a>Files use less disk space for their data</a><a>Searching needs no directory</a><why>A shared file or directory can appear in more than one parent directory.</why></mcq>
+<mcq><q>A partition that has no file system is called</q><a>raw</a><a>cooked</a><a>mounted</a><a>acyclic</a><why>Swap space often uses a raw partition. A cooked partition has a file system.</why></mcq>
+<mcq><q>Two file names give the same hash value. This is called a</q><a>collision</a><a>cycle</a><a>dangling pointer</a><a>mount point</a><why>Collisions are solved, for example, with a linked list (chain) at that place of the table.</why></mcq>
+<mcq><q>A symbolic link points to a file that was deleted. The link is now a</q><a>dangling pointer</a><a>hard link</a><a>root directory</a><a>relative path</a><why>The link still exists, but the file it names is gone.</why></mcq>
+
+<short marks="3"><q>What is a directory? List the operations performed on it.</q><p>A directory is a table that translates file names into their directory entries, which give the information to locate the files. The operations are: search for a file, create a file, delete a file, list the directory, rename a file and traverse the file system.</p></short>
+<short marks="3"><q>Differentiate between a single-level and a two-level directory.</q><p>In a single-level directory, all files of all users are in one directory, so names must be unique and there is no grouping. In a two-level directory, the master file directory points to a separate user file directory for each user. Different users can use the same file name, and searching is faster.</p></short>
+<short marks="2"><q>Differentiate between an absolute and a relative path name with examples.</q><p>An absolute path begins at the root, for example /home/ali/os/quiz.txt. A relative path begins at the current directory. If the current directory is /home/ali, the relative path is os/quiz.txt.</p></short>
+<short marks="3"><q>What is the difference between a partition and a volume?</q><p>A partition is a section of a disk that is treated as a separate unit. It may be raw or contain a file system. A volume is a storage area that holds one file system. It may be a partition, a whole disk, or several disks together.</p></short>
+<short marks="4"><q>Compare the linear list and the hash table for implementing a directory.</q><p>A linear list stores names one after another with pointers to the data blocks. It is simple, but every search is linear, so it is slow. A hash table computes a value from the file name and goes directly to the entry, so searching is much faster. But two names can have the same value (collision), and the table size is usually fixed.</p></short>
+
+<long marks="10"><q>Explain the different directory structures with diagrams. Give one advantage and one disadvantage of each.</q><plan><li>Define a directory and its three goals.</li><li>Take the five structures in order.</li><li>For each: a small drawing, the idea, one advantage, one disadvantage.</li><li>End with a sentence on which one is used today.</li></plan>
+<p>A directory translates file names into the information needed to locate files. Its structure should give efficiency, convenient naming and grouping. Draw small versions of the pictures of this week.</p>
+<ul><li><b>Single-level:</b> all files are in one directory. Advantage: very simple. Disadvantage: names must be unique, and there is no grouping.</li><li><b>Two-level:</b> each user has a separate directory under a master directory. Advantage: different users can use the same name. Disadvantage: users are isolated, and one user cannot group files.</li><li><b>Tree-structured:</b> directories can contain sub-directories to any depth. Files are found by an absolute or a relative path. Advantage: grouping and efficient searching. Disadvantage: a file or directory cannot be shared, because each has only one parent.</li><li><b>Acyclic graph:</b> a file or sub-directory may have several parents through links. Advantage: sharing. Disadvantage: one file has several names, and deleting can leave dangling pointers.</li><li><b>General graph:</b> cycles are allowed. Advantage: complete freedom to add links. Disadvantage: searches can loop forever, and garbage collection is needed.</li></ul>
+<p>Modern systems use a tree with links. UNIX does not allow ordinary users to make hard links to directories, so that cycles do not appear.</p></long>
+
+<card><q>Directory</q><a>A table that translates file names into directory entries.</a></card>
+<card><q>MFD and UFD</q><a>Master file directory and user file directory, in the two-level structure.</a></card>
+<card><q>Absolute path</q><a>A path that starts at the root directory.</a></card>
+<card><q>Relative path</q><a>A path that starts at the current directory.</a></card>
+<card><q>Dangling pointer</q><a>A link to a file that no longer exists.</a></card>
+<card><q>Partition</q><a>A section of a disk that is treated as a separate unit.</a></card>
+<card><q>Volume</q><a>A storage area that holds one file system.</a></card>
+<card><q>Mount point</q><a>The directory where a volume is attached.</a></card>
+<card><q>Collision</q><a>Two names give the same hash value.</a></card>
+<card><q>Raw partition</q><a>A partition without a file system.</a></card>

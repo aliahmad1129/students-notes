@@ -1,0 +1,220 @@
+<title>Instruction formats and addressing modes</title>
+<bigidea>An instruction has only a few bits, so it must say "what to do" and "where the data is" in a short way. Addressing modes are the different ways of saying where.</bigidea>
+<before>In week 3 you saw that an instruction has an opcode and operand references. This week shows how these parts are placed in bits and how the CPU finds the operand.</before>
+<goals>
+<li>divide the bits of an instruction into opcode and address fields</li>
+<li>write one expression with 3, 2, 1 and 0 address instructions</li>
+<li>trace a stack program</li>
+<li>find the effective address and operand for each addressing mode</li>
+<li>choose the right addressing mode for a job</li>
+</goals>
+
+<topic title="What an instruction format is" covers="Instruction formats">
+<p class="lead">A money order form has fixed boxes: name, amount, address. An instruction is also a form with fixed boxes, and each box is a group of bits.</p>
+<p>The <b>instruction format</b> is the layout of the bits of an instruction. It always has an opcode, and it usually has one or more operand fields. Many formats also have a <b>mode field</b>, which tells how to read the address field.</p>
+<figure><svg class="dia" viewBox="0 0 720 180" role="img" aria-label="A 16-bit instruction with a 4-bit opcode, a 2-bit mode field and a 10-bit address field">
+<rect class="solid" x="60" y="50" width="150" height="60" rx="10"/>
+<text x="135" y="75" text-anchor="middle" class="b onsolid">Opcode</text>
+<text x="135" y="96" text-anchor="middle" class="sm onsolid">4 bits</text>
+<rect class="c1" x="214" y="50" width="90" height="60" rx="10"/>
+<text x="259" y="75" text-anchor="middle" class="b ong">Mode</text>
+<text x="259" y="96" text-anchor="middle" class="sm ong">2 bits</text>
+<rect class="c0" x="308" y="50" width="352" height="60" rx="10"/>
+<text x="484" y="75" text-anchor="middle" class="b ong">Address field</text>
+<text x="484" y="96" text-anchor="middle" class="sm ong">10 bits</text>
+<text x="135" y="138" text-anchor="middle" class="sm">16 operations</text>
+<text x="259" y="138" text-anchor="middle" class="sm">4 modes</text>
+<text x="484" y="138" text-anchor="middle" class="sm">1024 addresses (0 to 1023)</text>
+<text x="360" y="30" text-anchor="middle" class="sm">one 16-bit instruction</text></svg>
+<figcaption>Each field with n bits can give 2 to the power n different values. More bits for one field means fewer for the others.</figcaption></figure>
+<p><b>Worked example.</b> A 32-bit instruction has a 6-bit opcode and three register fields. The CPU has 32 registers. Each register field needs 5 bits, because 2<sup>5</sup> = 32. Used bits = 6 + 3 × 5 = 21. So 32 - 21 = <b>11 bits</b> are left for other uses.</p>
+<p>The designer must share the bits between these needs: number of operations, number of operands, number of addressing modes, number of registers and size of the address range.</p>
+<table><thead><tr><th></th><th>Fixed length</th><th>Variable length</th></tr></thead><tbody>
+<tr><th>Idea</th><td>All instructions have the same size</td><td>Sizes differ</td></tr>
+<tr><th>Good side</th><td>Simple and fast to fetch and decode</td><td>Short programs, flexible</td></tr>
+<tr><th>Bad side</th><td>Some bits are wasted</td><td>Harder to decode</td></tr>
+<tr><th>Example</th><td>Most RISC machines</td><td>Intel x86</td></tr></tbody></table>
+<check><q>An opcode field has 7 bits. How many different operations can it show?</q><a>2 to the power 7 = 128 operations.</a></check>
+</topic>
+
+<topic title="How many addresses? 3, 2, 1 or 0" covers="Instruction set characteristics">
+<p class="lead">To add two numbers you need three places: two inputs and one result. An instruction can name all three, or some of them can be understood without being written.</p>
+<p>Take one expression: <b>X = (A + B) × (C - D)</b>. T is a temporary place. STOR means store, and MPY means multiply.</p>
+<h3>Three-address</h3>
+<pre><code>ADD  T, A, B     ; T = A + B
+SUB  X, C, D     ; X = C - D
+MPY  X, T, X     ; X = T × X</code></pre>
+<h3>Two-address: the first operand is also the result</h3>
+<pre><code>MOVE X, A        ; X = A
+ADD  X, B        ; X = A + B
+MOVE T, C        ; T = C
+SUB  T, D        ; T = C - D
+MPY  X, T        ; X = X × T</code></pre>
+<h3>One-address: the accumulator (AC) is always used</h3>
+<pre><code>LOAD C           ; AC = C
+SUB  D           ; AC = C - D
+STOR T           ; T  = AC
+LOAD A           ; AC = A
+ADD  B           ; AC = A + B
+MPY  T           ; AC = AC × T
+STOR X           ; X  = AC</code></pre>
+<h3>Zero-address: operands are on a stack</h3>
+<pre><code>PUSH A
+PUSH B
+ADD
+PUSH C
+PUSH D
+SUB
+MPY
+POP  X</code></pre>
+<p>PUSH and POP still name a memory place. The arithmetic instructions have no address at all, because they always use the top two items of the stack.</p>
+<table><thead><tr><th>Type</th><th>Instructions used here</th><th>Where the missing address is</th></tr></thead><tbody>
+<tr><th>3-address</th><td>3</td><td>Nothing is missing</td></tr>
+<tr><th>2-address</th><td>5</td><td>Result replaces the first operand</td></tr>
+<tr><th>1-address</th><td>7</td><td>Accumulator is implied</td></tr>
+<tr><th>0-address</th><td>8</td><td>Top of the stack is implied</td></tr></tbody></table>
+<box type="exam"><p>More addresses per instruction give <b>shorter programs but longer instructions</b>. Fewer addresses give <b>shorter, simpler instructions but longer programs</b>.</p></box>
+<box type="trick"><p><b>"Three: say all. Two: overwrite one. One: use the AC. Zero: use the stack."</b> Count down and one more place becomes silent each time.</p></box>
+<check><q>In a one-address machine, where does the result of ADD B go?</q><a>Into the accumulator. AC becomes AC + B.</a></check>
+</topic>
+
+<topic title="Tracing the zero-address program" covers="Instruction set characteristics">
+<p class="lead">A stack is like a pile of plates. You put a new plate on top, and you also take from the top. The last plate in is the first plate out.</p>
+<p>Let A = 5, B = 3, C = 9 and D = 4. The answer should be (5 + 3) × (9 - 4) = 8 × 5 = 40.</p>
+<figure>
+<table class="cells"><thead><tr><th>Stack</th><th>PUSH A</th><th>PUSH B</th><th>ADD</th><th>PUSH C</th><th>PUSH D</th><th>SUB</th><th>MPY</th><th>POP X</th></tr></thead><tbody>
+<tr><th>third item</th><td></td><td></td><td></td><td></td><td class="a">8</td><td></td><td></td><td></td></tr>
+<tr><th>second item</th><td></td><td class="a">5</td><td></td><td class="a">8</td><td class="b">9</td><td class="a">8</td><td></td><td></td></tr>
+<tr><th>top</th><td class="a">5</td><td class="b">3</td><td class="a">8</td><td class="b">9</td><td class="c">4</td><td class="b">5</td><td class="d">40</td><td>empty</td></tr></tbody></table>
+<figcaption>Each arithmetic instruction removes the top two items and puts the result back. At the end X = 40.</figcaption></figure>
+<box type="mistake"><p>For SUB the order matters. The CPU calculates <b>second item minus top item</b>, so it is C - D = 9 - 4 = 5, not 4 - 9. Push the operands in the order in which you read them.</p></box>
+<p>The expression in stack order is <b>A B + C D - ×</b>. This is called <b>postfix</b> or reverse Polish notation. It needs no brackets.</p>
+</topic>
+
+<topic title="Addressing modes, one by one" covers="Addressing modes">
+<p class="lead">Someone asks "Where is the money?" You can answer "Here it is", "In drawer 40", "Drawer 40 has a paper that tells you the place", or "In my pocket". These are four addressing modes.</p>
+<p>An <b>addressing mode</b> is the way an instruction tells the CPU where the operand is. The final address of the operand is the <b>effective address (EA)</b>. In the notation below, A is the address field, R is a register, and (x) means "the contents of x".</p>
+<ul>
+<li><b>Immediate:</b> the operand is inside the instruction. No memory access. Used for constants.</li>
+<li><b>Direct:</b> the address field is the address of the operand. EA = A. One memory access.</li>
+<li><b>Indirect:</b> the address field points to a word that holds the address. EA = (A). Two memory accesses.</li>
+<li><b>Register:</b> the operand is in a register. EA = R. No memory access, very fast.</li>
+<li><b>Register indirect:</b> a register holds the address. EA = (R). One memory access. Used for pointers.</li>
+<li><b>Displacement:</b> a register value is added to the address field. EA = A + (R). One memory access.</li>
+<li><b>Stack:</b> the operand is on top of the stack. EA is the top of the stack and is not written.</li>
+</ul>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Direct addressing reads memory once, indirect addressing reads memory twice">
+<text x="175" y="28" text-anchor="middle" class="b">Direct</text>
+<rect class="box" x="60" y="50" width="100" height="40" rx="8"/>
+<text x="110" y="75.5" text-anchor="middle" class="b">ADD</text>
+<rect class="c1" x="164" y="50" width="80" height="40" rx="8"/>
+<text x="204" y="75.5" text-anchor="middle" class="b ong">40</text>
+<path class="line" d="M204 96L204 130M196.8 121.3L204 130L211.2 121.3"/>
+<rect class="c0" x="150" y="140" width="108" height="44" rx="8.8"/>
+<text x="204" y="167.5" text-anchor="middle" class="b ong">75</text>
+<text x="60" y="167" class="sm">address 40</text>
+<text x="204" y="214" text-anchor="middle" class="sm">operand = 75</text>
+<path class="thin" d="M340 20L340 280"/>
+<text x="535" y="28" text-anchor="middle" class="b">Indirect</text>
+<rect class="box" x="420" y="50" width="100" height="40" rx="8"/>
+<text x="470" y="75.5" text-anchor="middle" class="b">ADD</text>
+<rect class="c1" x="524" y="50" width="80" height="40" rx="8"/>
+<text x="564" y="75.5" text-anchor="middle" class="b ong">40</text>
+<path class="line" d="M564 96L564 130M556.8 121.3L564 130L571.2 121.3"/>
+<rect class="c1" x="510" y="140" width="108" height="44" rx="8.8"/>
+<text x="564" y="167.5" text-anchor="middle" class="b ong">75</text>
+<text x="420" y="167" class="sm">address 40</text>
+<path class="line" d="M564 190L564 216M556.8 207.3L564 216L571.2 207.3"/>
+<rect class="c0" x="510" y="224" width="108" height="44" rx="8.8"/>
+<text x="564" y="251.5" text-anchor="middle" class="b ong">33</text>
+<text x="420" y="251" class="sm">address 75</text></svg>
+<figcaption>Direct goes to memory once. Indirect goes twice: first to get the address, then to get the operand.</figcaption></figure>
+<p>Indirect addressing is slower, but a full word can hold a longer address than the small address field. So it can reach a larger memory.</p>
+<box type="exam"><p>The <b>effective address</b> is the actual address of the operand in memory or in a register. The <b>addressing mode</b> is the rule used to calculate it from the instruction.</p></box>
+<check><q>Which modes need no memory access to get the operand?</q><a>Immediate and register. The operand is already in the instruction or in a CPU register.</a></check>
+</topic>
+
+<topic title="Displacement: relative, base and indexed" covers="Addressing modes">
+<p class="lead">"House number 40 in Street 5" is an address in two parts. Displacement addressing also adds two parts: a register and a number from the instruction.</p>
+<ul>
+<li><b>Relative (PC-relative):</b> the register is the program counter. EA = (PC) + A. Used in branches, because the target is usually near.</li>
+<li><b>Base-register:</b> the register holds the start of a program or data area, and A is the distance from it. EA = (BR) + A. It helps to move programs in memory.</li>
+<li><b>Indexed:</b> A is the start of an array, and the register holds the position. EA = A + (XR). Used in loops, because only the register changes.</li>
+</ul>
+<p>Many machines can also change the index register automatically after each use. This is <b>autoindexing</b>. When indexing is combined with indirect addressing, there are two orders. In <b>preindexing</b> the index is added first, so EA = (A + (R)). In <b>postindexing</b> it is added last, so EA = (A) + (R).</p>
+<box type="example"><p>A teacher marks roll numbers in a register that starts on page 40. For roll number 5 she goes to 40 + 5. For the next student only the roll number changes, and page 40 stays the same. That is indexed addressing.</p></box>
+</topic>
+
+<topic title="All modes on one set of numbers" covers="Addressing modes">
+<p class="lead">This is the most common numerical question. Use the same data for every mode and only change the rule.</p>
+<p>The instruction is at address 200 and takes one word. Its address field is A = 40. After the fetch, <b>PC = 201</b>. Registers: R = 60, base register BR = 100, index register XR = 5.</p>
+<figure>
+<table class="cells"><thead><tr><th>Address</th><th>40</th><th>45</th><th>60</th><th>75</th><th>140</th><th>241</th></tr></thead><tbody>
+<tr><th>Contents</th><td class="a">75</td><td class="a">12</td><td class="a">90</td><td class="a">33</td><td class="a">18</td><td class="a">50</td></tr></tbody></table>
+<figcaption>The memory words that we need. Everything else in memory is not used.</figcaption></figure>
+<table><thead><tr><th>Mode</th><th>Rule</th><th>Effective address</th><th>Operand</th></tr></thead><tbody>
+<tr><th>Immediate</th><td>operand = A</td><td>none</td><td>40</td></tr>
+<tr><th>Direct</th><td>EA = A</td><td>40</td><td>75</td></tr>
+<tr><th>Indirect</th><td>EA = (A)</td><td>(40) = 75</td><td>33</td></tr>
+<tr><th>Register</th><td>EA = R</td><td>register R</td><td>60</td></tr>
+<tr><th>Register indirect</th><td>EA = (R)</td><td>60</td><td>90</td></tr>
+<tr><th>Relative</th><td>EA = (PC) + A</td><td>201 + 40 = 241</td><td>50</td></tr>
+<tr><th>Base-register</th><td>EA = (BR) + A</td><td>100 + 40 = 140</td><td>18</td></tr>
+<tr><th>Indexed</th><td>EA = A + (XR)</td><td>40 + 5 = 45</td><td>12</td></tr></tbody></table>
+<box type="mistake"><p>In relative mode use the <b>updated</b> PC, the address of the next instruction. Here it is 201, not 200. If the instruction takes two words, add 2.</p></box>
+<check><q>Change XR to 35. What are the effective address and operand in indexed mode?</q><a>EA = 40 + 35 = 75, and the word at address 75 is 33.</a></check>
+</topic>
+
+<recap>
+<li>An instruction format shares a fixed number of bits between opcode, mode and addresses.</li>
+<li>A field of n bits gives 2 to the power n values.</li>
+<li>3-address: short program, long instructions. 0-address: long program, short instructions.</li>
+<li>One-address machines use the accumulator. Zero-address machines use a stack.</li>
+<li>Immediate: operand in the instruction. Direct: EA = A. Indirect: EA = (A). Register indirect: EA = (R).</li>
+<li>Displacement: EA = A + (R). Its three forms are relative, base-register and indexed.</li>
+<li>Relative mode uses the PC after it has moved to the next instruction.</li>
+</recap>
+
+<mcq><q>In which addressing mode is the operand part of the instruction itself?</q><a>Immediate</a><a>Direct</a><a>Register</a><a>Indirect</a><why>Immediate mode needs no extra memory access, because the value comes with the instruction.</why></mcq>
+<mcq><q>A one-address instruction uses which implied operand?</q><a>Accumulator</a><a>Top of the stack</a><a>Program counter</a><a>Index register</a><why>The AC holds one input and also receives the result.</why></mcq>
+<mcq><q>How many memory accesses are needed to get the operand in indirect addressing?</q><a>2</a><a>0</a><a>1</a><a>3</a><why>One access reads the address, and the second reads the operand.</why></mcq>
+<mcq><q>The address field is 40, memory word 40 holds 75, and memory word 75 holds 33. What is the operand in direct mode?</q><a>75</a><a>33</a><a>40</a><a>115</a><why>In direct mode EA = 40, so the operand is the word stored at address 40, which is 75.</why></mcq>
+<mcq><q>An instruction at address 300 is one word long. Its relative address field is 25. What is the effective address?</q><a>326</a><a>325</a><a>301</a><a>275</a><why>After the fetch, PC = 301. EA = 301 + 25 = 326.</why></mcq>
+<mcq><q>Which mode is best to go through the elements of an array in a loop?</q><a>Indexed</a><a>Immediate</a><a>Direct</a><a>Register</a><why>The start of the array stays in the instruction, and only the index register changes.</why></mcq>
+
+<short marks="3"><q>Compare three-address and zero-address instructions.</q><p>A three-address instruction names two operands and the result, so programs are short but each instruction is long. In zero-address machines, arithmetic instructions name no address. They use the top two items of a stack. Instructions are short, but more of them are needed. For X = (A + B) × (C - D), three-address code needs 3 instructions and zero-address code needs 8.</p></short>
+<short marks="2"><q>What is an effective address?</q><p>It is the actual address of the operand, found by applying the rule of the addressing mode. For example, in indexed mode EA = A + (XR).</p></short>
+<short marks="3"><q>Differentiate between direct and indirect addressing.</q><p>In direct addressing the address field holds the address of the operand, so EA = A and one memory access is needed. In indirect addressing the address field points to a word that holds the address, so EA = (A) and two memory accesses are needed. Indirect is slower but can reach a larger address space.</p></short>
+<short marks="3"><q>Write two-address code for Y = (P - Q) + R.</q><p>MOVE Y, P puts P in Y.</p><p>SUB Y, Q gives Y = P - Q.</p><p>ADD Y, R gives Y = P - Q + R. Three instructions are enough, and the inputs are not changed.</p></short>
+<short marks="4"><q>An instruction is 24 bits long. The CPU has 16 registers and 60 operations. The format has an opcode, one register field and a memory address. How large can the address field be?</q><p>60 operations need 6 bits, because 2<sup>5</sup> = 32 is too small and 2<sup>6</sup> = 64 is enough. 16 registers need 4 bits. The address field has 24 - 6 - 4 = 14 bits, so it can address 2<sup>14</sup> = 16,384 locations.</p></short>
+
+<long marks="10"><q>What is an addressing mode? Explain the common addressing modes with their effective address rules, and work them out for A = 40, PC = 201 (after fetch), R = 60, BR = 100, XR = 5. Memory: (40) = 75, (45) = 12, (60) = 90, (75) = 33, (140) = 18, (241) = 50.</q><plan>
+<li>Define addressing mode and effective address.</li>
+<li>Give one line for each mode: rule and use.</li>
+<li>Put the numerical results in one table.</li>
+<li>Finish with a short comparison of the number of memory accesses.</li>
+</plan>
+<p>An addressing mode is the rule that tells the CPU how to find the operand. The effective address (EA) is the address that the rule produces.</p>
+<p>Immediate mode holds the operand in the instruction and is used for constants. Direct mode gives the address of the operand. Indirect mode gives the address of a word that contains the address. Register mode uses a register as the operand. Register indirect mode uses a register as a pointer. Displacement mode adds a register to the address field. It has three forms: relative (uses PC, for branches), base-register (for moving programs) and indexed (for arrays). In stack mode, the operand is at the top of the stack.</p>
+<table><thead><tr><th>Mode</th><th>Effective address</th><th>Operand</th><th>Memory accesses</th></tr></thead><tbody>
+<tr><th>Immediate</th><td>none</td><td>40</td><td>0</td></tr>
+<tr><th>Direct</th><td>40</td><td>75</td><td>1</td></tr>
+<tr><th>Indirect</th><td>(40) = 75</td><td>33</td><td>2</td></tr>
+<tr><th>Register</th><td>R</td><td>60</td><td>0</td></tr>
+<tr><th>Register indirect</th><td>60</td><td>90</td><td>1</td></tr>
+<tr><th>Relative</th><td>201 + 40 = 241</td><td>50</td><td>1</td></tr>
+<tr><th>Base-register</th><td>100 + 40 = 140</td><td>18</td><td>1</td></tr>
+<tr><th>Indexed</th><td>40 + 5 = 45</td><td>12</td><td>1</td></tr></tbody></table>
+<p>Register and immediate modes are the fastest. Indirect is the slowest, but it reaches the largest memory.</p>
+</long>
+
+<card><q>Instruction format</q><a>The layout of the bits of an instruction into fields.</a></card>
+<card><q>Effective address</q><a>The actual address of the operand.</a></card>
+<card><q>Accumulator</q><a>The register that one-address instructions use without naming it.</a></card>
+<card><q>Immediate addressing</q><a>The operand is inside the instruction.</a></card>
+<card><q>Direct addressing</q><a>EA = A. One memory access.</a></card>
+<card><q>Indirect addressing</q><a>EA = (A). Two memory accesses.</a></card>
+<card><q>Register indirect addressing</q><a>EA = (R). The register works as a pointer.</a></card>
+<card><q>Relative addressing</q><a>EA = (PC) + A. Used for branches.</a></card>
+<card><q>Indexed addressing</q><a>EA = A + (XR). Used for arrays.</a></card>
+<card><q>Postfix notation</q><a>Operators come after operands, as used by stack machines: A B + C D - ×.</a></card>

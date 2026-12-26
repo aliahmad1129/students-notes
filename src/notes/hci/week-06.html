@@ -1,0 +1,108 @@
+<title>Usability evaluation and testing</title>
+<bigidea>"It looks easy to me" is an opinion. Evaluation replaces opinions with evidence: watch real users, count what happens, and compare.</bigidea>
+<before>In week 5 you studied users and wrote requirements that can be tested. This week you test them.</before>
+<goals><li>define usability according to ISO 9241-11</li><li>choose metrics and calculate them</li><li>calculate a SUS score correctly</li><li>compare usability testing methods</li><li>design a simple experiment and report the result</li></goals>
+
+<topic title="Usability: effectiveness, efficiency, satisfaction, learnability" covers="Learnability, efficiency, effectiveness, satisfaction">
+<p class="lead">Three students use the same app to book a bus seat. One fails. One succeeds in ten minutes. One succeeds in one minute and smiles. You just measured usability.</p>
+<box type="exam"><p>According to <b>ISO 9241-11</b>, <b>usability</b> is how well specified users can reach specified goals with <b>effectiveness, efficiency and satisfaction</b> in a specified context of use.</p></box>
+<p>The word "specified" matters. Nothing is usable in general. It is usable for certain people, tasks and places.</p>
+<ul><li><b>Effectiveness:</b> do users reach the goal, completely and correctly?</li><li><b>Efficiency:</b> how much time and effort does it take?</li><li><b>Satisfaction:</b> how do users feel about it?</li><li><b>Learnability:</b> how quickly do new users become able to do the basic tasks? This one is not in the ISO list. It comes from Nielsen.</li></ul>
+<figure><ul class="tree"><li><b>Usability</b><ul><li>In ISO 9241-11: effectiveness, efficiency, satisfaction</li><li>In Nielsen's five: learnability, efficiency, memorability, errors, satisfaction</li></ul></li></ul><figcaption>Two standard lists. Efficiency and satisfaction are in both.</figcaption></figure>
+<box type="trick"><p>For ISO, think <b>"Did it, Did it fast, Did I like it?"</b> = effectiveness, efficiency, satisfaction. For Nielsen use <b>LEMES</b>: Learnability, Efficiency, Memorability, Errors, Satisfaction.</p></box>
+<check><q>Users finish every task but complain that it takes too long. Which part of ISO usability is good and which is weak?</q><a>Effectiveness is good. Efficiency is weak, and satisfaction suffers because of it.</a></check>
+</topic>
+
+<topic title="Metrics and measures" covers="Metrics and measures for evaluation">
+<p class="lead">You cannot measure "good". You can measure how many people finished, how long they took and how many mistakes they made.</p>
+<p>A <b>metric</b> is a number that stands for a quality.</p>
+<table><thead><tr><th>Quality</th><th>Metric</th><th>How to calculate</th></tr></thead><tbody>
+<tr><th>Effectiveness</th><td>Completion rate</td><td>Tasks completed / tasks attempted x 100</td></tr>
+<tr><th>Effectiveness</th><td>Error rate</td><td>Errors made / chances for error x 100</td></tr>
+<tr><th>Efficiency</th><td>Time on task</td><td>End time - start time</td></tr>
+<tr><th>Learnability</th><td>Improvement</td><td>Time on first try - time on later try</td></tr>
+<tr><th>Satisfaction</th><td>Questionnaire score</td><td>SUS, from 0 to 100</td></tr></tbody></table>
+<p>Example: 10 students try to download a result card, and 8 succeed. Completion rate = 8 / 10 x 100 = <b>80%</b>.</p>
+<h3>The System Usability Scale (SUS)</h3>
+<p>SUS is a questionnaire with 10 statements by John Brooke. Each gets an answer from 1 (strongly disagree) to 5 (strongly agree). Odd statements are positive. Even statements are negative. That is why the two are scored differently:</p>
+<figure><ol class="flow"><li><b>Odd items</b><span>answer minus 1</span></li><li><b>Even items</b><span>5 minus answer</span></li><li><b>Add all ten</b><span>gives 0 to 40</span></li><li><b>Multiply by 2.5</b><span>gives 0 to 100</span></li></ol><figcaption>The four steps of SUS scoring. Do them in this order.</figcaption></figure>
+<table class="cells"><thead><tr><th>Item</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><th>Answer</th><td>4</td><td>2</td><td>5</td><td>1</td><td>4</td><td>2</td><td>4</td><td>2</td><td>4</td><td>3</td></tr><tr><th>Points</th><td class="a">3</td><td class="b">3</td><td class="a">4</td><td class="b">4</td><td class="a">3</td><td class="b">3</td><td class="a">3</td><td class="b">3</td><td class="a">3</td><td class="b">2</td></tr></tbody></table>
+<p>Total = 3 + 3 + 4 + 4 + 3 + 3 + 3 + 3 + 3 + 2 = 31. SUS = 31 x 2.5 = <b>77.5</b>. A score of about 68 is average, so this system is above average.</p>
+<box type="mistake"><p>A SUS score is <b>not a percentage</b>. 77.5 does not mean that 77.5% of users liked it or that 77.5% of tasks were completed. Write "77.5 out of 100".</p></box>
+<check><q>A user answers 3 to all ten statements. What is the SUS score?</q><a>Odd items give 3 - 1 = 2, even items give 5 - 3 = 2. Total 20, and 20 x 2.5 = 50.</a></check>
+</topic>
+
+<topic title="Usability testing methods" covers="Usability testing methods">
+<p class="lead">You can test with users, or ask experts to inspect. You can test a rough sketch early, or the finished product at the end.</p>
+<p><b>Formative evaluation</b> happens during design, to find problems and fix them. <b>Summative evaluation</b> happens at the end, to judge how good the product is. The cook tasting the soup is formative. The guest tasting it is summative.</p>
+<table><thead><tr><th>Method</th><th>What happens</th><th>Users needed?</th></tr></thead><tbody>
+<tr><th>Think-aloud test</th><td>Users say their thoughts while doing tasks</td><td>Yes</td></tr>
+<tr><th>Remote test</th><td>Users work from home, the screen is recorded</td><td>Yes</td></tr>
+<tr><th>Field study</th><td>You watch use in the real place</td><td>Yes</td></tr>
+<tr><th>A/B test</th><td>Two live versions go to different users, then compare results</td><td>Yes, many</td></tr>
+<tr><th>Heuristic evaluation</th><td>Experts check against a list of rules</td><td>No</td></tr>
+<tr><th>Cognitive walkthrough</th><td>Experts go step by step and ask, "Would a new user know what to do?"</td><td>No</td></tr></tbody></table>
+<p>To run a test: set goals, choose realistic tasks, recruit users like your personas, do a small <b>pilot test</b>, run the sessions, then analyse. During the session tell the user, "We are testing the system, not you", and do not help too early.</p>
+<h3>How many users?</h3>
+<p>Nielsen's well-known estimate is that one user finds about 31% of the problems. Each new user finds fewer new ones.</p>
+<figure><svg class="dia" viewBox="0 0 720 268" role="img" aria-label="Bar chart: share of problems found rises from 31 percent with one user to 84 percent with five users">
+<path class="thin" d="M60 220h600"/>
+<rect class="c0" x="80" y="158" width="70" height="62"/><rect class="c0" x="190" y="116" width="70" height="104"/><rect class="c0" x="300" y="86" width="70" height="134"/><rect class="c0" x="410" y="66" width="70" height="154"/><rect class="solid" x="520" y="52" width="70" height="168"/>
+<text x="115" y="148" text-anchor="middle" class="b">31%</text><text x="225" y="106" text-anchor="middle" class="b">52%</text><text x="335" y="76" text-anchor="middle" class="b">67%</text><text x="445" y="56" text-anchor="middle" class="b">77%</text><text x="555" y="42" text-anchor="middle" class="b">84%</text>
+<text x="115" y="242" text-anchor="middle" class="sm">1 user</text><text x="225" y="242" text-anchor="middle" class="sm">2 users</text><text x="335" y="242" text-anchor="middle" class="sm">3 users</text><text x="445" y="242" text-anchor="middle" class="sm">4 users</text><text x="555" y="242" text-anchor="middle" class="sm">5 users</text></svg><figcaption>Share of problems found. Five users find most of them, so test with five, fix, and test again.</figcaption></figure>
+<p>This rule is for finding problems. To compare numbers in an experiment you need more people, often 20 or more.</p>
+<check><q>You have no users and only two days. Which method can you still use?</q><a>Heuristic evaluation or a cognitive walkthrough, because experts do them without users.</a></check>
+</topic>
+
+<topic title="Experimental design" covers="Experimental design">
+<p class="lead">Is the new menu faster than the old one? To be fair, change only the menu, keep everything else the same, and compare.</p>
+<ul><li><b>Hypothesis:</b> a statement you can test. The <b>null hypothesis (H0)</b> says there is no difference. The <b>alternative (H1)</b> says there is one.</li><li><b>Independent variable (IV):</b> what you change. Here, the type of menu.</li><li><b>Dependent variable (DV):</b> what you measure. Here, time on task.</li><li><b>Control variables:</b> what you keep the same, such as device and room.</li></ul>
+<p>Next, decide who uses which design:</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="Between subjects: two groups, one design each. Within subjects: one group uses both designs">
+<text x="175" y="24" text-anchor="middle" class="b">Between subjects</text><use href="#group" x="30" y="44" width="76" height="76"/><use href="#group" x="30" y="150" width="76" height="76"/><path class="line" d="M120 84h72M184 76l8 8-8 8M120 190h72M184 182l8 8-8 8"/>
+<rect class="c0" x="204" y="60" width="120" height="48" rx="8"/><text x="264" y="89" text-anchor="middle" class="b ong">Old menu</text><rect class="c1" x="204" y="166" width="120" height="48" rx="8"/><text x="264" y="195" text-anchor="middle" class="b ong">New menu</text>
+<text x="175" y="256" text-anchor="middle" class="sm">each person sees one design</text><path class="thin" d="M360 14v244"/>
+<text x="545" y="24" text-anchor="middle" class="b">Within subjects</text><use href="#group" x="394" y="96" width="76" height="76"/><path class="line" d="M480 124l78-34M547 86l11 4-5 11M480 146l78 38M553 173l5 11-11 4"/>
+<rect class="c0" x="570" y="60" width="120" height="48" rx="8"/><text x="630" y="89" text-anchor="middle" class="b ong">Old menu</text><rect class="c1" x="570" y="166" width="120" height="48" rx="8"/><text x="630" y="195" text-anchor="middle" class="b ong">New menu</text><text x="545" y="256" text-anchor="middle" class="sm">each person sees both designs</text></svg><figcaption>Between: different people for each design. Within: the same people use all designs.</figcaption></figure>
+<table><thead><tr><th></th><th>Between subjects</th><th>Within subjects</th></tr></thead><tbody><tr><th>People needed</th><td>More</td><td>Fewer</td></tr><tr><th>Good side</th><td>No learning from one design to the other</td><td>Personal differences cancel out</td></tr><tr><th>Bad side</th><td>Groups may differ by chance</td><td>Practice and tiredness (order effect)</td></tr><tr><th>Cure</th><td>Random assignment</td><td>Counterbalancing</td></tr></tbody></table>
+<p><b>Counterbalancing</b> means that half the people use the old menu first and half use the new one first. For more conditions, a <b>Latin square</b> sets the orders.</p>
+<box type="example"><p>Tasting two kinds of chai: if the same person tastes both, that is within subjects. The second cup may taste different only because it is second, so half the people should start with the other cup.</p></box>
+<check><q>You test if font size changes reading speed. Name the IV and the DV.</q><a>IV: font size, which you change. DV: reading speed, which you measure.</a></check>
+</topic>
+
+<topic title="Data analysis and reporting" covers="Data analysis and reporting">
+<p class="lead">You now have a sheet full of numbers. First describe them, then ask if the difference is real or only luck, then tell the story.</p>
+<p><b>Descriptive statistics</b> summarise the data. Times of five users: 40, 45, 50, 55 and 160 seconds. The <b>mean</b> is 350 / 5 = 70. The <b>median</b> (middle value) is 50. One very slow user pulled the mean up, so for task times the median is often the fairer number. The <b>standard deviation</b> shows how spread out the values are.</p>
+<p><b>Inferential statistics</b> test the hypothesis. A <b>t-test</b> compares two means: a paired t-test for within subjects, an independent t-test for between subjects. <b>ANOVA</b> compares three or more. If the <b>p-value</b> is below 0.05, the result is called <b>statistically significant</b>, and you reject the null hypothesis.</p>
+<p>A small p-value does not prove that the difference is large or useful. Also report how big it is.</p>
+<p>A usability report contains: goal, method, participants, tasks, results, problems with severity, and recommendations. Put the most serious problems first and give each one a fix.</p>
+</topic>
+
+<recap><li>ISO 9241-11: effectiveness, efficiency, satisfaction, for specified users, goals and context.</li><li>Nielsen's five: learnability, efficiency, memorability, errors, satisfaction.</li><li>SUS: odd items minus 1, even items 5 minus answer, sum x 2.5. Average is about 68.</li><li>Formative tests improve a design, summative tests judge it.</li><li>IV is changed, DV is measured, the rest is controlled.</li><li>Between subjects: one design each. Within subjects: all designs, so counterbalance.</li><li>p below 0.05 means statistically significant.</li></recap>
+
+<mcq><q>Which three qualities are named in the ISO 9241-11 definition of usability?</q><a>Effectiveness, efficiency, satisfaction</a><a>Learnability, efficiency, memorability</a><a>Effectiveness, utility, safety</a><a>Speed, errors, satisfaction</a><why>Learnability and memorability belong to Nielsen's list.</why></mcq>
+<mcq><q>In SUS scoring, a user answers 2 on statement 4. How many points does it give?</q><a>3</a><a>1</a><a>2</a><a>7.5</a><why>Statement 4 is even, so points = 5 - 2 = 3.</why></mcq>
+<mcq><q>Which method does not need real users?</q><a>Cognitive walkthrough</a><a>Think-aloud test</a><a>A/B test</a><a>Field study</a><why>Experts step through the interface and imagine a new user.</why></mcq>
+<mcq><q>Every participant uses both keyboard A and keyboard B. This design is</q><a>within subjects</a><a>between subjects</a><a>summative evaluation</a><a>a cognitive walkthrough</a><why>The same people experience all conditions.</why></mcq>
+<mcq><q>What does counterbalancing reduce?</q><a>Order effects such as practice and tiredness</a><a>Random differences between separate groups</a><a>The number of tasks in the test</a><a>The cost of recruiting the users</a><why>Different people get different orders, so the effects of order cancel out.</why></mcq>
+<mcq><q>Task times are 40, 45, 50, 55 and 160 seconds. Which value describes a typical user best?</q><a>The median, 50 seconds</a><a>The mean, 70 seconds</a><a>The maximum, 160 seconds</a><a>The range, 120 seconds</a><why>One extreme value pulled the mean above four of the five users.</why></mcq>
+
+<short marks="3"><q>Define usability according to ISO 9241-11 and explain its three parts.</q><p>Usability is how well specified users can reach specified goals in a specified context of use with effectiveness, efficiency and satisfaction. Effectiveness is reaching the goal completely and correctly. Efficiency is the time and effort used. Satisfaction is how positive the users feel.</p></short>
+<short marks="3"><q>Differentiate between formative and summative evaluation.</q><p>Formative evaluation is done during design, often on prototypes with few users, to find and fix problems. Summative evaluation is done on a finished or nearly finished product, with more users and measurements, to judge if it meets its goals.</p></short>
+<short marks="4"><q>A user gives these SUS answers for items 1 to 10: 4, 2, 5, 1, 4, 2, 4, 2, 4, 3. Calculate the score.</q><p>Odd items (answer - 1): 3, 4, 3, 3, 3 = 16. Even items (5 - answer): 3, 4, 3, 3, 2 = 15. Sum = 31. SUS = 31 x 2.5 = 77.5 out of 100, which is above the average of about 68.</p></short>
+<short marks="3"><q>What is the think-aloud method? Give one advantage and one disadvantage.</q><p>In a think-aloud test, users say what they think while doing tasks. Advantage: the team learns why users get confused. Disadvantage: talking is unnatural and may slow users down, so task times are less reliable.</p></short>
+<short marks="4"><q>Compare within-subjects and between-subjects designs.</q><p>In between subjects, each person uses only one design. It needs more people, and groups may differ, but there is no learning effect. In within subjects, each person uses all designs. It needs fewer people and removes personal differences, but practice and tiredness can affect results, so the order must be counterbalanced.</p></short>
+
+<long marks="10"><q>Your university has a new version of its student portal. Plan an experiment to check if it is better than the old one. Explain each step up to the report.</q><plan><li>State the question and write H0 and H1.</li><li>Name the IV, DV and control variables.</li><li>Choose within or between subjects and justify it.</li><li>Describe participants, tasks and procedure, including a pilot.</li><li>Say how you will analyse and report.</li></plan>
+<p><b>Question:</b> do students complete tasks faster in the new portal than in the old one?</p><ul><li><b>H0:</b> there is no difference in mean task time.</li><li><b>H1:</b> there is a difference in mean task time.</li><li><b>IV:</b> portal version (old, new).</li><li><b>DV:</b> time on task, number of errors, completion rate, and SUS score.</li><li><b>Control:</b> same device, same network, same tasks, same instructions.</li></ul><p><b>Design:</b> between subjects is suitable, because a student who finds the voucher in one version learns where to look in the other. I would recruit 40 students who are new to both versions and assign 20 to each at random. (Within subjects would need fewer students, but then the order must be counterbalanced.)</p><p><b>Procedure:</b> run a pilot with two students and correct unclear instructions. Then take informed consent and say that the system is being tested, not the student. Give three tasks: view the result, download the fee voucher, register a course. Record time and errors. End with the SUS questionnaire.</p><p><b>Analysis:</b> calculate mean, median and standard deviation for each group. Use an independent t-test on task time, because there are two separate groups. If p is below 0.05, reject H0.</p><p><b>Report:</b> goal, method, participants, results in tables and charts, a list of problems in order of severity, and a recommendation for each. Also mention the limits, such as a sample from only one department.</p></long>
+
+<card><q>Usability (ISO 9241-11)</q><a>How well specified users reach specified goals with effectiveness, efficiency and satisfaction in a specified context.</a></card>
+<card><q>Nielsen's five attributes</q><a>Learnability, efficiency, memorability, errors, satisfaction (LEMES).</a></card>
+<card><q>Completion rate</q><a>Tasks completed / tasks attempted x 100.</a></card>
+<card><q>SUS formula</q><a>(sum of (odd - 1) + sum of (5 - even)) x 2.5.</a></card>
+<card><q>Formative vs summative</q><a>During design to improve, versus at the end to judge.</a></card>
+<card><q>Independent variable</q><a>What the experimenter changes.</a></card>
+<card><q>Dependent variable</q><a>What the experimenter measures.</a></card>
+<card><q>Within subjects</q><a>Every participant uses all the designs.</a></card>
+<card><q>Counterbalancing</q><a>Changing the order for different people to cancel order effects.</a></card>
+<card><q>p-value below 0.05</q><a>The difference is statistically significant, so reject the null hypothesis.</a></card>

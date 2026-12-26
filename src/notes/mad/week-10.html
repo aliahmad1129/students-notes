@@ -1,0 +1,164 @@
+<title>Events, views, saving and sharing data</title>
+<bigidea>An app listens for what the user does, shows data in views, keeps that data when the app closes, and sometimes shares it with other apps. For each step Android gives you a ready tool.</bigidea>
+<before>In weeks 7 and 8 you built screens. Those screens only look nice so far. This week they react, remember and share.</before>
+<goals><li>attach a listener to a view and explain how an event travels</li><li>group views into basic, picker, list and specialised</li><li>save settings with SharedPreferences</li><li>choose between files, SQLite and Room</li><li>explain how a content provider shares data</li></goals>
+
+<topic title="Listening for UI events" covers="Listening for UI notifications">
+<p class="lead">A shopkeeper does not ask every second "is someone there?" He hangs a bell on the door and reacts when it rings. A listener is that bell.</p>
+<p>The outline calls this "UI notifications". It means the messages that the interface sends when the user acts, not the notes in the status bar from week 6. Such a message is called an <b>event</b>. An <b>event listener</b> is an object with a method that runs when the event happens.</p>
+<figure><ol class="flow"><li><b>Event</b><span>the user taps a button</span></li><li><b>View</b><span>the button receives the tap</span></li><li><b>Listener</b><span>its onClick() is called</span></li><li><b>Your code</b><span>saves, opens or shows something</span></li></ol><figcaption>You only write the last step and register the listener. Android does the rest.</figcaption></figure>
+<pre><code>Button save = findViewById(R.id.save);
+save.setOnClickListener(v -&gt; saveNote());
+
+EditText name = findViewById(R.id.name);
+name.setOnFocusChangeListener((v, hasFocus) -&gt; {
+  if (!hasFocus) checkName();
+});</code></pre>
+<p>You can catch events at two levels:</p>
+<ul><li><b>View level:</b> a listener on one view, for example <code>onClick</code>, <code>onLongClick</code>, <code>onFocusChange</code>, <code>onTouch</code>.</li><li><b>Activity level:</b> override a method of the activity, for example <code>onKeyDown</code>, <code>onKeyUp</code> or <code>onTouchEvent</code>. It gets events that no view has used.</li></ul>
+<p>Many of these methods return a boolean. <code>true</code> means "I have used this event, stop here". <code>false</code> means "pass it on".</p>
+<check><q>A view has both a click and a long-click listener. After a long press, the click code runs too. What should be changed?</q><a>onLongClick should return true. This says the event has been used, so no click follows.</a></check>
+</topic>
+
+<topic title="Kinds of views" covers="Views">
+<p class="lead">A kitchen has tools for daily use, tools for one job, and big ones for large amounts. Android's views fall into similar groups.</p>
+<table><thead><tr><th>Group</th><th>Views</th><th>Use</th></tr></thead><tbody>
+<tr><th>Basic</th><td>TextView, EditText, Button, ImageButton, CheckBox, RadioButton, ToggleButton, ProgressBar, AutoCompleteTextView</td><td>Show text, take input</td></tr>
+<tr><th>Picker</th><td>DatePicker, TimePicker</td><td>Choose a valid date or time</td></tr>
+<tr><th>List</th><td>ListView, Spinner, RecyclerView</td><td>Show many similar items</td></tr>
+<tr><th>Specialised</th><td>ImageView, WebView, VideoView, AnalogClock</td><td>Pictures, web pages, video, time</td></tr></tbody></table>
+<p>CheckBox and RadioButton differ in one point. Several check boxes may be on at once. In a <code>RadioGroup</code>, only one radio button can be on.</p>
+<p>A <b>Spinner</b> is a drop-down list that shows one chosen item. A picker prevents wrong input, such as 31 February.</p>
+<p>List views need an <b>adapter</b>. It stands between the data and the list and makes one row view for each item.</p>
+<figure><svg class="dia" viewBox="0 0 720 260" role="img" aria-label="Data goes through the adapter to rows on the screen, and a row that leaves the screen is reused">
+<use href="#database" x="30" y="70" width="80" height="80"/><text x="70" y="176" text-anchor="middle" class="b">Data</text><text x="70" y="198" text-anchor="middle" class="sm">500 contacts</text>
+<path class="line" d="M122 110h92m-8-7 8 7-8 7"/>
+<rect class="fill" x="224" y="76" width="150" height="68" rx="12"/><text x="299" y="106" text-anchor="middle" class="b">Adapter</text><text x="299" y="128" text-anchor="middle" class="sm">item to row</text>
+<path class="line" d="M382 110h92m-8-7 8 7-8 7"/>
+<rect class="box" x="486" y="20" width="150" height="200" rx="16"/>
+<rect class="c0" x="498" y="36" width="126" height="34" rx="6"/><text x="561" y="59" text-anchor="middle" class="ong">Ayesha</text><rect class="c0" x="498" y="78" width="126" height="34" rx="6"/><text x="561" y="101" text-anchor="middle" class="ong">Bilal</text><rect class="c0" x="498" y="120" width="126" height="34" rx="6"/><text x="561" y="143" text-anchor="middle" class="ong">Danish</text><rect class="c0" x="498" y="162" width="126" height="34" rx="6"/><text x="561" y="185" text-anchor="middle" class="ong">Fatima</text>
+<path class="line" d="M642 52h48v128h-42m8-7-8 7 8 7"/><text x="561" y="246" text-anchor="middle" class="sm">row that leaves the top is used again below</text></svg><figcaption>The list has 500 items but only a few row views. RecyclerView gets its name from reusing them.</figcaption></figure>
+<p>ListView is the older class. RecyclerView replaced it for long lists, because it always reuses rows through a <b>ViewHolder</b>, which remembers the views of one row.</p>
+</topic>
+
+<topic title="User preferences" covers="User preferences">
+<p class="lead">You choose dark mode once and expect it to stay. This is a very small piece of data: a name and a value.</p>
+<p><b>SharedPreferences</b> stores pairs of key and value in a private XML file of the app. The values can be boolean, int, long, float, String or a set of strings.</p>
+<pre><code>SharedPreferences p =
+    getSharedPreferences("settings", MODE_PRIVATE);
+
+// write
+p.edit().putBoolean("dark", true).apply();
+
+// read, false is the default
+boolean dark = p.getBoolean("dark", false);</code></pre>
+<p><code>apply()</code> saves in the background. <code>commit()</code> waits for the disk and returns true or false, so avoid it on the main thread. For a whole settings screen, Android offers <code>PreferenceFragmentCompat</code>, which reads an XML list of settings and saves them for you.</p>
+<box type="mistake"><p>If you forget <code>apply()</code> or <code>commit()</code>, nothing is saved and no error is shown. The change stays in the editor object only.</p></box>
+</topic>
+
+<topic title="Persisting data in files and databases" covers="Persisting data">
+<p class="lead">A sticky note is fine for one phone number. For a page of text you use a notebook, and for 500 students you use a register with columns. <b>Persistence</b> means that data stays after the app closes. You choose the tool by the shape of the data.</p>
+<figure><div class="quad"><div><b>SharedPreferences</b><p>A few settings. Key and value.</p></div><div><b>Internal storage file</b><p>Private text, image or cache. Deleted with the app.</p></div><div><b>External or shared storage</b><p>Photos and documents that the user or other apps may open.</p></div><div><b>SQLite or Room</b><p>Many records with fields that you search and sort.</p></div></div><figcaption>Match the tool to the data. Most apps use two or three of these.</figcaption></figure>
+<p><b>Files.</b> <code>openFileOutput()</code> creates a private file in internal storage, and <code>openFileInput()</code> reads it. No permission is needed.</p>
+<p><b>SQLite</b> is a small relational database that is built into Android. The whole database is one file, and no server is needed. The class <code>SQLiteOpenHelper</code> creates and upgrades it.</p>
+<pre><code>class NoteDb extends SQLiteOpenHelper {
+  NoteDb(Context c) { super(c, "notes.db", null, 1); }
+
+  @Override public void onCreate(SQLiteDatabase db) {
+    db.execSQL("CREATE TABLE note ("
+        + "id INTEGER PRIMARY KEY, body TEXT)");
+  }
+  @Override public void onUpgrade(SQLiteDatabase db,
+                                  int oldV, int newV) {
+    db.execSQL("DROP TABLE IF EXISTS note");
+    onCreate(db);
+  }
+}</code></pre>
+<p><code>onCreate()</code> runs once, when the database file does not exist yet. <code>onUpgrade()</code> runs when you raise the version number, here 1. This simple upgrade deletes the old data. A real app would use <code>ALTER TABLE</code> to keep it.</p>
+<pre><code>ContentValues v = new ContentValues();
+v.put("body", "Revise week 10");
+db.insert("note", null, v);
+
+Cursor c = db.rawQuery(
+    "SELECT body FROM note WHERE id = ?",
+    new String[]{"1"});
+if (c.moveToFirst()) show(c.getString(0));
+c.close();</code></pre>
+<p>A <b>Cursor</b> points to one row of the result at a time. The question mark is filled by the value in the array. This prevents SQL injection.</p>
+<box type="exam"><p><b>Data persistence</b> means storing data so that it survives after the app is closed. Android offers SharedPreferences for key and value pairs, internal and external storage for files, SQLite for structured relational data, and content providers to share data between apps.</p></box>
+</topic>
+
+<topic title="Room: SQLite with less work">
+<p class="lead">With plain SQLite you write SQL as text and copy each column by hand. A typing error appears only when the app runs. Room is a layer above SQLite that writes this code for you.</p>
+<pre><code>@Entity
+public class Note {
+  @PrimaryKey(autoGenerate = true) public int id;
+  public String body;
+}
+@Dao
+public interface NoteDao {
+  @Insert void add(Note n);
+  @Query("SELECT * FROM note") List&lt;Note&gt; all();
+}
+@Database(entities = {Note.class}, version = 1)
+public abstract class AppDb extends RoomDatabase {
+  public abstract NoteDao noteDao();
+}</code></pre>
+<ul><li><b>Entity:</b> a class that becomes a table.</li><li><b>DAO</b> (data access object): an interface with the queries.</li><li><b>Database:</b> joins the entities and the DAOs.</li></ul>
+<p>Room checks each query when you compile. It refuses to run queries on the main thread, because a slow query would freeze the screen. Java projects normally use Room 2, because the newer Room 3 is aimed at Kotlin.</p>
+<box type="trick"><p>Remember <b>E-D-D</b>: <b>E</b>ntity is the table, <b>D</b>AO asks the questions, <b>D</b>atabase holds both.</p></box>
+<check><q>Which Room part would you change to add a search by word?</q><a>The DAO. You add a method with @Query, for example SELECT * FROM note WHERE body LIKE :word.</a></check>
+</topic>
+
+<topic title="Sharing data with content providers" covers="Sharing data">
+<p class="lead">In a library with closed shelves, you give a request slip at the counter, and the librarian brings the book. You never enter the store room. A content provider is that counter.</p>
+<p>Each app's files are private. A <b>content provider</b> offers part of its data to other apps in a controlled way. Android itself has providers for contacts, calendar, media and settings.</p>
+<figure><svg class="dia" viewBox="0 0 720 290" role="img" aria-label="An app asks the ContentResolver, which passes the query to the provider in front of the database; below, the parts of a content URI">
+<use href="#phone" x="24" y="26" width="72" height="72"/><text x="60" y="122" text-anchor="middle" class="b">Your app</text>
+<path class="line" d="M108 52h72m-8-7 8 7-8 7M180 76h-72m8-7-8 7 8 7"/><text x="144" y="38" text-anchor="middle" class="sm">URI</text><text x="144" y="104" text-anchor="middle" class="sm">Cursor</text>
+<rect class="box" x="190" y="34" width="156" height="60" rx="10"/><text x="268" y="69" text-anchor="middle">ContentResolver</text>
+<path class="line" d="M354 64h56m-8-7 8 7-8 7"/>
+<rect class="fill" x="418" y="34" width="152" height="60" rx="10"/><text x="494" y="69" text-anchor="middle" class="b">Provider</text><text x="494" y="122" text-anchor="middle" class="sm">checks permission</text>
+<path class="line" d="M578 64h40m-8-7 8 7-8 7"/><use href="#database" x="630" y="28" width="68" height="68"/><text x="664" y="122" text-anchor="middle" class="b">Contacts</text>
+<path class="dash" d="M10 146h700"/>
+<rect class="c0" x="40" y="184" width="110" height="44" rx="8"/><text x="95" y="211" text-anchor="middle" class="ong">content://</text><rect class="c1" x="158" y="184" width="220" height="44" rx="8"/><text x="268" y="211" text-anchor="middle" class="ong">com.android.contacts</text><rect class="c2" x="386" y="184" width="130" height="44" rx="8"/><text x="451" y="211" text-anchor="middle" class="ong">/contacts</text><rect class="c3" x="524" y="184" width="130" height="44" rx="8"/><text x="589" y="211" text-anchor="middle" class="ong">/5</text>
+<text x="95" y="256" text-anchor="middle" class="sm">scheme</text><text x="268" y="256" text-anchor="middle" class="sm">authority: which provider</text><text x="451" y="256" text-anchor="middle" class="sm">path: which table</text><text x="589" y="256" text-anchor="middle" class="sm">id: which row</text></svg><figcaption>Top: the way of a request. Bottom: the four parts of the address, called a content URI.</figcaption></figure>
+<pre><code>Cursor c = getContentResolver().query(
+    ContactsContract.Contacts.CONTENT_URI,
+    null, null, null, null);</code></pre>
+<p>To read contacts, the app needs the <code>READ_CONTACTS</code> permission. To build your own provider, extend <code>ContentProvider</code>, write <code>onCreate</code>, <code>query</code>, <code>insert</code>, <code>update</code>, <code>delete</code> and <code>getType</code>, and declare it in the manifest.</p>
+<box type="example"><p>WhatsApp shows names from your phone book. It does not open the database file of the Contacts app. It asks the contacts provider, and only after you have allowed it.</p></box>
+<check><q>In content://com.android.contacts/contacts/5, what do the last two parts mean?</q><a>contacts is the path, which names the table. 5 is the ID of one row in it.</a></check>
+</topic>
+
+<recap><li>A listener holds the code that runs when an event happens. Returning true means the event is used up.</li><li>View groups by use: basic, picker, list, specialised.</li><li>An adapter turns data items into rows. RecyclerView reuses rows that leave the screen.</li><li>SharedPreferences saves key and value pairs. Finish with apply().</li><li>SQLite stores tables in one file. SQLiteOpenHelper creates and upgrades it.</li><li>Room has an entity, a DAO and a database, and checks queries at compile time.</li><li>A content provider shares data by a content:// URI. A ContentResolver sends the request.</li></recap>
+
+<mcq><q>Which storage suits a "dark mode on or off" setting?</q><a>SharedPreferences</a><a>SQLite database</a><a>Content provider</a><a>External storage file</a><why>It is one key with one boolean value.</why></mcq>
+<mcq><q>What does an adapter do?</q><a>Makes a row view for each data item</a><a>Saves data in a table</a><a>Converts dp into pixels</a><a>Sends an intent to another app</a><why>The adapter stands between the data and a list view such as RecyclerView.</why></mcq>
+<mcq><q>Which of these is a picker view?</q><a>TimePicker</a><a>Spinner</a><a>CheckBox</a><a>WebView</a><why>TimePicker and DatePicker are the picker views. Spinner belongs to the list group.</why></mcq>
+<mcq><q>When does onUpgrade() of SQLiteOpenHelper run?</q><a>When the database version number is raised</a><a>Every time the app starts</a><a>When a new row is inserted</a><a>When the phone gets a system update</a><why>The helper compares the version in the file with the one in the code.</why></mcq>
+<mcq><q>Which object does an app use to send a request to a content provider?</q><a>ContentResolver</a><a>ContentValues</a><a>SQLiteOpenHelper</a><a>SharedPreferences</a><why>The resolver reads the authority in the URI and passes the request to the right provider.</why></mcq>
+<mcq><q>A developer writes p.edit().putInt("size", 18); and later reads the default value. Why?</q><a>apply() or commit() was not called</a><a>The key must be a number</a><a>Integers cannot be stored</a><a>The file must be on external storage</a><why>Changes stay in the editor until apply() or commit() writes them.</why></mcq>
+
+<short marks="3"><q>What is an event listener? Write code to handle a button click.</q><p>An event listener is an object with a method that is called when the user does something with a view. It is registered on the view:</p><pre><code>button.setOnClickListener(v -&gt; saveNote());</code></pre><p>When the user taps the button, Android calls the code and saveNote() runs.</p></short>
+<short marks="3"><q>What are SharedPreferences? When should you not use them?</q><p>SharedPreferences store small pairs of key and value in a private file, such as a theme or a user name. They should not be used for many records or data that must be searched and sorted. A SQLite or Room database is suitable for that.</p></short>
+<short marks="3"><q>Differentiate between SQLite and Room.</q><p>SQLite is the relational database engine in Android, used with SQL text and Cursor objects. Room is a library above SQLite. It maps classes to tables, checks the SQL at compile time and returns objects, so there is less code and fewer errors. The data is still stored in SQLite.</p></short>
+<short marks="3"><q>What is a content provider? Name two built-in ones.</q><p>A content provider is an app component that shares data with other apps in a controlled way. Other apps reach it by a content URI through a ContentResolver, and permissions protect it. Two built-in examples are the contacts provider and the calendar provider.</p></short>
+<short marks="2"><q>Differentiate between internal and external storage.</q><p>Internal storage is private to the app, needs no permission and is deleted with the app. External or shared storage is for files that the user or other apps may open, such as photos. Access to shared files is limited by permissions.</p></short>
+
+<long marks="10"><q>Explain the data storage options in Android with examples. Which would you use in a student notes app, and why?</q><plan><li>Define persistence.</li><li>Explain each option: preferences, files, SQLite or Room, content provider.</li><li>Give a short code line for two of them.</li><li>Compare in a table.</li><li>Choose for the notes app with reasons.</li></plan>
+<p>Data persistence means keeping data after the app closes. Android offers these options:</p>
+<ul><li><b>SharedPreferences:</b> pairs of key and value, for example <code>p.edit().putBoolean("dark", true).apply();</code></li><li><b>Internal storage:</b> private files made with <code>openFileOutput()</code>.</li><li><b>External or shared storage:</b> photos and documents that other apps may open.</li><li><b>SQLite:</b> a relational database in one file, managed by SQLiteOpenHelper. Room is a library above it with entities and DAOs.</li><li><b>Content provider:</b> it does not store data itself, but shares stored data with other apps by a URI.</li></ul>
+<table><thead><tr><th>Option</th><th>Shape of data</th><th>Example</th></tr></thead><tbody><tr><th>SharedPreferences</th><td>Key and value</td><td>Dark mode</td></tr><tr><th>Internal file</th><td>Any private file</td><td>Draft text</td></tr><tr><th>Shared storage</th><td>Files for others</td><td>Exported PDF</td></tr><tr><th>SQLite or Room</th><td>Tables</td><td>Notes with subject and date</td></tr></tbody></table>
+<p>For the notes app I would use Room for the notes. There may be hundreds, each with a title, subject and date, and the user wants to search and sort them. Room checks the SQL at compile time. The theme and text size go into SharedPreferences. Exported PDF files go into shared storage, so the student can send them to friends. A content provider is needed only if other apps must read the notes.</p></long>
+
+<card><q>Event listener</q><a>An object whose method runs when the user acts on a view.</a></card>
+<card><q>Adapter</q><a>Makes a row view for each data item of a list.</a></card>
+<card><q>RecyclerView</q><a>A list view that reuses the rows that leave the screen.</a></card>
+<card><q>Spinner</q><a>A drop-down list that shows one chosen item.</a></card>
+<card><q>SharedPreferences</q><a>Private storage for key and value pairs.</a></card>
+<card><q>SQLiteOpenHelper</q><a>A class that creates and upgrades a SQLite database.</a></card>
+<card><q>Cursor</q><a>Points to one row of a query result at a time.</a></card>
+<card><q>Three parts of Room</q><a>Entity (table), DAO (queries), Database (holds both).</a></card>
+<card><q>Content URI</q><a>Address of shared data: content://authority/path/id.</a></card>
+<card><q>ContentResolver</q><a>Sends an app's request to the right content provider.</a></card>

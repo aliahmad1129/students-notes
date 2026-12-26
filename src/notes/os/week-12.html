@@ -1,0 +1,145 @@
+<title>Thrashing and the file concept</title>
+<bigidea>If processes have too few frames, the computer only moves pages and does no work. This is thrashing. The second half of the week starts a new subject: how the OS stores data in files.</bigidea>
+<before>In week 11 you saw that one page fault costs a lot of time. This week you see what happens when page faults never stop, and then you meet the other side of the disk: files.</before>
+<goals><li>explain thrashing with its curve</li><li>calculate a working set and use it to stop thrashing</li><li>describe memory-mapped files</li><li>define a file, its attributes, operations and access methods</li></goals>
+
+<topic title="Thrashing" covers="Thrashing">
+<p class="lead">You study three subjects on a very small table. Every minute you must put one book away to open another. You are busy all the time, but you learn nothing.</p>
+<p>A process needs a certain number of frames for the pages it is using now. If it has fewer, it causes a page fault, and the page that leaves is needed again at once. So it faults again, and again. A process is <b>thrashing</b> if it spends more time paging than executing.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 292" role="img" aria-label="CPU use rises with the number of processes, reaches a top and then falls suddenly when thrashing starts">
+<path class="thin" d="M90 236L90 24M82.2 31.8L90 24L97.8 31.8"/>
+<path class="thin" d="M90 236L696 236M688.2 228.2L696 236L688.2 243.8"/>
+<path class="line" d="M90 234C170 130 290 62 420 60C470 60 490 130 530 212"/>
+<path class="dash" d="M424 48L424 236"/>
+<text x="78" y="40" text-anchor="end" class="sm">high</text>
+<text x="78" y="234" text-anchor="end" class="sm">low</text>
+<text x="104" y="32" class="b">CPU utilization</text>
+<text x="393" y="264" text-anchor="middle" class="b">Degree of multiprogramming (number of processes)</text>
+<text x="250" y="190" text-anchor="middle" class="sm">more processes,</text>
+<text x="250" y="209" text-anchor="middle" class="sm">better use of the CPU</text>
+<text x="516" y="84" class="b">Thrashing</text>
+<text x="516" y="106" class="sm">too few frames for each,</text>
+<text x="516" y="125" class="sm">all wait for the disk</text>
+</svg>
+<figcaption>Up to a point, more processes make better use of the CPU. After that point, each has too few frames and the use of the CPU falls suddenly.</figcaption></figure>
+<p>The OS can make it worse. It sees a low CPU use and thinks that there is not enough work. So it brings in <b>more</b> processes. Now each has even fewer frames.</p>
+<figure><cycle>Too few frames::for each process | Many page faults::processes wait for the disk | CPU use falls::the CPU is idle | OS adds processes::to use the CPU better</cycle><figcaption>The vicious circle of thrashing. The OS must break it by giving more frames or stopping some processes.</figcaption></figure>
+<box type="exam"><p><b>Thrashing</b> is a state of very high paging activity, in which a process spends more time paging than executing. It happens when the total demand for frames is greater than the number of available frames. As a result, CPU utilization drops sharply.</p></box>
+<check><q>CPU use is 15% and the paging disk is busy 97% of the time. Should the OS start more processes?</q><a>No. This is thrashing. It should suspend some processes, so that the others get enough frames.</a></check>
+</topic>
+
+<topic title="The working-set model">
+<p class="lead">To prevent thrashing, give each process as many frames as it needs now. But how many is that?</p>
+<p>A process does not use all its pages at random. For some time it uses a small group of pages, then it moves to another group. This is the <b>locality model</b>. For example, one function is one locality.</p>
+<p>The <b>working set</b> is the set of different pages used in the last <b>Δ</b> (delta) references. Δ is called the <b>working-set window</b>. The number of pages in it is the <b>working-set size (WSS)</b>.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 190" role="img" aria-label="A row of page references with two windows of five references. The first window holds pages 1, 2 and 3. The second holds pages 4 and 5">
+<text x="20" y="28" class="sm">page references in order of time</text>
+<rect class="box" x="20" y="44" width="60" height="46" rx="0"/><text x="50" y="72" text-anchor="middle" class="b">1</text>
+<rect class="c0" x="80" y="44" width="60" height="46" rx="4"/><text x="110" y="72" text-anchor="middle" class="b ong">2</text>
+<rect class="c0" x="140" y="44" width="60" height="46" rx="4"/><text x="170" y="72" text-anchor="middle" class="b ong">3</text>
+<rect class="c0" x="200" y="44" width="60" height="46" rx="4"/><text x="230" y="72" text-anchor="middle" class="b ong">2</text>
+<rect class="c0" x="260" y="44" width="60" height="46" rx="4"/><text x="290" y="72" text-anchor="middle" class="b ong">1</text>
+<rect class="c0" x="320" y="44" width="60" height="46" rx="4"/><text x="350" y="72" text-anchor="middle" class="b ong">3</text>
+<rect class="c1" x="380" y="44" width="60" height="46" rx="4"/><text x="410" y="72" text-anchor="middle" class="b ong">4</text>
+<rect class="c1" x="440" y="44" width="60" height="46" rx="4"/><text x="470" y="72" text-anchor="middle" class="b ong">4</text>
+<rect class="c1" x="500" y="44" width="60" height="46" rx="4"/><text x="530" y="72" text-anchor="middle" class="b ong">5</text>
+<rect class="c1" x="560" y="44" width="60" height="46" rx="4"/><text x="590" y="72" text-anchor="middle" class="b ong">4</text>
+<rect class="c1" x="620" y="44" width="60" height="46" rx="4"/><text x="650" y="72" text-anchor="middle" class="b ong">4</text>
+<path class="thin" d="M82 100L82 108L378 108L378 100"/>
+<path class="thin" d="M384 100L384 108L678 108L678 100"/>
+<text x="230" y="132" text-anchor="middle" class="b">Working set = {1, 2, 3}</text>
+<text x="230" y="154" text-anchor="middle" class="sm">size 3</text>
+<text x="531" y="132" text-anchor="middle" class="b">Working set = {4, 5}</text>
+<text x="531" y="154" text-anchor="middle" class="sm">size 2</text>
+</svg>
+<figcaption>With Δ = 5, count the different pages in the last five references. A page that is used many times counts only once.</figcaption></figure>
+<p>Let <b>D</b> be the sum of the working-set sizes of all processes, and <b>m</b> the number of frames.</p>
+<ul><li>If D ≤ m, every process has enough frames.</li><li>If <b>D &gt; m</b>, thrashing will occur. The OS suspends one process and gives its frames to the others.</li></ul>
+<p>Example: three processes have sizes 3, 5 and 4, so D = 12. With m = 10 frames, D &gt; m, and one process must be suspended.</p>
+<p>A simpler method watches the <b>page-fault frequency (PFF)</b>. If a process faults too often, it gets another frame. If it faults very rarely, it loses one.</p>
+<box type="trick"><p>Read <b>D &gt; m</b> as "<b>D</b>emand is more than <b>m</b>emory". Then the danger is obvious.</p></box>
+</topic>
+
+<topic title="Memory-mapped files" covers="Memory-mapped files">
+<p class="lead">Normally a program calls read() and write() each time it needs data from a file. There is another way: treat the file as if it were part of memory.</p>
+<p>In <b>memory mapping</b>, a part of the virtual address space is connected to a file. The first access causes a page fault, and one page of the file is loaded into a frame. After that, reading and writing the file is just reading and writing memory.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 250" role="img" aria-label="Processes A and B map the same file on disk into their virtual memory through shared physical frames">
+<text x="95" y="26" text-anchor="middle" class="b">Process A</text>
+<rect class="c0" x="40" y="40" width="110" height="50" rx="4"/><text x="95" y="70" text-anchor="middle" class="b ong">mapped file</text>
+<rect class="box" x="40" y="90" width="110" height="26" rx="0"/>
+<text x="625" y="26" text-anchor="middle" class="b">Process B</text>
+<rect class="c0" x="570" y="90" width="110" height="50" rx="4"/><text x="625" y="120" text-anchor="middle" class="b ong">mapped file</text>
+<rect class="box" x="570" y="40" width="110" height="50" rx="0"/>
+<use href="#ram" x="320" y="20" width="80" height="80"/><text x="360" y="120" text-anchor="middle" class="b">Physical memory</text><text x="360" y="139" text-anchor="middle" class="sm">pages of the file</text>
+<path class="line" d="M154 66L312 66M304.2 58.2L312 66L304.2 73.8M161.8 73.8L154 66L161.8 58.2"/>
+<path class="line" d="M408 66L490 66L490 115L566 115M558.2 107.2L566 115L558.2 122.8M415.8 73.8L408 66L415.8 58.2"/>
+<use href="#disk" x="333" y="190" width="54" height="54"/>
+<path class="line" d="M360 148L360 186M367.8 178.2L360 186L352.2 178.2M352.2 155.8L360 148L367.8 155.8"/>
+<text x="396" y="222" class="sm">the file on disk</text>
+</svg>
+<figcaption>Both processes map the same file, so they share the same frames. If A writes, B sees the change.</figcaption></figure>
+<ul><li><b>Faster and simpler:</b> no system call for each read or write.</li><li><b>Sharing:</b> several processes can map one file. This is also a way to build shared memory.</li><li><b>Writing to disk is delayed:</b> changes may reach the disk only later, or when the file is closed.</li></ul>
+<check><q>Why does a program still see a page fault with a memory-mapped file?</q><a>The file is loaded with demand paging. A page is read from the disk only when it is first used.</a></check>
+</topic>
+
+<topic title="The file concept" covers="File concept">
+<p class="lead">Memory is empty when the power goes off. The user also does not want to think about disk blocks. So the OS gives a simple idea: the <b>file</b>.</p>
+<box type="exam"><p>A <b>file</b> is a named collection of related information that is recorded on secondary storage. It is the smallest unit of storage that a user can work with. Data cannot be written to the disk unless it is in a file.</p></box>
+<p>The OS stores facts about each file. These are the file <b>attributes</b>: name, identifier (a number), type, location, size, protection, and time, date and user.</p>
+<p>There are six basic <b>operations</b>: <b>create, write, read, reposition</b> (also called seek), <b>delete</b> and <b>truncate</b>. Truncate empties the file but keeps its attributes. All others are built from these. For example, copying is create, read and write.</p>
+<p>Searching the directory for each read would be slow, so a file is first <b>opened</b>. The OS keeps an <b>open-file table</b>, and later operations use an index into it. The table also has a count of how many processes have the file open.</p>
+<p>The <b>type</b> of a file is often shown by its extension: .exe for a program, .c for source code, .txt for text, .zip for an archive.</p>
+<box type="mistake"><p>Delete and truncate are not the same. <b>Delete</b> removes the file and its directory entry. <b>Truncate</b> removes the contents only. The file still exists, with length zero.</p></box>
+</topic>
+
+<topic title="Access methods">
+<p class="lead">On an old music cassette you must wind the tape to reach a song. On a phone you tap any song at once. Files can also be read in these two ways.</p>
+<table><thead><tr><th>Method</th><th>How it works</th><th>Suits</th></tr></thead><tbody>
+<tr><th>Sequential</th><td>Records are read in order, one after another: read next, write next, rewind</td><td>Compilers, text editors, backups</td></tr>
+<tr><th>Direct (relative)</th><td>The file is a numbered set of blocks. You can jump: read(n), write(n)</td><td>Databases, seat booking</td></tr>
+<tr><th>Indexed</th><td>A small index holds keys and pointers. Search the index, then go to the block</td><td>Large files searched by name or number</td></tr></tbody></table>
+<box type="example"><p>A result sheet has 5000 students in order of roll number. Reading from the top until you find yours is sequential access. Going straight to page 40 is direct access. Using a list "roll numbers 2000 to 2050 are on page 40" is indexed access.</p></box>
+<check><q>A bank must find the record of one customer among a million. Is sequential access suitable?</q><a>No. It would read many records first. Direct or indexed access goes almost straight to the record.</a></check>
+</topic>
+
+<topic title="File systems" covers="File systems">
+<p class="lead">The disk knows only numbered blocks. The user knows only names. The <b>file system</b> is the part of the OS that connects the two.</p>
+<p>It has two parts: a collection of <b>files</b>, and a <b>directory structure</b> that organises them. Inside, it is built in layers. Each layer uses the one below it.</p>
+<figure><ol class="layers"><li><b>Application programs</b><span>ask for a file by name</span></li><li><b>Logical file system</b><span>directories, attributes, protection</span></li><li><b>File-organization module</b><span>logical block to physical block, free space</span></li><li><b>Basic file system</b><span>gives commands such as "read block 73", manages buffers</span></li><li><b>I/O control</b><span>device drivers and interrupt handlers</span></li><li><b>Devices</b><span>the real disk</span></li></ol><figcaption>The layered file system. A request starts as a name at the top and becomes a disk command at the bottom.</figcaption></figure>
+<p>The logical file system keeps the attributes of each file in a <b>file control block (FCB)</b>. On UNIX it is called an <b>inode</b>. Examples of file systems are NTFS (Windows), ext4 (Linux) and FAT32 (memory cards).</p>
+</topic>
+
+<recap><li>Thrashing: a process spends more time paging than executing, and CPU use drops.</li><li>The working set is the set of different pages in the last Δ references.</li><li>If D (total demand) &gt; m (frames), suspend a process.</li><li>A memory-mapped file is used like memory, without read() and write() calls.</li><li>A file is a named collection of related information on secondary storage.</li><li>Six operations: create, write, read, reposition, delete, truncate.</li><li>Access methods: sequential, direct, indexed.</li><li>A file system has files and a directory structure, and is built in layers.</li></recap>
+
+<mcq><q>A process is thrashing when it</q><a>spends more time paging than executing</a><a>uses more CPU time than its quantum</a><a>waits for a lock that is never released</a><a>has more frames than it needs</a><why>It has too few frames, so it is always waiting for pages from the disk.</why></mcq>
+<mcq><q>Which is the correct first action when a system is thrashing?</q><a>Decrease the degree of multiprogramming</a><a>Increase the degree of multiprogramming</a><a>Install a faster CPU</a><a>Increase the time quantum</a><why>Fewer processes means more frames for each one. A faster CPU would only wait faster.</why></mcq>
+<mcq><q>The recent references are 3 3 1 7 1 3 and Δ = 4. What is the working set?</q><a>{1, 3, 7}</a><a>{1, 3}</a><a>{1, 7}</a><a>{3, 1, 7, 1}</a><why>The last four references are 1, 7, 1, 3. The different pages are 1, 3 and 7.</why></mcq>
+<mcq><q>Which operation removes the contents of a file but keeps its attributes?</q><a>Truncate</a><a>Delete</a><a>Reposition</a><a>Rewind</a><why>After truncating, the file still exists with length zero.</why></mcq>
+<mcq><q>Which access method suits an airline seat reservation system best?</q><a>Direct access</a><a>Sequential access</a><a>Tape access</a><a>Append-only access</a><why>The record of one flight must be reached at once, without reading the others first.</why></mcq>
+<mcq><q>Which layer of the file system contains the device drivers?</q><a>I/O control</a><a>Logical file system</a><a>File-organization module</a><a>Basic file system</a><why>I/O control is the lowest software layer and speaks to the device directly.</why></mcq>
+
+<short marks="3"><q>What is thrashing? What causes it?</q><p>Thrashing is a condition in which a process spends more time paging than executing. It is caused by too few frames: the pages in active use do not fit, so page faults occur continuously. The OS may then increase the degree of multiprogramming because CPU use is low, and this makes the thrashing worse.</p></short>
+<short marks="3"><q>Explain the working-set model.</q><p>The working set of a process is the set of different pages it used in the last Δ references. The OS gives each process at least as many frames as its working-set size. If the sum of all working-set sizes (D) is greater than the number of frames (m), thrashing will occur, so the OS suspends a process.</p></short>
+<short marks="3"><q>What is a memory-mapped file? Give two advantages.</q><p>It is a file that is connected to a part of the virtual address space of a process, so that it is accessed by ordinary memory reads and writes. Advantages: it avoids read() and write() system calls, and several processes can map the same file to share data.</p></short>
+<short marks="3"><q>Define a file and list its attributes.</q><p>A file is a named collection of related information recorded on secondary storage. Its attributes are name, identifier, type, location, size, protection, and time, date and user identification.</p></short>
+<short marks="4"><q>Explain the sequential, direct and indexed access methods.</q><p>In sequential access, records are processed in order, one after the other. In direct access, the file is seen as numbered blocks, and any block can be read or written at once. In indexed access, an index of keys and pointers is searched first, and the pointer leads to the block that holds the record.</p></short>
+
+<long marks="10"><q>Explain thrashing with the help of a diagram. How do the working-set model and page-fault frequency prevent it?</q><plan><li>Define thrashing.</li><li>Draw the curve of CPU utilization against the degree of multiprogramming.</li><li>Explain the vicious circle in four steps.</li><li>Explain locality, working set, D and m with a small example.</li><li>Explain PFF with its upper and lower limits.</li></plan>
+<p>Thrashing is a condition in which a process spends more time paging than executing. Draw the curve of Fig 12.1: the x-axis is the degree of multiprogramming and the y-axis is CPU utilization. The curve rises, reaches a maximum, and then falls sharply.</p>
+<p><b>Cause.</b> When too many processes are in memory, each has too few frames. They cause many page faults and wait for the disk. The CPU becomes idle. The OS sees low CPU utilization and adds more processes, so each gets even fewer frames.</p>
+<p><b>Working-set model.</b> A process uses a small group of pages at a time (locality). The working set is the set of pages in the last Δ references. For the references 2 3 2 1 3 and Δ = 5, it is {1, 2, 3} with size 3. The OS adds up all sizes to get the total demand D. If D is greater than the number of frames m, it suspends a process and gives its frames to the others.</p>
+<p><b>Page-fault frequency.</b> The OS sets an upper and a lower limit for the page-fault rate of a process. Above the upper limit, the process gets another frame. Below the lower limit, a frame is taken away. If no free frame is available, a process is suspended.</p></long>
+
+<card><q>Thrashing</q><a>A process spends more time paging than executing.</a></card>
+<card><q>Locality</q><a>A set of pages that a process uses together for some time.</a></card>
+<card><q>Working set</q><a>The different pages used in the last Δ references.</a></card>
+<card><q>D &gt; m</q><a>Total demand for frames is more than the frames available: thrashing.</a></card>
+<card><q>Page-fault frequency (PFF)</q><a>Giving or taking frames according to the page-fault rate.</a></card>
+<card><q>Memory-mapped file</q><a>A file that is accessed like normal memory.</a></card>
+<card><q>File</q><a>A named collection of related information on secondary storage.</a></card>
+<card><q>Truncate</q><a>Remove the contents of a file but keep its attributes.</a></card>
+<card><q>File control block (FCB)</q><a>Holds the attributes of a file. Called inode on UNIX.</a></card>
+<card><q>Direct access</q><a>Read or write any block of a file at once, by its number.</a></card>

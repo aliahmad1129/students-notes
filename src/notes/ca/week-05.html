@@ -1,0 +1,196 @@
+<title>Inside the processor</title>
+<bigidea>The processor repeats one small routine for every instruction: fetch it, understand it, do it. Registers hold the data for this routine, and doing parts of several instructions at the same time makes it fast.</bigidea>
+<before>In week 1 you met the control unit, the ALU and a few registers. In week 4 you learned how the CPU finds an operand. Now you put these together and follow one instruction from start to finish.</before>
+<goals>
+<li>list the tasks of a processor</li>
+<li>separate user-visible registers from control and status registers</li>
+<li>find the flags after an addition</li>
+<li>describe the instruction cycle with its indirect and interrupt parts</li>
+<li>explain instruction-level parallelism in simple words</li>
+</goals>
+
+<topic title="What a processor must do" covers="Processor structure and function">
+<p class="lead">A cook reads one line of a recipe, understands it, takes the ingredients, cooks, and puts the result in a dish. Then he reads the next line. A processor works in the same way.</p>
+<figure><ol class="flow"><li><b>Fetch instruction</b><span>read it from memory</span></li><li><b>Interpret</b><span>decode what to do</span></li><li><b>Fetch data</b><span>from memory or I/O</span></li><li><b>Process data</b><span>arithmetic or logic</span></li><li><b>Write data</b><span>save the result</span></li></ol>
+<figcaption>The five tasks of a processor. Not every instruction needs all of them.</figcaption></figure>
+<p>To do this, the CPU must remember some things for a short time: where the next instruction is, what the current instruction is, and the data in use. So it needs its own small storage. These are the <b>registers</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Inside the CPU: registers, ALU and control unit joined by the internal CPU bus. The CPU reaches memory over the system bus">
+<rect class="fill" x="20" y="30" width="400" height="255" rx="10"/>
+<text x="220" y="20" text-anchor="middle" class="b">CPU</text>
+<rect class="c0" x="45" y="48" width="160" height="60" rx="10"/>
+<text x="125" y="73" text-anchor="middle" class="b ong">Registers</text>
+<text x="125" y="94" text-anchor="middle" class="sm ong">small and fast</text>
+<rect class="c1" x="235" y="48" width="160" height="60" rx="10"/>
+<text x="315" y="73" text-anchor="middle" class="b ong">ALU</text>
+<text x="315" y="94" text-anchor="middle" class="sm ong">calculates</text>
+<rect class="c3" x="45" y="144" width="350" height="28" rx="5.6"/>
+<text x="220" y="163.5" text-anchor="middle" class="b ong">Internal CPU bus</text>
+<rect class="solid" x="45" y="208" width="350" height="58" rx="10"/>
+<text x="220" y="232" text-anchor="middle" class="b onsolid">Control unit</text>
+<text x="220" y="253" text-anchor="middle" class="sm onsolid">sends control signals to every part</text>
+<path class="line" d="M125 112L125 140M117.8 131.3L125 140L132.2 131.3M132.2 120.7L125 112L117.8 120.7"/>
+<path class="line" d="M315 112L315 140M307.8 131.3L315 140L322.2 131.3M322.2 120.7L315 112L307.8 120.7"/>
+<path class="line" d="M220 176L220 204M212.8 195.3L220 204L227.2 195.3M227.2 184.7L220 176L212.8 184.7"/>
+<rect class="c0" x="470" y="126" width="120" height="60" rx="10"/>
+<text x="530" y="161.5" text-anchor="middle" class="b ong">System bus</text>
+<path class="line" d="M424 156L466 156M457.3 163.2L466 156L457.3 148.8M432.7 148.8L424 156L432.7 163.2"/>
+<use href="#ram" x="640" y="118" width="76" height="76"/>
+<text x="676" y="218" text-anchor="middle" class="b">Memory</text>
+<path class="line" d="M594 156L636 156M627.3 163.2L636 156L627.3 148.8M602.7 148.8L594 156L602.7 163.2"/></svg>
+<figcaption>Inside the CPU an internal bus moves data between the registers and the ALU. The system bus leads to memory and I/O.</figcaption></figure>
+<check><q>Why can the ALU not work directly on data in a disk file?</q><a>The ALU works on data in the CPU. The data must first come to memory and then to a register.</a></check>
+</topic>
+
+<topic title="Register organization" covers="Processor structure and function">
+<p class="lead">Your study table has two kinds of things: books that you choose to put there, and a clock that you only read. Registers also come in two groups.</p>
+<h3>1. User-visible registers</h3>
+<p>A machine-language programmer can use these directly. They reduce visits to main memory.</p>
+<ul>
+<li><b>General purpose:</b> can hold data or addresses for many instructions.</li>
+<li><b>Data registers:</b> hold only data.</li>
+<li><b>Address registers:</b> hold addresses, such as a segment pointer, index register or stack pointer.</li>
+<li><b>Condition codes (flags):</b> single bits set by the CPU after an operation.</li>
+</ul>
+<h3>2. Control and status registers</h3>
+<p>The CPU uses these to control its own work. Most programs cannot change them directly.</p>
+<table><thead><tr><th>Register</th><th>What it holds</th></tr></thead><tbody>
+<tr><th>PC (program counter)</th><td>Address of the next instruction to fetch</td></tr>
+<tr><th>IR (instruction register)</th><td>The instruction fetched most recently</td></tr>
+<tr><th>MAR (memory address register)</th><td>Address sent to memory</td></tr>
+<tr><th>MBR (memory buffer register)</th><td>Word to be written to memory, or word just read</td></tr>
+<tr><th>PSW (program status word)</th><td>Flags and other status, such as interrupt enable and supervisor mode</td></tr></tbody></table>
+<box type="trick"><p>MAR is the <b>A</b>ddress on the envelope. MBR is the <b>B</b>ody of the letter. PC tells which letter comes <b>next</b>, and IR is the letter open <b>in</b> your hand now.</p></box>
+<check><q>After an instruction is fetched, which register holds the instruction, and which holds the address of the next one?</q><a>IR holds the current instruction. PC holds the address of the next one.</a></check>
+</topic>
+
+<topic title="Flags: a worked example" covers="Processor structure and function">
+<p class="lead">After each calculation the ALU leaves small notes: "the answer is zero", "the answer is negative". Later instructions read these notes to make decisions.</p>
+<p>The common flags are <b>Sign</b> (the result is negative), <b>Zero</b> (the result is 0), <b>Carry</b> (a carry came out of the highest bit) and <b>Overflow</b> (the signed answer does not fit).</p>
+<p>Add 112 and 48 in 8 bits:</p>
+<pre><code>  0111 0000    (+112)
++ 0011 0000    (+48)
+-----------
+  1010 0000    (160 unsigned, but -96 as a signed number)</code></pre>
+<ul>
+<li>Sign = 1, because the highest bit of the result is 1.</li>
+<li>Zero = 0, because the result is not zero.</li>
+<li>Carry = 0, because nothing came out of the highest bit.</li>
+<li>Overflow = 1, because two positive numbers gave a negative result. The largest signed 8-bit number is +127.</li>
+</ul>
+<box type="mistake"><p>Carry and overflow are not the same. <b>Carry</b> matters for unsigned numbers. <b>Overflow</b> matters for signed numbers. Here the carry is 0, but the overflow is 1.</p></box>
+<check><q>Add 1000 0000 and 1000 0000 in 8 bits. Which flags are set?</q><a>The result is 0000 0000 with a carry out. Zero = 1, Carry = 1, Sign = 0, Overflow = 1 (-128 + -128 = -256 does not fit).</a></check>
+</topic>
+
+<topic title="The instruction cycle" covers="Processor structure and function">
+<p class="lead">The processing needed for one instruction is called the <b>instruction cycle</b>. In its simplest form it has two parts: fetch and execute.</p>
+<p>Real processors need two more parts. If an operand uses indirect addressing, the CPU must read memory once more to get the address. This is the <b>indirect cycle</b>. After the execute part, the CPU checks if a device wants attention. If yes, it runs the <b>interrupt cycle</b>.</p>
+<figure><cycle>Fetch::read the instruction | Indirect::get address, if needed | Execute::do the operation | Interrupt::if one is waiting</cycle>
+<figcaption>The indirect and interrupt parts happen only when they are needed. Then the cycle starts again.</figcaption></figure>
+<h3>How data moves in each part</h3>
+<ul>
+<li><b>Fetch:</b> the address in PC goes to MAR. Memory sends the word to MBR. The word goes to IR. PC moves to the next instruction.</li>
+<li><b>Indirect:</b> the address part of the instruction, now in MBR, goes to MAR. Memory sends back the real address in MBR.</li>
+<li><b>Execute:</b> depends on the instruction. It may use memory, I/O, the registers or the ALU.</li>
+<li><b>Interrupt:</b> the PC goes to MBR and is saved in memory, usually on the stack. Then PC gets the address of the interrupt routine.</li>
+</ul>
+<box type="exam"><p>The <b>instruction cycle</b> is the complete processing of one instruction. Its subcycles are <b>fetch, indirect, execute and interrupt</b>. The indirect and interrupt cycles are optional.</p></box>
+<check><q>In the interrupt cycle, why must the PC be saved?</q><a>So the CPU can return to the interrupted program and continue at the correct instruction.</a></check>
+</topic>
+
+<topic title="Overlapping the work: the pipeline idea" covers="Instruction level parallelism">
+<p class="lead">You have three loads of laundry. You do not wait for load 1 to be washed, dried and folded before you start load 2. When load 1 moves to the dryer, load 2 goes into the washer.</p>
+<p>A processor can overlap instructions in the same way. While one instruction executes, the next one is being decoded and a third one is being fetched. This is called <b>pipelining</b>.</p>
+<figure>
+<table class="cells"><thead><tr><th>Instruction</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody>
+<tr><th>I1</th><td class="a">Fetch</td><td class="b">Decode</td><td class="c">Execute</td><td class="d">Write</td><td></td><td></td></tr>
+<tr><th>I2</th><td></td><td class="a">Fetch</td><td class="b">Decode</td><td class="c">Execute</td><td class="d">Write</td><td></td></tr>
+<tr><th>I3</th><td></td><td></td><td class="a">Fetch</td><td class="b">Decode</td><td class="c">Execute</td><td class="d">Write</td></tr></tbody></table>
+<figcaption>Three instructions finish in 6 cycles. Without overlap they would need 3 × 4 = 12 cycles.</figcaption></figure>
+<p>Notice one thing. Each instruction still takes 4 cycles. Only the <b>number finished per second</b> goes up. Week 13 studies the timing and the problems of pipelines in detail.</p>
+<box type="example"><p>In a wedding food line, one server gives rice, the next gives salad, and the next gives sweets. Four guests are served at the same time, each at a different table. Nobody waits for the first guest to finish everything.</p></box>
+</topic>
+
+<topic title="What is instruction-level parallelism?" covers="Instruction level parallelism">
+<p class="lead">Some instructions do not need each other's results. These can run at the same time without changing the answer.</p>
+<p>Compare two small programs:</p>
+<pre><code>Program 1 (independent)     Program 2 (dependent)
+ADD R1, R2, R3              ADD R1, R2, R3
+SUB R4, R5, R6              SUB R4, R1, R6
+MPY R7, R8, R9              MPY R7, R4, R9</code></pre>
+<p>In the first program no instruction uses the result of another. All three can execute together. In the second, SUB needs R1 from ADD, and MPY needs R4 from SUB. They must run one after another. This is a <b>true data dependency</b>.</p>
+<p><b>Instruction-level parallelism (ILP)</b> depends on the program. <b>Machine parallelism</b> depends on the hardware: how many instructions the CPU can fetch and execute at the same time. You need both for high speed.</p>
+<figure><svg class="dia" viewBox="0 0 720 230" role="img" aria-label="Independent instructions run side by side in one step, dependent instructions run one after another in three steps">
+<text x="180" y="26" text-anchor="middle" class="b">Independent: 1 step</text>
+<rect class="c0" x="40" y="46" width="84" height="44" rx="8.8"/>
+<text x="82" y="73.5" text-anchor="middle" class="b ong">ADD</text>
+<rect class="c1" x="138" y="46" width="84" height="44" rx="8.8"/>
+<text x="180" y="73.5" text-anchor="middle" class="b ong">SUB</text>
+<rect class="c2" x="236" y="46" width="84" height="44" rx="8.8"/>
+<text x="278" y="73.5" text-anchor="middle" class="b ong">MPY</text>
+<text x="180" y="118" text-anchor="middle" class="sm">all at the same time</text>
+<path class="thin" d="M360 16L360 210"/>
+<text x="540" y="26" text-anchor="middle" class="b">Dependent: 3 steps</text>
+<rect class="c0" x="390" y="46" width="84" height="44" rx="8.8"/>
+<text x="432" y="73.5" text-anchor="middle" class="b ong">ADD</text>
+<path class="line" d="M474 90L492 106M480.7 105.6L492 106L490.3 94.8"/>
+<rect class="c1" x="498" y="98" width="84" height="44" rx="8.8"/>
+<text x="540" y="125.5" text-anchor="middle" class="b ong">SUB</text>
+<path class="line" d="M582 142L600 158M588.7 157.6L600 158L598.3 146.8"/>
+<rect class="c2" x="606" y="150" width="84" height="44" rx="8.8"/>
+<text x="648" y="177.5" text-anchor="middle" class="b ong">MPY</text>
+<text x="556" y="82" class="sm">SUB needs R1</text>
+<text x="604" y="126" class="sm">MPY needs R4</text></svg>
+<figcaption>More hardware cannot help the second program, because each step waits for the step before it.</figcaption></figure>
+<box type="exam"><p><b>Instruction-level parallelism</b> is the degree to which the instructions of a program can, on average, be executed in parallel. It is limited by data dependencies, branches and hardware conflicts.</p></box>
+<check><q>R1 = R2 + R3 and R4 = R1 × 2. Can these run at the same time?</q><a>No. The second needs R1, which is the result of the first.</a></check>
+</topic>
+
+<recap>
+<li>A processor fetches instructions, interprets them, fetches data, processes data and writes data.</li>
+<li>User-visible registers can be used by programs. Control and status registers are used by the CPU.</li>
+<li>PC: next instruction. IR: current instruction. MAR: address. MBR: data. PSW: flags and status.</li>
+<li>Overflow is for signed numbers. Carry is for unsigned numbers.</li>
+<li>The instruction cycle has fetch, indirect, execute and interrupt parts.</li>
+<li>Pipelining overlaps instructions, so more of them finish per second.</li>
+<li>ILP is a property of the program. Machine parallelism is a property of the hardware.</li>
+</recap>
+
+<mcq><q>Which register holds the address of the next instruction?</q><a>PC</a><a>IR</a><a>MAR</a><a>MBR</a><why>The program counter always points to the next instruction to be fetched.</why></mcq>
+<mcq><q>Which of these is a user-visible register?</q><a>A general purpose register</a><a>The instruction register</a><a>The memory address register</a><a>The memory buffer register</a><why>Programs can use general purpose registers directly. The others are used by the CPU itself.</why></mcq>
+<mcq><q>When is the indirect cycle needed?</q><a>When the operand uses indirect addressing</a><a>When a device sends an interrupt</a><a>When the result is negative</a><a>When the PC reaches the end of memory</a><why>One more memory read is needed to get the address of the operand.</why></mcq>
+<mcq><q>What is saved during the interrupt cycle so that the program can continue later?</q><a>The contents of the PC</a><a>The contents of main memory</a><a>The opcode table</a><a>The ALU circuit state</a><why>The PC holds the return address of the interrupted program.</why></mcq>
+<mcq><q>Two positive signed numbers are added and the result has sign bit 1. Which flag shows the error?</q><a>Overflow</a><a>Zero</a><a>Carry</a><a>Interrupt enable</a><why>A negative result from two positive numbers means that the answer did not fit.</why></mcq>
+<mcq><q>With 4 pipeline stages and no delays, how many cycles do 3 instructions need?</q><a>6</a><a>12</a><a>7</a><a>3</a><why>The first needs 4 cycles, and each of the other two finishes one cycle later: 4 + 2 = 6.</why></mcq>
+
+<short marks="3"><q>Differentiate between user-visible registers and control and status registers.</q><p>User-visible registers can be used by machine-language programs, such as general purpose, data and address registers. They reduce memory use. Control and status registers are used by the CPU to control its operation, such as PC, IR, MAR, MBR and PSW. Most programs cannot change them directly.</p></short>
+<short marks="3"><q>What is a PSW? What does it contain?</q><p>PSW means program status word. It is a register, or a group of registers, that contains status information. It usually has the flags sign, zero, carry, equal and overflow, and also interrupt enable/disable and supervisor mode.</p></short>
+<short marks="4"><q>Explain the data flow in the fetch cycle.</q><p>(1) The PC holds the address of the next instruction. It is moved to MAR. (2) MAR puts the address on the address bus, and the control unit asks for a memory read. (3) The word comes on the data bus into MBR and is moved to IR. (4) Meanwhile the PC is increased by one instruction length.</p></short>
+<short marks="2"><q>What is instruction-level parallelism?</q><p>It is the degree to which the instructions of a program can be executed at the same time. Independent instructions give high ILP. Instructions that need each other's results give low ILP.</p></short>
+<short marks="3"><q>How is ILP different from machine parallelism?</q><p>ILP is a property of the program: how many instructions are independent of each other. Machine parallelism is a property of the processor: how many instructions it can fetch and execute at one time. Good performance needs both.</p></short>
+
+<long marks="10"><q>Draw the instruction cycle with indirect and interrupt cycles. Explain the role of the PC, IR, MAR and MBR in each part.</q><plan>
+<li>Define the instruction cycle.</li>
+<li>Draw a loop with four parts and mark two as optional.</li>
+<li>Say what each register holds.</li>
+<li>Explain the data flow of each part in order.</li>
+</plan>
+<p>The instruction cycle is the complete processing of one instruction. It has four subcycles: fetch, indirect (only for indirect addressing), execute and interrupt (only if an interrupt is waiting).</p>
+<p>The PC holds the address of the next instruction. The IR holds the current instruction. The MAR holds the address sent to memory. The MBR holds the word read from memory or to be written.</p>
+<table><thead><tr><th>Subcycle</th><th>Data flow</th></tr></thead><tbody>
+<tr><th>Fetch</th><td>MAR gets PC. MBR gets the word from memory. IR gets MBR. PC moves to the next instruction.</td></tr>
+<tr><th>Indirect</th><td>MAR gets the address field. MBR gets the real address from memory.</td></tr>
+<tr><th>Execute</th><td>Depends on the instruction: memory read or write, I/O, register transfer or an ALU operation.</td></tr>
+<tr><th>Interrupt</th><td>MBR gets PC. MAR gets the save address, for example from the stack pointer. MBR is written to memory. PC gets the address of the interrupt routine.</td></tr></tbody></table>
+<p>After the interrupt cycle, the next fetch takes the first instruction of the interrupt routine. When the routine ends, the old PC is restored and the program continues.</p>
+</long>
+
+<card><q>Instruction cycle</q><a>The complete processing of one instruction: fetch, indirect, execute, interrupt.</a></card>
+<card><q>PC</q><a>Holds the address of the next instruction.</a></card>
+<card><q>IR</q><a>Holds the instruction fetched most recently.</a></card>
+<card><q>MAR</q><a>Holds the address of a location in memory.</a></card>
+<card><q>MBR</q><a>Holds a word to be written to memory or just read from it.</a></card>
+<card><q>PSW</q><a>Program status word: flags and other status bits.</a></card>
+<card><q>Overflow flag</q><a>Set when a signed result does not fit in the available bits.</a></card>
+<card><q>Pipelining</q><a>Overlapping instructions, each in a different stage.</a></card>
+<card><q>ILP</q><a>How far the instructions of a program can run at the same time.</a></card>
+<card><q>Machine parallelism</q><a>How many instructions the hardware can handle at the same time.</a></card>

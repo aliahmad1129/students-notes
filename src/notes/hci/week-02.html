@@ -1,0 +1,112 @@
+<title>History, goals and human factors of HCI</title>
+<bigidea>Each new way of using computers moved a little work from the human to the machine. We went from waiting a day for a printout to touching a screen and getting an answer at once.</bigidea>
+<before>In week 1 you learned that a design must fit people and their context. This week shows how interfaces reached that point, and what a good interface tries to achieve.</before>
+<goals><li>describe the four interaction paradigms in the correct order</li><li>explain what WIMP and direct manipulation mean</li><li>list the goals of HCI and the measurable human factors</li><li>explain which human differences affect a design</li></goals>
+
+<topic title="How HCI evolved" covers="Evolution of HCI">
+<p class="lead">Think how your grandparents, your parents and you would do the same job on a computer. The job is the same. The way of talking to the machine keeps changing.</p>
+<p>Early computers were rare and expensive, so machine time mattered more than human time. As computers became cheap and personal, human time became the valuable thing. That change created HCI as a field around the early 1980s.</p>
+<figure><svg class="dia" viewBox="0 0 720 236" role="img" aria-label="Timeline of HCI from 1945 to 2007">
+<path class="line" d="M20 118H700M692 110l8 8-8 8"/>
+<circle class="solid" cx="76" cy="118" r="8"/><circle class="solid" cx="186" cy="118" r="8"/><circle class="solid" cx="296" cy="118" r="8"/><circle class="solid" cx="406" cy="118" r="8"/><circle class="solid" cx="516" cy="118" r="8"/><circle class="solid" cx="636" cy="118" r="8"/>
+<text x="76" y="96" text-anchor="middle" class="b">1945</text><text x="76" y="52" text-anchor="middle" class="sm">Memex idea</text><text x="76" y="72" text-anchor="middle" class="sm">(Bush)</text>
+<text x="186" y="150" text-anchor="middle" class="b">1963</text><text x="186" y="174" text-anchor="middle" class="sm">Sketchpad</text><text x="186" y="194" text-anchor="middle" class="sm">(Sutherland)</text>
+<text x="296" y="96" text-anchor="middle" class="b">1968</text><text x="296" y="52" text-anchor="middle" class="sm">Mouse demo</text><text x="296" y="72" text-anchor="middle" class="sm">(Engelbart)</text>
+<text x="406" y="150" text-anchor="middle" class="b">1981</text><text x="406" y="174" text-anchor="middle" class="sm">Xerox Star</text><text x="406" y="194" text-anchor="middle" class="sm">desktop GUI</text>
+<text x="516" y="96" text-anchor="middle" class="b">1984</text><text x="516" y="52" text-anchor="middle" class="sm">Macintosh</text><text x="516" y="72" text-anchor="middle" class="sm">GUI for many</text>
+<text x="636" y="150" text-anchor="middle" class="b">2007</text><text x="636" y="174" text-anchor="middle" class="sm">iPhone</text><text x="636" y="194" text-anchor="middle" class="sm">multi-touch</text></svg><figcaption>Six moments to remember. The ideas came years before the products most people used.</figcaption></figure>
+<p>A <b>paradigm</b> is the main accepted way of doing something in a period. An <b>interaction paradigm</b> is the main way people and computers work together. The exam wants four, in this order: batch, time sharing, GUI, then web and mobile.</p>
+<p>Two early ideas shaped everything after them. In 1945 Vannevar Bush described the <b>Memex</b>, an imaginary desk that links documents to each other. That is the thought behind today's hyperlinks. In 1963 Ivan Sutherland built <b>Sketchpad</b>, where a person drew on the screen with a light pen. It proved that a computer could be used by pointing, not only by typing.</p>
+<box type="trick"><p>Think of eating out. <b>Batch</b>: you post an order and food comes tomorrow. <b>Time sharing</b>: one waiter runs between many tables. <b>GUI</b>: a menu with pictures, you point. <b>Web and mobile</b>: you order from anywhere on your phone.</p></box>
+</topic>
+
+<topic title="Paradigm 1 and 2: batch and time sharing" covers="Interaction paradigms (batch, time sharing, GUI, web and mobile)">
+<p class="lead">At first you did not sit at the computer at all. Later, many people could sit at it together, each with a keyboard.</p>
+<h3>Batch processing (1950s to 1960s)</h3>
+<p>You wrote your program on <b>punched cards</b> and gave the cards to an operator. The operator collected many jobs into a group, called a <b>batch</b>, and the machine ran them one after another. You came back hours later for a printout. If one card was wrong, you started again.</p>
+<p>So there was no real interaction while the program ran.</p>
+<h3>Time sharing (1960s to 1970s)</h3>
+<p>Many users connected to one large computer through <b>terminals</b>. The CPU gave each user a very small slice of time in turn, so each felt that the computer was theirs. Now you typed a command and got an answer in seconds. This text style is called the <b>command line interface (CLI)</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 222" role="img" aria-label="Batch: one user hands over cards and waits. Time sharing: three terminals share one computer at the same time">
+<text x="160" y="24" text-anchor="middle" class="b">Batch</text><use href="#document" x="14" y="66" width="72" height="72"/><text x="50" y="160" text-anchor="middle" class="sm">job on cards</text>
+<path class="line" d="M96 102h44M132 94l8 8-8 8"/><use href="#server" x="150" y="62" width="80" height="80"/><text x="190" y="164" text-anchor="middle" class="sm">runs in groups</text>
+<path class="line" d="M240 102h32M264 94l8 8-8 8"/><use href="#clock" x="280" y="74" width="54" height="54"/><text x="307" y="152" text-anchor="middle" class="sm">hours</text>
+<path class="thin" d="M362 20v190"/>
+<text x="550" y="24" text-anchor="middle" class="b">Time sharing</text><use href="#monitor" x="386" y="40" width="52" height="52"/><use href="#monitor" x="386" y="98" width="52" height="52"/><use href="#monitor" x="386" y="156" width="52" height="52"/>
+<path class="line" d="M450 66l112 38M450 124h110M450 182l112-38"/><use href="#server" x="574" y="78" width="92" height="92"/><text x="620" y="194" text-anchor="middle" class="sm">answers in seconds</text></svg><figcaption>In batch you hand over a job and wait. In time sharing many users talk to one computer at the same time.</figcaption></figure>
+<check><q>Which paradigm first allowed a user to correct an error while still working with the computer?</q><a>Time sharing. In batch processing you saw the error only when the printout came back.</a></check>
+</topic>
+
+<topic title="Paradigm 3 and 4: GUI, then web and mobile">
+<p class="lead">Typing commands means remembering them. Pictures on a screen let you see the choices and point at one.</p>
+<h3>Graphical User Interface (1980s onward)</h3>
+<p>A <b>GUI</b> uses <b>WIMP</b>: <b>W</b>indows, <b>I</b>cons, <b>M</b>enus and a <b>P</b>ointer. It uses a <b>metaphor</b>, which means a comparison with something familiar: the desktop, files, folders and a trash can.</p>
+<p>The GUI also brought <b>direct manipulation</b>, a term from Shneiderman. You see the object, act on it directly, and the result appears at once and can be undone. Dragging a file into a folder is an example.</p>
+<h3>Web and mobile (1990s onward)</h3>
+<p>The web added <b>hyperlinks</b> and the browser, so one interface could reach any computer in the world. Mobile added touch, sensors and use on the move. The pointer became your finger, and the screen became small again.</p>
+<table><thead><tr><th>Paradigm</th><th>How you give input</th><th>Reply</th><th>Main limit</th></tr></thead><tbody>
+<tr><th>Batch</th><td>Punched cards through an operator</td><td>Hours</td><td>No interaction</td></tr>
+<tr><th>Time sharing</th><td>Typed commands at a terminal</td><td>Seconds</td><td>Must remember commands</td></tr>
+<tr><th>GUI</th><td>Mouse and keyboard with WIMP</td><td>Immediate</td><td>Tied to a desk</td></tr>
+<tr><th>Web and mobile</th><td>Links, touch, voice, sensors</td><td>Immediate, if the network is good</td><td>Small screen, many distractions</td></tr></tbody></table>
+<box type="exam"><p>The interaction paradigms in order are <b>batch processing, time sharing, graphical user interface, and web and mobile</b>. Each step gave the user faster feedback and more direct control.</p></box>
+<box type="mistake"><p>A new paradigm does not remove the old one. Batch jobs still run at night to prepare bank statements, and programmers still use the command line every day.</p></box>
+<check><q>Is typing <kbd>del notes.txt</kbd> direct manipulation?</q><a>No. It is a command. Dragging the file's icon to the trash is direct manipulation.</a></check>
+</topic>
+
+<topic title="Goals of HCI" covers="Goals of HCI">
+<p class="lead">What do you want from a new app? It should do the job, do it quickly, not trap you, and be easy to learn. HCI gives these wishes proper names.</p>
+<p>The usual list has six <b>usability goals</b>:</p>
+<table><thead><tr><th>Goal</th><th>Question it asks</th><th>Fee portal example</th></tr></thead><tbody>
+<tr><th>Effectiveness</th><td>Can users do the task at all?</td><td>The fee is really paid</td></tr>
+<tr><th>Efficiency</th><td>How quickly, with how little effort?</td><td>Paid in three steps</td></tr>
+<tr><th>Safety</th><td>Does it protect from errors and danger?</td><td>Asks before paying twice</td></tr>
+<tr><th>Utility</th><td>Does it have the right functions?</td><td>Gives a receipt</td></tr>
+<tr><th>Learnability</th><td>Is it easy the first time?</td><td>No training needed</td></tr>
+<tr><th>Memorability</th><td>Can users return after months?</td><td>Easy again next semester</td></tr></tbody></table>
+<box type="trick"><p><b>E</b>very <b>E</b>xam <b>S</b>eason, <b>U</b>mar <b>L</b>earns <b>M</b>ore: Effectiveness, Efficiency, Safety, Utility, Learnability, Memorability.</p></box>
+<p>Beyond these, a product should also feel good to use: enjoyable, satisfying, motivating. These are called <b>user experience goals</b>.</p>
+<check><q>An app lets you finish the task, but it takes 25 taps. Which goal does it meet and which does it miss?</q><a>It is effective, because the task gets done. It is not efficient, because it wastes effort.</a></check>
+</topic>
+
+<topic title="Human factors in interaction design" covers="Human factors in interaction design">
+<p class="lead">A chair for a child does not suit an adult. Software also has a "size", and people come in many sizes.</p>
+<p><b>Human factors</b> means the human abilities and limits that a designer must respect. The related word <b>ergonomics</b> often refers to the physical side, such as desk height and key size.</p>
+<figure><ul class="tree"><li><b>Human factors</b><ul><li>Physical: hand size, eyesight, hearing, tiredness</li><li>Cognitive: memory, attention, language, learning speed</li><li>Personal: age, confidence, motivation, culture</li><li>Experience: novice, occasional user, expert</li></ul></li></ul><figcaption>Four groups of human differences. A good design works for the range, not for one "average" user.</figcaption></figure>
+<p>Experience level is the difference that changes an interface most:</p>
+<ul><li><b>Novice (first-time) users</b> need few choices, clear words and kind error messages.</li><li><b>Knowledgeable intermittent users</b> know the task but forget the details. They need clear menus and consistency.</li><li><b>Expert frequent users</b> want speed: shortcuts, macros and quick responses.</li></ul>
+<p>Shneiderman lists five human factors that you can <b>measure</b> to judge an interface: time to learn, speed of performance, rate of errors, retention over time (how well users remember it), and subjective satisfaction.</p>
+<box type="exam"><p><b>Human factors</b> are the physical, cognitive and personal characteristics of people that affect how they use a system. The five measurable ones are time to learn, speed of performance, rate of errors, retention over time and subjective satisfaction.</p></box>
+<box type="example"><p>A bank may have one program for customers at the ATM and another for its own cashiers. The customer comes once a week, so the ATM shows a few big choices. The cashier serves hundreds of people a day, so the cashier's screen is full of short codes and shortcuts. Same bank, same money, different human factors.</p></box>
+<p>These can pull against each other. An expert tool may be fast but slow to learn. A designer must decide which matters most for the users in question.</p>
+<check><q>After the summer break, students still remember how to use the portal. Which measurable factor is good?</q><a>Retention over time.</a></check>
+</topic>
+
+<recap><li>The four paradigms in order: batch, time sharing, GUI, web and mobile.</li><li>Batch had no interaction. Time sharing gave each user a terminal and fast replies.</li><li>GUI = WIMP: windows, icons, menus, pointer.</li><li>Direct manipulation: see the object, act on it, see the result at once, undo if needed.</li><li>Six usability goals: effectiveness, efficiency, safety, utility, learnability, memorability.</li><li>Human factors are the physical, cognitive and personal differences between users.</li><li>Five measures: time to learn, speed, errors, retention, satisfaction.</li></recap>
+
+<mcq><q>Which is the correct order of interaction paradigms?</q><a>Batch, time sharing, GUI, web and mobile</a><a>Time sharing, batch, GUI, web and mobile</a><a>Batch, GUI, time sharing, web and mobile</a><a>GUI, batch, time sharing, web and mobile</a><why>Users moved from cards, to terminals, to graphical desktops, to the web and phones.</why></mcq>
+<mcq><q>In WIMP, what does the letter P stand for?</q><a>Pointer</a><a>Program</a><a>Page</a><a>Panel</a><why>WIMP is windows, icons, menus and pointer.</why></mcq>
+<mcq><q>Which feature is typical of batch processing?</q><a>Jobs are grouped and run without user interaction</a><a>Many users share one computer through terminals</a><a>Users drag icons on a desktop with a mouse</a><a>Users follow hyperlinks between documents</a><why>The operator ran a group of jobs, and users got the output later.</why></mcq>
+<mcq><q>Who demonstrated the mouse publicly in 1968?</q><a>Douglas Engelbart</a><a>Ivan Sutherland</a><a>Vannevar Bush</a><a>Ben Shneiderman</a><why>Sutherland made Sketchpad, Bush described the Memex, and Shneiderman named direct manipulation.</why></mcq>
+<mcq><q>An app lets every user finish the task, but very slowly. It is</q><a>effective but not efficient</a><a>efficient but not effective</a><a>memorable but not safe</a><a>learnable but not useful</a><why>Effective means the goal is reached. Efficient means it is reached with little time and effort.</why></mcq>
+<mcq><q>Which users benefit most from keyboard shortcuts?</q><a>Expert frequent users</a><a>First-time users</a><a>Knowledgeable intermittent users</a><a>Users of public kiosks</a><why>Experts repeat the same actions many times a day, so saved seconds add up.</why></mcq>
+
+<short marks="3"><q>Differentiate between batch processing and time sharing from the user's point of view.</q><p>In batch processing, users gave jobs on punched cards to an operator and received printed output hours later. They could not interact while the job ran. In time sharing, many users connected to one computer through terminals, and the CPU served each in small time slices. Users typed commands and got answers within seconds.</p></short>
+<short marks="3"><q>What is direct manipulation? Give an example.</q><p>Direct manipulation is an interaction style where objects are visible, the user acts on them directly instead of typing commands, and the result is shown at once and can be reversed. Example: dragging a file icon into a folder.</p></short>
+<short marks="3"><q>Explain WIMP and the role of a metaphor in a GUI.</q><p>WIMP stands for windows, icons, menus and pointer, the main parts of a GUI. A metaphor compares the interface with something familiar, such as a desktop with folders and a trash can. Users then guess how it works from real life, so they learn faster.</p></short>
+<short marks="5"><q>List and explain five measurable human factors given by Shneiderman.</q><p><b>Time to learn:</b> how long typical users need to learn the tasks. <b>Speed of performance:</b> how long the tasks take. <b>Rate of errors:</b> how many errors users make and of what kind. <b>Retention over time:</b> how well users remember after a gap. <b>Subjective satisfaction:</b> how much users like it.</p></short>
+
+<long marks="10"><q>Discuss the evolution of HCI through its main interaction paradigms. What did each paradigm add for the user?</q><plan><li>Define interaction paradigm in one line.</li><li>Give the four in order: input method, feedback speed, one limit.</li><li>Use a small table to compare.</li><li>End with the trend: faster feedback and less for the user to remember.</li></plan>
+<p>An interaction paradigm is the main way in which people and computers work together in a period.</p><p><b>1. Batch processing.</b> Users prepared jobs on punched cards. An operator ran the jobs in groups. Output came hours later, with no interaction during the run. It used the expensive machine well, but not the user's time.</p><p><b>2. Time sharing.</b> Many users connected to one computer through terminals. Each got a small slice of CPU time and typed commands. It added a two-way conversation with replies in seconds. The limit was that users had to remember commands.</p><p><b>3. Graphical user interface.</b> Windows, icons, menus and a pointer appeared on personal computers. The desktop metaphor and direct manipulation let users see and point instead of remembering. The limit was that users stayed at a desk.</p><p><b>4. Web and mobile.</b> Hyperlinks connected information worldwide, and phones added touch, location and use anywhere. The limits are small screens, distraction and network speed.</p>
+<table><thead><tr><th>Paradigm</th><th>Input</th><th>Added for the user</th></tr></thead><tbody><tr><th>Batch</th><td>Punched cards</td><td>Automatic computing</td></tr><tr><th>Time sharing</th><td>Typed commands</td><td>Conversation</td></tr><tr><th>GUI</th><td>Mouse, WIMP</td><td>Recognition instead of recall</td></tr><tr><th>Web and mobile</th><td>Links, touch, voice</td><td>Access from anywhere</td></tr></tbody></table><p>The trend is clear: feedback became faster, control more direct, and memory load lower. Older paradigms still survive where they fit, such as nightly batch jobs in banks.</p></long>
+
+<card><q>Interaction paradigm</q><a>The main accepted way people and computers work together in a period.</a></card>
+<card><q>Batch processing</q><a>Jobs are collected and run in groups with no user interaction.</a></card>
+<card><q>Time sharing</q><a>Many users share one computer at the same time through terminals.</a></card>
+<card><q>WIMP</q><a>Windows, icons, menus, pointer.</a></card>
+<card><q>Direct manipulation</q><a>Acting directly on visible objects with immediate, reversible results.</a></card>
+<card><q>Metaphor (in a GUI)</q><a>Using something familiar, such as a desktop, to explain the interface.</a></card>
+<card><q>Six usability goals</q><a>Effectiveness, efficiency, safety, utility, learnability, memorability.</a></card>
+<card><q>Human factors</q><a>Human abilities and limits that affect how people use a system.</a></card>
+<card><q>Five measurable human factors</q><a>Time to learn, speed, rate of errors, retention, satisfaction.</a></card>
+<card><q>Sketchpad</q><a>Ivan Sutherland's 1963 interactive drawing program, an early step toward the GUI.</a></card>

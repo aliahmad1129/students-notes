@@ -1,0 +1,137 @@
+<title>Operating system basics</title>
+<bigidea>An operating system sits between your programs and the hardware. It shares the machine fairly and hides the hard details.</bigidea>
+<before>You already use an operating system every day. Windows, Linux, macOS and Android are all examples. This week you learn what they really do behind the screen.</before>
+<goals><li>define an operating system and its place in a computer</li><li>explain the kernel, user mode and kernel mode</li><li>list the main functions of an OS</li><li>compare the types of operating systems with examples</li></goals>
+
+<topic title="What an operating system is" covers="Operating system basics">
+<p class="lead">Think of a university hostel. Students do not fix the wiring or fight over rooms. The warden's office shares the rooms and sets the rules. In a computer, the operating system is that office.</p>
+<p>A computer system has four parts: the <b>hardware</b>, the <b>operating system</b>, the <b>application programs</b> and the <b>users</b>. You work with a program. The program asks the OS for help. The OS controls the hardware.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 214" role="img" aria-label="A user works with applications, which ask the operating system, which controls the hardware">
+<use href="#person" x="28" y="40" width="84" height="84"/><text x="70" y="144" text-anchor="middle" class="b">User</text><text x="70" y="163" text-anchor="middle" class="sm">you</text>
+<path class="line" d="M122 82L176 82M168.2 74.2L176 82L168.2 89.8"/>
+<use href="#browser" x="184" y="40" width="84" height="84"/><text x="226" y="144" text-anchor="middle" class="b">Applications</text><text x="226" y="163" text-anchor="middle" class="sm">browser, Word, games</text>
+<path class="line" d="M286 82L344 82M336.2 74.2L344 82L336.2 89.8"/>
+<use href="#gear" x="354" y="40" width="84" height="84"/><text x="396" y="144" text-anchor="middle" class="b">Operating system</text><text x="396" y="163" text-anchor="middle" class="sm">Windows, Linux</text>
+<path class="line" d="M450 82L508 82M500.2 74.2L508 82L500.2 89.8"/>
+<use href="#chip" x="538" y="24" width="56" height="56"/>
+<use href="#ram" x="612" y="24" width="56" height="56"/>
+<use href="#disk" x="579" y="86" width="48" height="48"/>
+<text x="603" y="158" text-anchor="middle" class="b">Hardware</text>
+<text x="603" y="180" text-anchor="middle" class="sm">CPU, memory, disk</text>
+</svg>
+<figcaption>Every request passes through the operating system. Programs do not touch the hardware directly.</figcaption></figure>
+<p>There are two ways to look at the OS, and both appear in exams:</p>
+<table><thead><tr><th></th><th>User view</th><th>System view</th></tr></thead><tbody>
+<tr><th>What the OS is</th><td>A tool that makes the computer easy to use</td><td>A <b>resource allocator</b> and a <b>control program</b></td></tr>
+<tr><th>Main goal</th><td>Convenience</td><td>Efficient and fair use of CPU, memory and devices</td></tr></tbody></table>
+<box type="exam"><p>An <b>operating system</b> is a program that manages the computer hardware and acts as an intermediary between the user and the hardware. Its goals are to execute user programs, to make the system convenient to use, and to use the hardware efficiently.</p></box>
+<check><q>A word processor and an operating system are both software. What is the main difference?</q><a>The word processor does one job for the user. The OS manages the hardware and provides services to all other programs.</a></check>
+</topic>
+
+<topic title="The kernel and how the computer starts">
+<p class="lead">One part of the OS is always in memory while the computer is on. This part is called the <b>kernel</b>.</p>
+<p>Other programs that come with the OS but are not in the kernel are <b>system programs</b>, such as a file manager. Everything else is an application program.</p>
+<p>When you press the power button, memory is empty. So how does the kernel get there? A small program stored in firmware (ROM or EEPROM) starts first. It is the <b>bootstrap program</b>, and the whole process is called <b>booting</b>.</p>
+<figure><ol class="flow"><li><b>Power on</b><span>CPU runs the bootstrap program from firmware</span></li><li><b>Check</b><span>it tests and prepares the hardware</span></li><li><b>Load</b><span>it finds the kernel on disk and copies it to memory</span></li><li><b>Run</b><span>the kernel starts and waits for events</span></li></ol><figcaption>Booting. After the last step, the OS does nothing until some event happens.</figcaption></figure>
+<p>An event is announced by an <b>interrupt</b>. Hardware sends an interrupt by a signal to the CPU, for example when you press a key. Software can also cause one. That is called a <b>trap</b>, and it happens on an error or when a program asks the OS for a service.</p>
+</topic>
+
+<topic title="User mode and kernel mode">
+<p class="lead">In a bank, customers stay in front of the counter. Only staff may go behind it and open the safe. The CPU also has two sides like this.</p>
+<p>A <b>mode bit</b> in the hardware shows who is running now. In <b>user mode</b> (mode bit 1) a normal program runs. In <b>kernel mode</b> (mode bit 0) the OS runs. Dangerous instructions, such as stopping interrupts or controlling a device, are <b>privileged instructions</b>. They work only in kernel mode.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 236" role="img" aria-label="A program in user mode makes a system call, the mode bit changes to 0, the kernel does the work, and control returns with mode bit 1">
+<text x="16" y="30" class="b">User mode</text>
+<text x="704" y="30" text-anchor="end" class="sm">mode bit = 1</text>
+<rect class="fill" x="10" y="44" width="190" height="56" rx="10"/><text x="105" y="77" text-anchor="middle" class="b">Program runs</text>
+<rect class="fill" x="520" y="44" width="190" height="56" rx="10"/><text x="615" y="77" text-anchor="middle" class="b">Program continues</text>
+<path class="dash" d="M10 122L710 122"/>
+<text x="122" y="150" class="b">Kernel mode</text>
+<text x="628" y="150" class="sm">mode bit = 0</text>
+<rect class="solid" x="235" y="160" width="250" height="56" rx="10"/><text x="360" y="193" text-anchor="middle" class="b onsolid">Kernel does the work</text>
+<path class="line" d="M105 102L105 188L233 188M225.2 180.2L233 188L225.2 195.8"/>
+<path class="line" d="M485 188L615 188L615 102M607.2 109.8L615 102L622.8 109.8"/>
+<text x="118" y="210" class="sm">system call</text>
+<text x="604" y="210" text-anchor="end" class="sm">return</text>
+</svg>
+<figcaption>The program never enters the kernel by itself. It asks with a system call, and the hardware changes the mode.</figcaption></figure>
+<box type="exam"><p><b>Dual-mode operation</b> means the hardware has a user mode and a kernel mode, shown by a mode bit. It protects the OS and other users, because privileged instructions can run only in kernel mode.</p></box>
+<check><q>What happens if a user program tries to run a privileged instruction?</q><a>The hardware does not run it. It causes a trap to the OS, which usually ends the program.</a></check>
+</topic>
+
+<topic title="Functions of an operating system" covers="Functions of an operating system">
+<p class="lead">Every function of the OS is one kind of sharing. Something is limited, many programs want it, and the OS decides.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 330" role="img" aria-label="The operating system in the centre with its functions around it">
+<rect class="solid" x="260" y="130" width="200" height="70" rx="10"/><text x="360" y="170" text-anchor="middle" class="b onsolid">Operating system</text>
+<path class="thin" d="M256 140L196 104"/>
+<path class="thin" d="M464 140L524 104"/>
+<path class="thin" d="M256 190L196 226"/>
+<path class="thin" d="M464 190L524 226"/>
+<path class="thin" d="M360 112L360 128"/>
+<path class="thin" d="M360 202L360 220"/>
+<use href="#chip" x="82" y="14" width="56" height="56"/><text x="110" y="90" text-anchor="middle" class="b">Process management</text><text x="110" y="109" text-anchor="middle" class="sm">start, stop, schedule</text>
+<use href="#ram" x="332" y="6" width="56" height="56"/><text x="360" y="82" text-anchor="middle" class="b">Memory management</text><text x="360" y="101" text-anchor="middle" class="sm">who uses which part</text>
+<use href="#folder" x="582" y="14" width="56" height="56"/><text x="610" y="90" text-anchor="middle" class="b">File management</text><text x="610" y="109" text-anchor="middle" class="sm">create, read, delete</text>
+<use href="#disk" x="82" y="200" width="56" height="56"/><text x="110" y="276" text-anchor="middle" class="b">Storage management</text><text x="110" y="295" text-anchor="middle" class="sm">free space, disk order</text>
+<use href="#camera" x="334" y="222" width="52" height="52"/><text x="360" y="294" text-anchor="middle" class="b">I/O management</text><text x="360" y="313" text-anchor="middle" class="sm">devices and drivers</text>
+<use href="#shield" x="582" y="200" width="56" height="56"/><text x="610" y="276" text-anchor="middle" class="b">Security</text><text x="610" y="295" text-anchor="middle" class="sm">protect users and data</text>
+</svg>
+<figcaption>Six jobs of the OS. Almost every week of this course is one of these jobs in detail.</figcaption></figure>
+<ul><li><b>Process management:</b> creates and ends processes, gives them the CPU, and helps them cooperate.</li><li><b>Memory management:</b> tracks which part of memory is used and by whom, and gives and takes back space.</li><li><b>File management:</b> organises data in files and folders.</li><li><b>Storage management:</b> manages free space on the disk and decides the order of disk requests.</li><li><b>I/O management:</b> talks to devices through <b>device drivers</b>, so programs need not know each device.</li><li><b>Protection and security:</b> controls who may use what, and defends against attacks.</li></ul>
+<p>The OS also gives a <b>user interface</b> (a command line or a graphical one), detects errors, supports communication between processes, and keeps <b>accounting</b> records of who used how much.</p>
+<box type="trick"><p>For the five most asked functions, remember <b>"My Pet Fish Is Safe"</b>: <b>M</b>emory, <b>P</b>rocess, <b>F</b>ile, <b>I</b>/O, <b>S</b>ecurity.</p></box>
+</topic>
+
+<topic title="Types of OS: from batch to time sharing" covers="Types of operating systems">
+<p class="lead">Early computers did one job at a time, and the CPU often sat idle. Each new type of OS fixed a problem of the one before it.</p>
+<p>In a <b>batch system</b>, an operator groups similar jobs and the computer runs them one after another. The user cannot interact with the job. If the job waits for a slow device, the CPU waits too.</p>
+<p>In a <b>multiprogramming</b> system, several jobs stay in memory together. When one job waits for I/O, the CPU runs another. Look at two jobs. Job 1 needs 2 s of CPU, then 3 s of I/O, then 2 s of CPU. Job 2 needs 3 s of CPU.</p>
+<figure><gantt unit="s">Job 1 0-2 | idle 2-5 | Job 1 5-7 | Job 2 7-10</gantt><gantt unit="s">Job 1 0-2 | Job 2 2-5 | Job 1 5-7</gantt><figcaption>Top: one job at a time takes 10 s and the CPU is busy 70% of the time. Bottom: multiprogramming takes 7 s and the CPU is always busy.</figcaption></figure>
+<p><b>Time sharing</b>, also called <b>multitasking</b>, goes one step further. The CPU switches between jobs so often that every user feels the computer is only for them.</p>
+<box type="mistake"><p>Multiprogramming and time sharing are not the same. Multiprogramming switches when a job <b>waits</b>, and its aim is a busy CPU. Time sharing also switches when a <b>time slice ends</b>, and its aim is a quick response.</p></box>
+<check><q>A computer runs another job only when the current one waits for the disk. Is it multiprogramming or time sharing?</q><a>Multiprogramming. In time sharing, it would also switch when a time slice ends.</a></check>
+</topic>
+
+<topic title="More types of operating systems">
+<p class="lead">Other types depend on how many CPUs or computers there are, and how strict the timing is.</p>
+<table><thead><tr><th>Type</th><th>Main idea</th><th>Example</th></tr></thead><tbody>
+<tr><th>Multiprocessor</th><td>Two or more CPUs share one memory. More work per second, and the system survives if one CPU fails</td><td>Servers, multicore laptops</td></tr>
+<tr><th>Network OS</th><td>Separate computers, each with its own OS, share files and printers over a network. Users know there are many machines</td><td>Windows Server in a lab</td></tr>
+<tr><th>Distributed OS</th><td>Many connected computers look like one single system to the user</td><td>Amoeba (a research system)</td></tr>
+<tr><th>Real-time OS</th><td>Work must finish before a fixed deadline</td><td>VxWorks, FreeRTOS</td></tr>
+<tr><th>Mobile OS</th><td>Made for touch, small memory and battery</td><td>Android, iOS</td></tr></tbody></table>
+<p>Real-time systems come in two kinds. In a <b>hard</b> real-time system, missing a deadline is a failure. In a <b>soft</b> real-time system, a late result is bad but the system goes on.</p>
+<box type="example"><p>The airbag of a car must open within a few milliseconds of a crash. A late airbag is useless, so this is hard real time. In a video call, a late frame only makes the picture jump. That is soft real time.</p></box>
+</topic>
+
+<recap><li>The OS manages the hardware and is an intermediary between users and hardware.</li><li>User view: convenience. System view: resource allocator and control program.</li><li>The kernel is the part that is always in memory. The bootstrap program loads it.</li><li>Dual mode: user mode has mode bit 1, kernel mode has mode bit 0. Privileged instructions need kernel mode.</li><li>Main functions: memory, process, file, I/O and security management.</li><li>Multiprogramming keeps the CPU busy. Time sharing gives quick response.</li><li>Hard real time must never miss a deadline. Soft real time may miss some.</li></recap>
+
+<mcq><q>Which part of the operating system stays in memory all the time?</q><a>The kernel</a><a>The file manager</a><a>The command interpreter</a><a>The bootstrap program</a><why>The kernel is the core of the OS and runs as long as the computer is on. The bootstrap program only loads it.</why></mcq>
+<mcq><q>What is the main goal of multiprogramming?</q><a>To keep the CPU busy</a><a>To give a quick response to each user</a><a>To meet strict deadlines</a><a>To connect many computers</a><why>When one job waits for I/O, another job gets the CPU, so the CPU is not idle.</why></mcq>
+<mcq><q>Privileged instructions can be executed only in</q><a>kernel mode</a><a>user mode</a><a>batch mode</a><a>real-time mode</a><why>They could harm the system, so the hardware allows them only when the mode bit is 0.</why></mcq>
+<mcq><q>An interrupt that is caused by software, such as an error or a system call, is called a</q><a>trap</a><a>signal</a><a>driver</a><a>mode bit</a><why>Hardware sends interrupts from devices. A trap (or exception) is generated by software.</why></mcq>
+<mcq><q>A heart pacemaker must react before a fixed deadline every time. Which system suits it?</q><a>Hard real-time system</a><a>Soft real-time system</a><a>Time-sharing system</a><a>Batch system</a><why>A missed deadline would be a failure, which is the definition of hard real time.</why></mcq>
+<mcq><q>Many connected computers appear to the user as one single computer. This is a</q><a>distributed operating system</a><a>network operating system</a><a>multiprocessor operating system</a><a>multiprogrammed operating system</a><why>In a network OS the user can see that the machines are separate. A distributed OS hides this.</why></mcq>
+
+<short marks="2"><q>Define an operating system and state its two main goals.</q><p>An operating system is a program that manages the hardware and acts as an intermediary between the user and the hardware. Its goals are convenience for the user and efficient use of the hardware.</p></short>
+<short marks="3"><q>What is dual-mode operation and why is it needed?</q><p>The CPU works in user mode or kernel mode, shown by a mode bit (1 for user, 0 for kernel). User programs run in user mode and the OS runs in kernel mode. Privileged instructions run only in kernel mode. This stops a wrong or harmful program from damaging the OS or other programs.</p></short>
+<short marks="3"><q>Differentiate between multiprogramming and time sharing.</q><p>In multiprogramming, several jobs are in memory and the CPU switches when the running job waits for I/O. Its aim is high CPU use. In time sharing, the CPU also switches after a small time slice. Its aim is a quick response, so users can interact with their programs.</p></short>
+<short marks="3"><q>Differentiate between hard and soft real-time systems with one example each.</q><p>In a hard real-time system every deadline must be met, and a late result is a failure. Example: a car airbag. In a soft real-time system critical tasks get priority, but a late result is still acceptable. Example: video streaming.</p></short>
+
+<long marks="10"><q>What is an operating system? Explain its main functions and describe any four types of operating systems.</q><plan><li>Define the OS and draw the user, application, OS, hardware picture.</li><li>Explain five functions, one or two lines each.</li><li>Describe four types with the main idea and an example.</li><li>Close with one line on why the OS is needed.</li></plan>
+<p>An operating system is a program that manages the computer hardware and acts as an intermediary between users and hardware. Users work with applications, applications request services from the OS, and the OS controls the hardware.</p>
+<p><b>Functions</b></p><ul><li><b>Process management:</b> creates, schedules and ends processes, and supports synchronization and communication.</li><li><b>Memory management:</b> records which parts of memory are in use, and allocates and frees memory.</li><li><b>File management:</b> creates and deletes files and directories, and maps them onto the disk.</li><li><b>I/O management:</b> controls devices through device drivers and hides their details.</li><li><b>Protection and security:</b> controls access to resources and defends the system from attacks.</li></ul>
+<p><b>Types</b></p><ul><li><b>Batch:</b> similar jobs run one after another without user interaction.</li><li><b>Multiprogramming:</b> several jobs stay in memory, and the CPU runs another job when one waits for I/O.</li><li><b>Time sharing:</b> the CPU switches quickly between jobs after small time slices, so many users can interact at once.</li><li><b>Real-time:</b> work must finish before a deadline. It is hard (airbag) or soft (video call).</li></ul>
+<p>Without an OS, every program would have to control the hardware itself, and programs could not safely share one machine.</p></long>
+
+<card><q>Operating system</q><a>A program that manages hardware and is an intermediary between user and hardware.</a></card>
+<card><q>Kernel</q><a>The part of the OS that is always running in memory.</a></card>
+<card><q>Bootstrap program</q><a>A small program in firmware that loads the kernel at start-up.</a></card>
+<card><q>Mode bit</q><a>A hardware bit: 1 for user mode, 0 for kernel mode.</a></card>
+<card><q>Privileged instruction</q><a>An instruction that can run only in kernel mode.</a></card>
+<card><q>Trap</q><a>An interrupt caused by software, by an error or a request for OS service.</a></card>
+<card><q>Multiprogramming</q><a>Several jobs in memory, so the CPU always has something to run.</a></card>
+<card><q>Time sharing</q><a>Fast switching between jobs so that users can interact with each one.</a></card>
+<card><q>Hard real-time system</q><a>A system where missing a deadline counts as a failure.</a></card>

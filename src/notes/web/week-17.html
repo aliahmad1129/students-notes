@@ -1,0 +1,140 @@
+<title>XQuery, the Semantic Web and future frameworks</title>
+<bigidea>The Web began as pages for people to read. These last topics are about a Web that programs can also query and understand, and about the tools that developers will use to build it.</bigidea>
+<before>In week 7 you wrote XML as a tree, and in week 10 XSLT used XPath to select parts of it. In week 16 a search engine matched words without knowing their meaning. This week adds queries and meaning.</before>
+<goals><li>write XPath expressions and give their results</li><li>read and write a simple XQuery (FLWOR) expression</li><li>explain RDF triples and draw them as a graph</li><li>say what an ontology, OWL and SPARQL do</li><li>describe what a web framework gives and where frameworks are going</li></goals>
+
+<topic title="XPath: a path to the data" covers="XML Query Language">
+<p class="lead">On your computer you write a path such as <code>notes/web/week1</code> to reach a file. XPath uses the same idea to reach a part of an XML document.</p>
+<p>All examples use this file, <code>books.xml</code>:</p>
+<pre><code>&lt;books&gt;
+  &lt;book id="b1"&gt;&lt;title&gt;Web Basics&lt;/title&gt;&lt;price&gt;800&lt;/price&gt;&lt;/book&gt;
+  &lt;book id="b2"&gt;&lt;title&gt;Learn XML&lt;/title&gt;&lt;price&gt;650&lt;/price&gt;&lt;/book&gt;
+  &lt;book id="b3"&gt;&lt;title&gt;CSS Guide&lt;/title&gt;&lt;price&gt;500&lt;/price&gt;&lt;/book&gt;
+&lt;/books&gt;</code></pre>
+<table><thead><tr><th>XPath</th><th>Meaning</th><th>Result</th></tr></thead><tbody>
+<tr><th>/books/book/title</th><td>Titles, by the full path</td><td>all three titles</td></tr>
+<tr><th>//title</th><td>title at any depth</td><td>all three titles</td></tr>
+<tr><th>/books/book[1]/title</th><td>Title of the first book</td><td>Web Basics</td></tr>
+<tr><th>//book[price &lt; 700]/title</th><td>Titles of books below 700</td><td>Learn XML, CSS Guide</td></tr>
+<tr><th>//book[@id="b3"]/price</th><td>Price of the book with id b3</td><td>500</td></tr>
+<tr><th>count(//book)</th><td>Number of books</td><td>3</td></tr></tbody></table>
+<p>A single slash goes one level down. A double slash searches at any depth. The sign @ means an attribute. Square brackets hold a condition, called a <b>predicate</b>. In XPath, counting starts from 1, not 0.</p>
+<check><q>Write an XPath for the id of every book that costs more than 600. What is the result?</q><a>//book[price &gt; 600]/@id gives b1 and b2.</a></check>
+</topic>
+
+<topic title="XQuery: SQL for XML">
+<p class="lead">XPath can only select. If you want to sort the results or build new XML from them, you need a real query language. For tables that is SQL. For XML it is XQuery.</p>
+<p><b>XQuery</b> is the W3C query language for XML. Its main form has five clauses. Their first letters give <b>FLWOR</b>, spoken like "flower":</p>
+<pre><code>&lt;cheap&gt;
+{
+  for $b in doc("books.xml")/books/book
+  let $p := $b/price
+  where $p &lt; 700
+  order by $b/title
+  return &lt;item&gt;{ $b/title/text() }&lt;/item&gt;
+}
+&lt;/cheap&gt;</code></pre>
+<p>The result is new XML, in order of title:</p>
+<pre><code>&lt;cheap&gt;
+  &lt;item&gt;CSS Guide&lt;/item&gt;
+  &lt;item&gt;Learn XML&lt;/item&gt;
+&lt;/cheap&gt;</code></pre>
+<table><thead><tr><th>Clause</th><th>Work</th><th>Like in SQL</th></tr></thead><tbody>
+<tr><th>for</th><td>Take each item in turn</td><td>FROM</td></tr><tr><th>let</th><td>Give a name to a value</td><td>an alias</td></tr><tr><th>where</th><td>Keep only matching items</td><td>WHERE</td></tr><tr><th>order by</th><td>Sort</td><td>ORDER BY</td></tr><tr><th>return</th><td>Build the output</td><td>SELECT</td></tr></tbody></table>
+<p>Variables start with <code>$</code>. The curly brackets <code>{ }</code> mean "calculate this". Without them, XQuery would copy the text as it is.</p>
+<box type="trick"><p><b>F</b>or, <b>L</b>et, <b>W</b>here, <b>O</b>rder by, <b>R</b>eturn: remember the <b>FLOWER</b> without its E. Order is before Return, because you arrange flowers before you give them.</p></box>
+<check><q>What is the result if the where line is removed?</q><a>All three items in order of title: CSS Guide, Learn XML, Web Basics.</a></check>
+</topic>
+
+<topic title="The Semantic Web and RDF" covers="Semantic Web">
+<p class="lead">You read "Sana studies Web Technologies" and you understand it. A program sees only a line of letters. The Semantic Web writes facts in a form that programs can use.</p>
+<p>The <b>Semantic Web</b> is an idea of Tim Berners-Lee: an extension of the present Web in which information has a clear, machine-readable meaning. Its basic language is <b>RDF</b>, the <b>Resource Description Framework</b>.</p>
+<p>In RDF every fact is a <b>triple</b>: <b>subject</b>, <b>predicate</b>, <b>object</b>. It is like a very short sentence.</p>
+<figure><svg class="dia" viewBox="0 0 720 212" role="img" aria-label="RDF graph: Sana studies WebTech, WebTech is taught by DrAli, and Sana lives in Lahore">
+<rect class="solid" x="10" y="14" width="130" height="50" rx="10"/><text x="75" y="44" text-anchor="middle" class="b onsolid">Sana</text><rect class="c0" x="296" y="14" width="130" height="50" rx="10"/><text x="361" y="44" text-anchor="middle" class="b ong">WebTech</text><rect class="c0" x="580" y="14" width="130" height="50" rx="10"/><text x="645" y="44" text-anchor="middle" class="b ong">DrAli</text><rect class="c0" x="10" y="150" width="130" height="50" rx="10"/><text x="75" y="180" text-anchor="middle" class="b ong">Lahore</text>
+<path class="line" d="M146 39H290M282 31l8 8-8 8"/><text x="218" y="27" text-anchor="middle">studies</text><path class="line" d="M432 39H574M566 31l8 8-8 8"/><text x="503" y="27" text-anchor="middle">taughtBy</text><path class="line" d="M75 70V144M67 136l8 8 8-8"/><text x="88" y="112">livesIn</text>
+<text x="300" y="120" class="b">One triple</text><text x="300" y="146">Sana (subject)</text><text x="300" y="170">studies (predicate)</text><text x="300" y="194">WebTech (object)</text></svg><figcaption>Three triples make a graph. Each arrow is one fact. The object of one fact can be the subject of the next.</figcaption></figure>
+<pre><code>@prefix ex: &lt;http://example.com/&gt; .
+
+ex:Sana     ex:studies   ex:WebTech .
+ex:Sana     ex:livesIn   ex:Lahore .
+ex:WebTech  ex:taughtBy  ex:DrAli .</code></pre>
+<p>This short form is called <b>Turtle</b>. RDF can also be written in XML. Every name is a URI, so two sites that use the same URI talk about the same thing, and their facts can be joined.</p>
+<box type="exam"><p>The <b>Semantic Web</b> is an extension of the Web in which data has well-defined meaning, so that machines can process and link it. <b>RDF</b> expresses facts as subject, predicate, object triples, in which resources are identified by URIs.</p></box>
+</topic>
+
+<topic title="Ontologies, OWL and SPARQL">
+<p class="lead">Facts alone are not enough. A program also needs to know that every teacher is a person, and that a parent of a parent is a grandparent.</p>
+<p>An <b>ontology</b> is a formal description of the things in one field and the relations between them. <b>RDF Schema (RDFS)</b> gives simple classes and subclasses. <b>OWL</b>, the <b>Web Ontology Language</b>, is richer. It can say that two classes have no common members, that a relation works both ways, or that a person has exactly one birth date. A program called a <b>reasoner</b> uses these rules to find new facts.</p>
+<figure><ol class="pyramid"><li><b>Proof and trust</b><span>can I believe this?</span></li><li><b>RDFS and OWL</b><span>classes, relations and rules</span></li><li><b>RDF</b><span>facts as triples, asked with SPARQL</span></li><li><b>XML</b><span>one common way of writing</span></li><li><b>URI and Unicode</b><span>names for things, and all alphabets</span></li></ol><figcaption>A simple form of the Semantic Web layers. Each layer needs the one below it. The top was never fully built.</figcaption></figure>
+<p><b>SPARQL</b> is the query language for RDF. You write triples with unknown parts, and the system finds the values that fit. Who teaches Sana?</p>
+<pre><code>PREFIX ex: &lt;http://example.com/&gt;
+SELECT ?teacher
+WHERE {
+  ex:Sana  ex:studies   ?course .
+  ?course  ex:taughtBy  ?teacher .
+}</code></pre>
+<p>The first line of the pattern gives ?course = WebTech. The second then gives <b>?teacher = DrAli</b>.</p>
+<p><b>Status today:</b> the full vision has not come true, because marking up all pages is much work. But parts are in daily use. Many pages carry <b>schema.org</b> data, which lets a search engine show a price or a rating, and large knowledge graphs follow the same idea.</p>
+<box type="mistake"><p>Do not mix the query languages. <b>SQL</b> is for tables, <b>XQuery</b> is for XML trees and <b>SPARQL</b> is for RDF graphs.</p></box>
+<check><q>Match each to one word: RDF, OWL, SPARQL. The words are rules, facts, questions.</q><a>RDF holds facts, OWL holds rules about classes and relations, and SPARQL asks questions.</a></check>
+</topic>
+
+<topic title="Web frameworks today and tomorrow" covers="Future web application frameworks">
+<p class="lead">Nobody makes bricks at home to build a house. A <b>framework</b> gives you ready walls and pipes, and you decide the rooms.</p>
+<p>A <b>web application framework</b> is a set of ready code and rules for building web applications. It usually provides <b>routing</b> (which URL runs which code), templates, database access, form checks, sessions and protection from common attacks. A <b>library</b> is different. You call a library, but a framework calls your code.</p>
+<figure><svg class="dia" viewBox="0 0 720 178" role="img" aria-label="A request passes routing and checks in the framework, then your code, then a template">
+<text x="50" y="98" text-anchor="middle" class="b">Request</text><rect class="fill" x="112" y="10" width="496" height="158" rx="16"/><text x="130" y="36" class="b">Framework</text>
+<path class="line" d="M88 92H128M120 84l8 8-8 8"/><rect class="c0" x="134" y="62" width="100" height="60" rx="10"/><text x="184" y="88" text-anchor="middle" class="b ong">Routing</text><text x="184" y="108" text-anchor="middle" class="ong">find code</text><rect class="c1" x="252" y="62" width="100" height="60" rx="10"/><text x="302" y="88" text-anchor="middle" class="b ong">Checks</text><text x="302" y="108" text-anchor="middle" class="ong">login, form</text><rect class="solid" x="370" y="62" width="100" height="60" rx="10"/><text x="420" y="88" text-anchor="middle" class="b onsolid">Your code</text><text x="420" y="108" text-anchor="middle" class="onsolid">the rules</text><rect class="c2" x="488" y="62" width="104" height="60" rx="10"/><text x="540" y="88" text-anchor="middle" class="b ong">Template</text><text x="540" y="108" text-anchor="middle" class="ong">the HTML</text>
+<text x="420" y="146" text-anchor="middle" class="sm">you write this part</text><path class="line" d="M598 92H632M624 84l8 8-8 8"/><text x="676" y="98" text-anchor="middle" class="b">Response</text></svg><figcaption>The framework receives the request and calls your code at the right moment. You write the dark part and fill in the template.</figcaption></figure>
+<table><thead><tr><th>Kind</th><th>Works</th><th>Examples</th></tr></thead><tbody>
+<tr><th>Server-side</th><td>On the server, makes HTML or JSON</td><td>Django (Python), Laravel (PHP), Spring (Java), Ruby on Rails</td></tr>
+<tr><th>Client-side</th><td>In the browser, builds the interface</td><td>Angular, Vue, and the library React</td></tr>
+<tr><th>Full-stack</th><td>One project for both sides</td><td>Next.js</td></tr></tbody></table>
+<h3>Where frameworks are going</h3>
+<ul><li><b>Components:</b> a page is built from small parts that you use again, such as a button or a card.</li><li><b>Server and client together:</b> the first page is made on the server for speed and search engines. The browser continues from there.</li><li><b>Progressive web apps (PWA):</b> websites that can be installed and can work offline.</li><li><b>Serverless:</b> you give small functions to a cloud company, and it runs them when a request comes.</li><li><b>WebAssembly:</b> code from languages such as C++ or Rust runs in the browser at nearly normal speed.</li></ul>
+<p>Names of frameworks change every few years. The ideas behind them, such as HTTP, the DOM, MVC and security, stay the same. In the exam, explain the ideas first and give names as examples.</p>
+<box type="example"><p>Two students build the same hostel booking site. One writes login, sessions and form checks by hand and spends most of the semester on them. The other uses a framework that already has them, and spends the time on the rooms and bookings.</p></box>
+<check><q>Give two reasons to use a framework and one reason not to.</q><a>It saves time and gives tested security features. But it takes time to learn, and it is too heavy for a site with a few simple pages.</a></check>
+</topic>
+
+<recap><li>XPath selects parts of XML: / one level, // any depth, @ attribute, [ ] condition.</li><li>XQuery is FLWOR: for, let, where, order by, return. It can build new XML.</li><li>The Semantic Web gives data a meaning that machines can use.</li><li>RDF stores facts as subject, predicate, object triples.</li><li>OWL describes classes and rules. SPARQL queries RDF.</li><li>A framework gives routing, templates, data access and security.</li><li>Trends: components, server and client together, PWA, serverless, WebAssembly.</li></recap>
+
+<mcq><q>Which XPath selects title elements at any depth?</q><a>//title</a><a>/title</a><a>@title</a><a>title[1]</a><why>A double slash searches the whole tree. A single slash at the start looks only at the root.</why></mcq>
+<mcq><q>In FLWOR, what does the letter L stand for?</q><a>let</a><a>list</a><a>last</a><a>limit</a><why>FLWOR is for, let, where, order by and return.</why></mcq>
+<mcq><q>What are the three parts of an RDF triple?</q><a>Subject, predicate, object</a><a>Model, view, controller</a><a>Table, row, column</a><a>Scheme, host, path</a><why>A triple is one fact, like a short sentence.</why></mcq>
+<mcq><q>Which language is used to query RDF data?</q><a>SPARQL</a><a>SQL</a><a>XQuery</a><a>OWL</a><why>SQL is for tables and XQuery is for XML. OWL describes ontologies and is not a query language.</why></mcq>
+<mcq><q>For the file books.xml in this week, what does //book[price &lt; 600]/title return?</q><a>CSS Guide</a><a>Learn XML</a><a>Web Basics</a><a>Learn XML and CSS Guide</a><why>Only b3 has a price below 600. Its price is 500.</why></mcq>
+<mcq><q>What is the main difference between a framework and a library?</q><a>A framework calls your code, but you call a library</a><a>A framework is always free, but a library is not</a><a>A framework runs only in browsers, a library on servers</a><a>A framework has no rules, but a library has many</a><why>In a framework, the control of the program is in the framework. This is called inversion of control.</why></mcq>
+
+<short marks="3"><q>Differentiate between XPath and XQuery.</q><p>XPath is a path language that selects parts of an XML document, such as //book/title. XQuery is a full query language for XML. It uses XPath inside FLWOR expressions, and it can also sort results, use variables and build new XML output.</p></short>
+<short marks="4"><q>Write an XQuery that lists the titles of books that cost more than 600 from books.xml, sorted by price. What is the output?</q><p>The query is:</p>
+<pre><code>for $b in doc("books.xml")/books/book
+where $b/price &gt; 600
+order by number($b/price)
+return $b/title</code></pre>
+<p>The output is the title element Learn XML (650), then the title element Web Basics (800).</p></short>
+<short marks="3"><q>What is an RDF triple? Give one example.</q><p>An RDF triple is one fact with a subject, a predicate and an object. The subject is the thing described, the predicate is the relation, and the object is the value or the other thing. Example: Sana (subject), studies (predicate), WebTech (object). Resources are named with URIs.</p></short>
+<short marks="3"><q>What is an ontology? What is the role of OWL?</q><p>An ontology is a formal description of the classes of things in a field and the relations between them. OWL, the Web Ontology Language, is the W3C language for writing ontologies. With its rules, a reasoner program can find new facts, for example that every teacher is a person.</p></short>
+<short marks="3"><q>What does a web application framework provide? Name two server-side frameworks.</q><p>A framework provides ready code and rules for common work: routing, templates, database access, form checks, sessions and security. The developer writes only the parts that are special for the application. Two server-side frameworks are Django for Python and Laravel for PHP.</p></short>
+
+<long marks="10"><q>What is the Semantic Web? Explain RDF, OWL and SPARQL with an example, and comment on its use today.</q><plan><li>Define the Semantic Web and compare it with the present Web.</li><li>Explain RDF triples with a small graph.</li><li>Explain ontology and OWL.</li><li>Write a SPARQL query with its result.</li><li>End with its status today.</li></plan>
+<p>The Semantic Web is an extension of the Web in which information has a well-defined meaning, so that programs can process and join it. On the ordinary Web, a page is written for people. A program sees only text and tags for layout.</p><p><b>RDF</b> (Resource Description Framework) writes each fact as a triple of subject, predicate and object:</p><table><thead><tr><th>Subject</th><th>Predicate</th><th>Object</th></tr></thead><tbody><tr><td>Sana</td><td>studies</td><td>WebTech</td></tr><tr><td>WebTech</td><td>taughtBy</td><td>DrAli</td></tr></tbody></table><p>Each name is a URI, so facts from different sites can be joined into one graph.</p><p><b>OWL</b> (Web Ontology Language) describes an ontology, that is, the classes of a field and their relations. It can say that Teacher is a subclass of Person. A reasoner then concludes that DrAli is a Person if he is a Teacher.</p><p><b>SPARQL</b> asks questions about RDF data. The query below finds the teacher of Sana:</p>
+<pre><code>PREFIX ex: &lt;http://example.com/&gt;
+SELECT ?teacher
+WHERE {
+  ex:Sana  ex:studies   ?course .
+  ?course  ex:taughtBy  ?teacher .
+}</code></pre>
+<p>The result is ?teacher = DrAli, because ?course is matched with WebTech in both lines.</p><p><b>Today:</b> the full vision is not reached. Writing exact data for every page takes much work, and people do not always agree on one ontology. But schema.org data in web pages and large knowledge graphs use the same ideas every day.</p></long>
+
+<card><q>XPath</q><a>A path language that selects parts of an XML document.</a></card>
+<card><q>Predicate in XPath</q><a>A condition in square brackets, such as [price &lt; 700].</a></card>
+<card><q>XQuery</q><a>The W3C query language for XML.</a></card>
+<card><q>FLWOR</q><a>for, let, where, order by, return.</a></card>
+<card><q>Semantic Web</q><a>An extension of the Web in which data has machine-readable meaning.</a></card>
+<card><q>RDF triple</q><a>One fact: subject, predicate, object.</a></card>
+<card><q>Ontology</q><a>A formal description of the classes and relations in one field.</a></card>
+<card><q>OWL</q><a>Web Ontology Language, used to write ontologies.</a></card>
+<card><q>SPARQL</q><a>The query language for RDF.</a></card>
+<card><q>Web framework</q><a>Ready code and rules for building web applications. It calls your code.</a></card>

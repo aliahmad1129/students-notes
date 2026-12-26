@@ -1,0 +1,108 @@
+<title>What HCI is and why usable things matter</title>
+<bigidea>HCI is about fitting the computer to the human, not the human to the computer. If many people make the same mistake with a product, the design is the problem.</bigidea>
+<before>You have pushed a door that says "Pull", and you have hunted for a hidden button in an app. This week explains why such things happen and how designers avoid them.</before>
+<goals><li>define HCI and describe its context of use with PACT</li><li>explain the gulf of execution and the gulf of evaluation</li><li>list Norman's seven stages of action with an example</li><li>describe the steps of the User Centered Design process</li></goals>
+
+<topic title="What HCI means">
+<p class="lead">When you use an ATM, two sides must understand each other: you and the machine. HCI studies the meeting point between them.</p>
+<p>The meeting point is the <b>user interface</b>: the screen, buttons, sounds and touch that carry messages both ways. You give <b>input</b>. The computer gives <b>output</b>.</p>
+<p>All of this happens somewhere. You may be in a noisy bus or at a quiet desk. That surrounding situation is the <b>context of use</b>, and it changes what a good design is.</p>
+<figure><svg class="dia" viewBox="0 0 720 262" role="img" aria-label="A human and a computer exchange input and output through an interface, inside a context of use">
+<rect class="box" x="10" y="10" width="700" height="242" rx="14"/><text x="360" y="42" text-anchor="middle" class="b">Context of use: place, time, other people</text>
+<use href="#person" x="56" y="80" width="100" height="100"/><text x="106" y="206" text-anchor="middle" class="b">Human</text><text x="106" y="228" text-anchor="middle" class="sm">goals, senses, memory</text>
+<rect class="fill" x="270" y="88" width="180" height="92" rx="12"/><text x="360" y="130" text-anchor="middle" class="b">Interface</text><text x="360" y="153" text-anchor="middle" class="sm">screen, sound, touch</text>
+<use href="#laptop" x="564" y="80" width="100" height="100"/><text x="614" y="206" text-anchor="middle" class="b">Computer</text><text x="614" y="228" text-anchor="middle" class="sm">data and programs</text>
+<path class="line" d="M172 114h88M252 106l8 8-8 8M260 156h-88M180 148l-8 8 8 8M462 114h88M542 106l8 8-8 8M550 156h-88M470 148l-8 8 8 8"/>
+<text x="216" y="100" text-anchor="middle" class="sm">input</text><text x="216" y="180" text-anchor="middle" class="sm">output</text></svg><figcaption>The interface sits between the human and the computer. The context surrounds all three.</figcaption></figure>
+<box type="exam"><p><b>Human-Computer Interaction (HCI)</b> is the study of the design, evaluation and implementation of interactive computer systems for human use, and of the situations in which people use them.</p></box>
+<p>HCI borrows ideas from several fields. Computer science builds the system. Psychology explains how people see, think and remember. Design gives it form. Ergonomics fits it to the body. Sociology studies how groups use it together.</p>
+<check><q>Name the three parts that always meet in HCI, and what surrounds them.</q><a>The human, the interface and the computer. The context of use surrounds them.</a></check>
+</topic>
+
+<topic title="Contexts for HCI: the PACT framework" covers="Contexts for HCI">
+<p class="lead">The same app can be easy at home and useless on a motorbike. So a designer first asks: who, doing what, where, and with which device?</p>
+<p>Benyon gives four words for these questions. Together they spell <b>PACT</b>.</p>
+<figure><div class="quad"><div><b>People</b><p>Age, skills, language, abilities. Example: a first-year student.</p></div><div><b>Activities</b><p>What they do and how often. Example: pay the semester fee.</p></div><div><b>Contexts</b><p>Physical place, social setting, organisation. Example: a crowded bank branch.</p></div><div><b>Technologies</b><p>Input, output, network. Example: a cheap phone on slow data.</p></div></div><figcaption>PACT. Change one box and the best design may change too.</figcaption></figure>
+<p>Common contexts for HCI are:</p>
+<ul><li><b>Work:</b> office software. Speed and few errors matter most.</li><li><b>Home and leisure:</b> games, video. Enjoyment matters most.</li><li><b>Public places:</b> ATMs, ticket machines. People must succeed the first time without training.</li><li><b>Mobile:</b> phones on the move. Small screen, short attention.</li><li><b>Safety-critical:</b> aircraft, hospitals. One error can cost a life.</li></ul>
+<p>One product often lives in several contexts. A map app is used on a sofa to plan a trip, and in a moving rickshaw to find a turn. The second use needs bigger text, spoken directions and almost no typing.</p>
+<check><q>A ticket machine at a station is used once by most people. Which quality matters most, ease of learning or expert speed?</q><a>Ease of learning. It is a public context, so people get no training and must succeed the first time.</a></check>
+</topic>
+
+<topic title="The psychology of usable things" covers="Psychology of usable things">
+<p class="lead">You have a goal in your head. The machine has buttons and lights. There is a gap between the two, and good design builds a bridge over it.</p>
+<p>Donald Norman says you ask two questions with every object. First: "How do I make it do what I want?" Second: "What happened, and is it what I wanted?" When the design does not help you answer, you face a <b>gulf</b>, which means a wide gap.</p>
+<ul><li><b>Gulf of execution:</b> the gap between what you want to do and the actions the system lets you do.</li><li><b>Gulf of evaluation:</b> the gap between what the system shows and your understanding of its real state.</li></ul>
+<figure><svg class="dia" viewBox="0 0 720 250" role="img" aria-label="Two gaps between the user and the system: the gulf of execution and the gulf of evaluation">
+<use href="#person" x="14" y="66" width="116" height="116"/><text x="72" y="208" text-anchor="middle" class="b">You</text><text x="72" y="230" text-anchor="middle" class="sm">with a goal</text>
+<use href="#monitor" x="590" y="66" width="116" height="116"/><text x="648" y="208" text-anchor="middle" class="b">System</text><text x="648" y="230" text-anchor="middle" class="sm">with a state</text>
+<text x="360" y="28" text-anchor="middle" class="b">Gulf of execution</text><text x="360" y="50" text-anchor="middle" class="sm">"How do I do it?"</text>
+<path class="line" d="M152 68h416M560 60l8 8-8 8"/><text x="360" y="94" text-anchor="middle" class="sm">bridge: visible controls, constraints, good mapping</text>
+<text x="360" y="150" text-anchor="middle" class="b">Gulf of evaluation</text><text x="360" y="172" text-anchor="middle" class="sm">"What happened?"</text>
+<path class="line" d="M568 190H152M160 182l-8 8 8 8"/><text x="360" y="216" text-anchor="middle" class="sm">bridge: feedback, clear messages</text></svg><figcaption>Execution goes from you to the system. Evaluation comes back from the system to you.</figcaption></figure>
+<box type="example"><p>You want to send money with a wallet app. You cannot find the "Send" option: that is the gulf of <b>execution</b>. You press Send and the screen freezes with no message. Did the money go? That is the gulf of <b>evaluation</b>.</p></box>
+<box type="trick"><p><b>EX</b>ecution = the <b>EX</b>it from your head into the world (doing). <b>EVAL</b>uation = you check the result, like a teacher evaluating a paper (checking).</p></box>
+<check><q>A lift button gives no light when pressed, so people press it five times. Which gulf is this?</q><a>The gulf of evaluation. The system does not show whether it received the request.</a></check>
+</topic>
+
+<topic title="Norman's seven stages of action">
+<p class="lead">Every action, even switching on a fan, follows the same small loop: decide, do, look at the result.</p>
+<p>Norman splits the loop into seven stages. One is the goal, three are about doing (execution), and three are about checking (evaluation).</p>
+<figure><svg class="dia" viewBox="0 0 720 382" role="img" aria-label="Seven stages of action: goal, plan, specify, perform, then perceive, interpret, compare">
+<rect class="solid" x="270" y="10" width="180" height="46" rx="10"/><text x="360" y="38" text-anchor="middle" class="b onsolid">1. Goal</text>
+<rect class="c0" x="40" y="90" width="240" height="54" rx="10"/><text x="160" y="113" text-anchor="middle" class="b ong">2. Plan</text><text x="160" y="133" text-anchor="middle" class="sm ong">choose a way to do it</text>
+<rect class="c0" x="40" y="166" width="240" height="54" rx="10"/><text x="160" y="189" text-anchor="middle" class="b ong">3. Specify</text><text x="160" y="209" text-anchor="middle" class="sm ong">choose the exact actions</text>
+<rect class="c0" x="40" y="242" width="240" height="54" rx="10"/><text x="160" y="265" text-anchor="middle" class="b ong">4. Perform</text><text x="160" y="285" text-anchor="middle" class="sm ong">do the actions</text>
+<rect class="c1" x="440" y="90" width="240" height="54" rx="10"/><text x="560" y="113" text-anchor="middle" class="b ong">7. Compare</text><text x="560" y="133" text-anchor="middle" class="sm ong">is my goal reached?</text>
+<rect class="c1" x="440" y="166" width="240" height="54" rx="10"/><text x="560" y="189" text-anchor="middle" class="b ong">6. Interpret</text><text x="560" y="209" text-anchor="middle" class="sm ong">understand what it means</text>
+<rect class="c1" x="440" y="242" width="240" height="54" rx="10"/><text x="560" y="265" text-anchor="middle" class="b ong">5. Perceive</text><text x="560" y="285" text-anchor="middle" class="sm ong">see or hear the new state</text>
+<rect class="box" x="250" y="322" width="220" height="48" rx="10"/><text x="360" y="351" text-anchor="middle" class="b">The world (system)</text>
+<path class="line" d="M264 33H160V84M152 76l8 8 8-8M160 146v14M153 154l7 7 7-7M160 222v14M153 230l7 7 7-7M160 298v48H242M234 338l8 8-8 8M472 346H560V304M552 312l8-8 8 8M560 240v-14M553 232l7-7 7 7M560 164v-14M553 156l7-7 7 7M560 88V33H458M466 25l-8 8 8 8"/>
+<text x="40" y="74" class="b">Execution</text><text x="680" y="74" text-anchor="end" class="b">Evaluation</text></svg><figcaption>Down the left side you act on the world. Up the right side you check what happened.</figcaption></figure>
+<p>Here is the loop for one goal, "I want more light in my room":</p>
+<table><thead><tr><th>Stage</th><th>In the room</th></tr></thead><tbody><tr><th>1. Goal</th><td>I want more light</td></tr><tr><th>2. Plan</th><td>I will use the lamp</td></tr><tr><th>3. Specify</th><td>Walk to the wall, press the left switch</td></tr><tr><th>4. Perform</th><td>I press the switch</td></tr><tr><th>5. Perceive</th><td>I see brightness</td></tr><tr><th>6. Interpret</th><td>The lamp is on</td></tr><tr><th>7. Compare</th><td>The room is bright enough, so I am done</td></tr></tbody></table>
+<box type="note"><p>Older editions name the stages: forming the goal, forming the intention, specifying an action, executing the action, perceiving the state, interpreting the state, evaluating the outcome. The meaning is the same. Use the names your teacher uses.</p></box>
+<check><q>You see a red icon but do not know what it means. Which stage failed?</q><a>Interpret, stage 6. You perceived the icon, but you could not understand it.</a></check>
+</topic>
+
+<topic title="The User Centered Design process" covers="Processes for User Centered Design">
+<p class="lead">A tailor measures you before cutting the cloth, lets you try it on, and then corrects it. <b>User Centered Design (UCD)</b> makes software the same way.</p>
+<p>In UCD the users are involved from the start to the end. The team repeats four activities until the design meets the users' needs. Repeating like this is called <b>iteration</b>.</p>
+<figure><cycle>Understand context::who, what, where | Specify needs::user requirements | Produce designs::sketches, prototypes | Evaluate::test with real users</cycle><figcaption>The four UCD activities. If evaluation shows a problem, go back to the activity that caused it.</figcaption></figure>
+<p>Three ideas make a process user centered:</p>
+<ul><li><b>Early focus on users and tasks.</b> Meet the users before you design.</li><li><b>Empirical measurement.</b> Watch people use a prototype and record what happens.</li><li><b>Iterative design.</b> Fix, test again, and repeat.</li></ul>
+<box type="mistake"><p>UCD does not mean doing whatever users ask for. Users describe their problems well, but they are not designers. You study what they <b>need</b>, propose a design, and test it with them.</p></box>
+<p>Take a hostel mess app as an example. The team first watches how students order food and learns that most order between two classes. The requirement becomes "order within one minute". They sketch a screen with yesterday's order on top. Five students try it, and two do not notice the Repeat button. So the team makes it larger and tests again.</p>
+<p>The benefits are fewer errors, less training, fewer support calls and lower cost, because it is cheap to fix a sketch and expensive to fix a finished product.</p>
+<check><q>Which UCD activity comes right after producing a design, and what may happen next?</q><a>Evaluation. If the design fails to meet the needs, the team goes back and repeats earlier activities.</a></check>
+</topic>
+
+<recap><li>HCI studies the design, evaluation and use of interactive systems for people.</li><li>PACT = People, Activities, Contexts, Technologies.</li><li>Gulf of execution: "How do I do it?" Gulf of evaluation: "What happened?"</li><li>Seven stages: goal, plan, specify, perform, perceive, interpret, compare.</li><li>Visible controls bridge execution. Feedback bridges evaluation.</li><li>UCD repeats four activities: understand context, specify needs, produce designs, evaluate.</li></recap>
+
+<mcq><q>What does the letter C stand for in the PACT framework?</q><a>Contexts</a><a>Computers</a><a>Controls</a><a>Constraints</a><why>PACT is People, Activities, Contexts and Technologies.</why></mcq>
+<mcq><q>A user knows what they want but cannot find which control does it. This is the</q><a>gulf of execution</a><a>gulf of evaluation</a><a>perceive stage</a><a>compare stage</a><why>The gap is between the user's intention and the actions the system offers.</why></mcq>
+<mcq><q>How many of Norman's seven stages belong to evaluation?</q><a>Three</a><a>Two</a><a>Four</a><a>Seven</a><why>Perceive, interpret and compare. Three more belong to execution, and one is the goal.</why></mcq>
+<mcq><q>Which stage comes directly after "perform the action"?</q><a>Perceive the new state</a><a>Compare with the goal</a><a>Specify the action</a><a>Interpret the state</a><why>First you must see or hear the result. Only then can you interpret and compare it.</why></mcq>
+<mcq><q>A file uploads for two minutes and the screen shows nothing. The best single fix is to</q><a>show a progress bar</a><a>add more menu options</a><a>use a larger font size</a><a>remove the Upload button</a><why>The problem is the gulf of evaluation, and feedback bridges it.</why></mcq>
+<mcq><q>Which statement best describes User Centered Design?</q><a>Users are involved throughout, and the design is refined repeatedly</a><a>Users are asked for their opinion only after the final release</a><a>Users write the interface code themselves with some help</a><a>Users approve one complete design that is never changed</a><why>UCD needs early focus on users, measurement with users, and iteration.</why></mcq>
+
+<short marks="3"><q>Define HCI and name four fields that contribute to it.</q><p>HCI is the study of the design, evaluation and implementation of interactive computer systems for human use, and of the situations around that use. Contributing fields include computer science, psychology, design and ergonomics. Sociology is another.</p></short>
+<short marks="4"><q>Explain the PACT framework with one example.</q><p>PACT helps a designer study a situation. <b>People:</b> who uses it. <b>Activities:</b> what they do. <b>Contexts:</b> where and in what conditions. <b>Technologies:</b> which devices. For a fee payment app: students and parents (people) pay a fee each semester (activity) at home or in a queue (context) on low-cost phones with slow data (technology).</p></short>
+<short marks="4"><q>Differentiate between the gulf of execution and the gulf of evaluation.</q><p>The gulf of execution is the gap between what the user wants and the actions the system allows. The user asks "How do I do it?" It is reduced by visible controls, constraints and good mapping. The gulf of evaluation is the gap between what the system shows and the user's understanding of its state. The user asks "What happened?" It is reduced by clear feedback.</p></short>
+<short marks="3"><q>List the four activities of the User Centered Design process.</q><p>1. Understand the context of use. 2. Specify the user requirements. 3. Produce design solutions such as sketches and prototypes. 4. Evaluate the designs with users. The activities repeat until the requirements are met.</p></short>
+<short marks="2"><q>Why is a safety-critical context different from a leisure context?</q><p>In a safety-critical context, such as an aircraft, an error can harm people, so error prevention and clear status matter most. In leisure, such as games, enjoyment matters most and errors have small cost.</p></short>
+
+<long marks="10"><q>Explain Norman's seven stages of action with an example. Show how they relate to the two gulfs.</q><plan><li>Start with the idea: every action is a loop of goal, doing and checking.</li><li>Draw the loop with seven boxes.</li><li>Take one example and give one line for each stage.</li><li>Link three stages to each gulf and say how design bridges it.</li></plan>
+<p>Norman describes an action as a loop between a person and the world. It has one goal stage, three execution stages and three evaluation stages. Example: a student wants to email an assignment.</p>
+<table><thead><tr><th>Stage</th><th>Example</th><th>Side</th></tr></thead><tbody><tr><th>1. Goal</th><td>The teacher must get my file</td><td>Goal</td></tr><tr><th>2. Plan</th><td>I will send an email</td><td>Execution</td></tr><tr><th>3. Specify</th><td>Compose, attach, press Send</td><td>Execution</td></tr><tr><th>4. Perform</th><td>I do those steps</td><td>Execution</td></tr><tr><th>5. Perceive</th><td>I see a small message</td><td>Evaluation</td></tr><tr><th>6. Interpret</th><td>It says the mail was sent</td><td>Evaluation</td></tr><tr><th>7. Compare</th><td>The file was attached, so the goal is met</td><td>Evaluation</td></tr></tbody></table>
+<p>The <b>gulf of execution</b> appears in stages 2 to 4, when the user cannot find how to act. For example, the attach icon is hidden. It is bridged by visible controls, constraints and natural mapping.</p><p>The <b>gulf of evaluation</b> appears in stages 5 to 7, when the user cannot tell what happened. For example, no message appears after Send. It is bridged by immediate and clear feedback. A good interface makes both gulfs small, so users act and check with little effort.</p></long>
+
+<card><q>HCI</q><a>The study of designing, evaluating and using interactive computer systems for people.</a></card>
+<card><q>User interface</q><a>The part of a system a person sees, hears and touches to give input and get output.</a></card>
+<card><q>PACT</q><a>People, Activities, Contexts, Technologies.</a></card>
+<card><q>Gulf of execution</q><a>Gap between what the user wants to do and the actions the system allows.</a></card>
+<card><q>Gulf of evaluation</q><a>Gap between what the system shows and the user's understanding of its state.</a></card>
+<card><q>Seven stages of action</q><a>Goal, plan, specify, perform, perceive, interpret, compare.</a></card>
+<card><q>User Centered Design</q><a>A design process that involves users throughout and improves the design by iteration.</a></card>
+<card><q>Iteration</q><a>Repeating design, test and fix until the needs are met.</a></card>
+<card><q>Context of use</q><a>The users, tasks, equipment and surroundings in which a product is used.</a></card>

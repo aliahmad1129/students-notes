@@ -1,0 +1,177 @@
+<title>SMS and e-mail from an app</title>
+<bigidea>An app can send a message in two ways: ask the messaging app to do it with an intent, or send it itself with SmsManager. The first is simple and safe. The second gives control and feedback, but needs a sensitive permission.</bigidea>
+<before>In week 6 you used implicit intents to open built-in apps and met the PendingIntent. Both return this week, now for SMS and e-mail.</before>
+<goals><li>compare an SMS intent with SmsManager</li><li>ask for the SEND_SMS permission while the app runs</li><li>get sent and delivery reports with PendingIntents</li><li>send an e-mail with an intent</li><li>state the Google Play limits on SMS permissions</li></goals>
+
+<topic title="Two ways to send an SMS" covers="Sending SMS messages">
+<p class="lead">You want to tell a friend that class is cancelled. You can hand your phone to him with the text ready and let him press Send, or you can press it yourself. An app has the same choice.</p>
+<figure><svg class="dia" viewBox="0 0 720 320" role="img" aria-label="With an intent the user presses Send in the SMS app, with SmsManager the app sends the message directly">
+<text x="10" y="24" class="b">Way 1: SMS intent</text>
+<use href="#phone" x="20" y="42" width="66" height="66"/><text x="53" y="130" text-anchor="middle" class="sm">your app</text>
+<path class="line" d="M98 76h100m-8-7 8 7-8 7"/><text x="148" y="62" text-anchor="middle" class="sm">intent</text>
+<rect class="c0" x="208" y="50" width="130" height="52" rx="10"/><text x="273" y="81" text-anchor="middle" class="ong">SMS app</text>
+<path class="line" d="M346 76h50m-8-7 8 7-8 7"/><use href="#person" x="406" y="42" width="66" height="66"/><text x="439" y="130" text-anchor="middle" class="sm">user presses Send</text>
+<path class="line" d="M484 76h100m-8-7 8 7-8 7"/><use href="#mail" x="596" y="42" width="66" height="66"/><text x="629" y="130" text-anchor="middle" class="sm">friend</text>
+<path class="dash" d="M10 158h700"/>
+<text x="10" y="190" class="b">Way 2: SmsManager</text>
+<use href="#phone" x="20" y="208" width="66" height="66"/><text x="53" y="298" text-anchor="middle" class="sm">your app</text>
+<path class="line" d="M98 242h100m-8-7 8 7-8 7"/>
+<rect class="c1" x="208" y="216" width="130" height="52" rx="10"/><text x="273" y="247" text-anchor="middle" class="ong">SmsManager</text><text x="273" y="298" text-anchor="middle" class="sm">needs SEND_SMS permission</text>
+<path class="line" d="M346 242h238m-8-7 8 7-8 7"/><text x="465" y="228" text-anchor="middle" class="sm">sent at once, no user step</text><use href="#mail" x="596" y="208" width="66" height="66"/><text x="629" y="298" text-anchor="middle" class="sm">friend</text></svg><figcaption>The person in the middle is the main difference. With the intent, the user sees the text and decides.</figcaption></figure>
+<table><thead><tr><th></th><th>SMS intent</th><th>SmsManager</th></tr></thead><tbody>
+<tr><th>Who sends</th><td>The messaging app</td><td>Your app</td></tr>
+<tr><th>User must press Send</th><td>Yes</td><td>No</td></tr>
+<tr><th>Permission</th><td>None</td><td><code>SEND_SMS</code>, asked at run time</td></tr>
+<tr><th>Feedback on delivery</th><td>No</td><td>Yes, by PendingIntent</td></tr></tbody></table>
+<p>The code for the first way is short:</p>
+<pre><code>Intent i = new Intent(Intent.ACTION_SENDTO,
+    Uri.parse("smsto:03001234567"));
+i.putExtra("sms_body", "Class is cancelled today");
+startActivity(i);</code></pre>
+<p>The scheme <code>smsto:</code> makes sure that only messaging apps answer.</p>
+<box type="exam"><p>Android can send an SMS in two ways. An <b>implicit intent</b> with <code>ACTION_SENDTO</code> opens the built-in messaging app, and the user sends the message. The <b>SmsManager</b> class sends the message directly from the app and requires the <code>SEND_SMS</code> permission.</p></box>
+<check><q>A shop app has a "Tell a friend" button. Which way fits best, and why?</q><a>The intent. It needs no permission, the user can edit the text, and the user decides whether to send.</a></check>
+</topic>
+
+<topic title="Sending with SmsManager">
+<p class="lead">An SMS costs the user money. So Android does not let an app send one silently until the user has agreed.</p>
+<p>SEND_SMS is a <b>dangerous permission</b>. This is the official name for permissions that touch money or private data. Such a permission needs two steps:</p>
+<ul><li>Declare it in the manifest with <code>&lt;uses-permission android:name="android.permission.SEND_SMS" /&gt;</code>.</li><li>Ask the user while the app runs (from Android 6.0).</li></ul>
+<pre><code>// field in the activity
+ActivityResultLauncher&lt;String&gt; ask =
+    registerForActivityResult(
+      new ActivityResultContracts.RequestPermission(),
+      ok -&gt; { if (ok) sendSms(); });
+
+// when the user taps the button
+if (checkSelfPermission(Manifest.permission.SEND_SMS)
+      == PackageManager.PERMISSION_GRANTED)
+  sendSms();
+else
+  ask.launch(Manifest.permission.SEND_SMS);</code></pre>
+<p>Now the sending itself:</p>
+<pre><code>void sendSms() {
+  SmsManager sms = getSystemService(SmsManager.class);
+  sms.sendTextMessage("03001234567", null,
+      "Class is cancelled today", null, null);
+}</code></pre>
+<p>Before Android 12, the manager is taken with <code>SmsManager.getDefault()</code>. You will see this form in the course books. The method has five parameters:</p>
+<table><thead><tr><th>Position</th><th>Parameter</th><th>Meaning</th></tr></thead><tbody><tr><th>1</th><td>destinationAddress</td><td>Phone number of the receiver</td></tr><tr><th>2</th><td>scAddress</td><td>Service centre, <code>null</code> for the default</td></tr><tr><th>3</th><td>text</td><td>The message</td></tr><tr><th>4</th><td>sentIntent</td><td>PendingIntent, used when the message has been sent</td></tr><tr><th>5</th><td>deliveryIntent</td><td>PendingIntent, used when it has been delivered</td></tr></tbody></table>
+<box type="trick"><p>Read the five parameters as a letter: <b>to whom</b>, <b>through which post office</b>, <b>what</b>, <b>tell me when it left</b>, <b>tell me when it arrived</b>.</p></box>
+</topic>
+
+<topic title="Long messages">
+<p class="lead">One SMS has a fixed size. A longer text is cut into parts, and each part may cost as much as one message.</p>
+<table class="cells"><thead><tr><th>Letters used</th><th>One message</th><th>Each part of a long one</th></tr></thead><tbody><tr><td>English (GSM 7-bit)</td><td class="a">160</td><td class="b">153</td></tr><tr><td>Urdu (Unicode)</td><td class="a">70</td><td class="b">67</td></tr></tbody></table>
+<p>A part holds fewer letters, because some space is used to number the parts. So an English text of 400 letters needs 400 / 153 = 2.61, rounded up to 3 parts. In code, <code>divideMessage(text)</code> cuts the text, and <code>sendMultipartTextMessage()</code> sends all parts.</p>
+<check><q>How many parts does an Urdu message of 150 letters need?</q><a>It is longer than 70, so each part holds 67. 150 / 67 = 2.24, rounded up to 3 parts.</a></check>
+</topic>
+
+<topic title="Getting feedback" covers="Getting feedback">
+<p class="lead">When you post a parcel, you get a receipt at the counter. Later you get a message that it has arrived. These are two different events, and an SMS has both.</p>
+<ul><li><b>Sent:</b> the message has left the phone and the network has accepted it.</li><li><b>Delivered:</b> the receiver's phone has got it.</li></ul>
+<p>Sending takes time, so <code>sendTextMessage()</code> does not return a result. Instead, you give it two PendingIntents. The system fires each one at the right moment as a broadcast, and a <b>broadcast receiver</b> in your app reads the result.</p>
+<figure><svg class="dia" viewBox="0 0 720 280" role="img" aria-label="The app sends an SMS through the network to the other phone; a sent report returns first and a delivery report later">
+<use href="#phone" x="30" y="60" width="80" height="80"/><text x="70" y="40" text-anchor="middle" class="b">Your app</text>
+<path class="line" d="M122 100h176m-8-7 8 7-8 7"/><text x="210" y="86" text-anchor="middle" class="sm">1. message</text>
+<use href="#router" x="316" y="60" width="80" height="80"/><text x="356" y="40" text-anchor="middle" class="b">Mobile network</text>
+<path class="line" d="M412 100h176m-8-7 8 7-8 7"/><text x="500" y="86" text-anchor="middle" class="sm">3. message</text>
+<use href="#phone" x="602" y="60" width="80" height="80"/><text x="642" y="40" text-anchor="middle" class="b">Receiver</text>
+<path class="dash" d="M356 152v30H90v-28"/><path class="thin" d="m83 162 7-8 7 8"/><text x="223" y="172" text-anchor="middle" class="sm">2. SMS_SENT: it has left</text>
+<path class="dash" d="M642 152v82H56v-80"/><path class="thin" d="m49 162 7-8 7 8"/><text x="350" y="224" text-anchor="middle" class="sm">4. SMS_DELIVERED: it has arrived</text>
+<text x="350" y="262" text-anchor="middle" class="sm">both reports come back as broadcasts</text></svg><figcaption>The numbers show the order. Report 4 may come much later, for example if the other phone is switched off.</figcaption></figure>
+<pre><code>PendingIntent sent = PendingIntent.getBroadcast(this, 0,
+    new Intent("SMS_SENT").setPackage(getPackageName()),
+    PendingIntent.FLAG_IMMUTABLE);
+
+BroadcastReceiver onSent = new BroadcastReceiver() {
+  @Override
+  public void onReceive(Context c, Intent i) {
+    if (getResultCode() == Activity.RESULT_OK)
+      show("SMS sent");
+    else
+      show("SMS not sent");
+  }
+};
+ContextCompat.registerReceiver(this, onSent,
+    new IntentFilter("SMS_SENT"),
+    ContextCompat.RECEIVER_NOT_EXPORTED);
+
+sms.sendTextMessage(number, null, text, sent, null);</code></pre>
+<p>The delivery report works in the same way, with a second PendingIntent as the fifth argument. There, <code>RESULT_OK</code> means delivered and <code>RESULT_CANCELED</code> means not delivered. The names "SMS_SENT" and "SMS_DELIVERED" are your own. Unregister the receiver when the screen closes.</p>
+<p>Why a PendingIntent and not a normal intent? Your app does not send the report itself. The telephone part of the system does it later, so it needs an intent that it may use in your name.</p>
+<table><thead><tr><th>Result code of the sent report</th><th>Meaning</th></tr></thead><tbody><tr><th><code>RESULT_OK</code></th><td>Sent</td></tr><tr><th><code>RESULT_ERROR_NO_SERVICE</code></th><td>No network signal</td></tr><tr><th><code>RESULT_ERROR_RADIO_OFF</code></th><td>Airplane mode is on</td></tr><tr><th><code>RESULT_ERROR_GENERIC_FAILURE</code></th><td>Another error, for example no balance</td></tr></tbody></table>
+<box type="mistake"><p>"Sent" does not mean "delivered", and "delivered" does not mean "read". SMS has no read report like the blue ticks in WhatsApp.</p></box>
+<check><q>The receiver's phone is off. Which report comes now and which one waits?</q><a>The sent report comes now, because the network accepted the message. The delivery report waits until that phone is on again.</a></check>
+</topic>
+
+<topic title="Receiving SMS and the Play Store rules">
+<p class="lead">An app that can read every SMS can also read your bank codes. This is why both Android and Google Play are strict here.</p>
+<p>An app can receive messages with a broadcast receiver for <code>SMS_RECEIVED</code> and the <code>RECEIVE_SMS</code> permission. Older books explain this without any warning.</p>
+<box type="note"><p>On <b>Google Play</b>, SMS permissions are restricted. In general, only the app that the user has chosen as the <b>default SMS app</b> (or phone or assistant app) may use them. A few other uses can be approved after a review, such as emergency alerts or device backup. Most apps must use the SMS intent. To read a login code, Google offers the SMS Retriever API, which needs no SMS permission.</p></box>
+<p>In the exam, explain SmsManager fully, and add this limit in one line. It shows that you know the present state.</p>
+</topic>
+
+<topic title="Sending e-mail" covers="Sending e-mail">
+<p class="lead">Your app does not know the user's e-mail password, and it should not. It prepares the letter and lets Gmail or another mail app send it.</p>
+<pre><code>Intent mail = new Intent(Intent.ACTION_SENDTO,
+    Uri.parse("mailto:"));
+mail.putExtra(Intent.EXTRA_EMAIL,
+    new String[]{"exams@example.edu"});
+mail.putExtra(Intent.EXTRA_SUBJECT, "Rechecking request");
+mail.putExtra(Intent.EXTRA_TEXT, "Roll number 42 ...");
+try {
+  startActivity(mail);
+} catch (ActivityNotFoundException e) {
+  show("No e-mail app found");
+}</code></pre>
+<ul><li><code>EXTRA_EMAIL</code> needs an <b>array</b> of addresses, even for one person. <code>EXTRA_CC</code> and <code>EXTRA_BCC</code> work in the same way.</li><li><code>mailto:</code> makes sure that only e-mail apps answer.</li><li>For an attachment, use <code>ACTION_SEND</code> with a type such as <code>application/pdf</code> and the file's URI in <code>EXTRA_STREAM</code>.</li></ul>
+<figure><ol class="flow"><li><b>Prepare</b><span>address, subject and text as extras</span></li><li><b>Choose</b><span>the user picks a mail app, if there are several</span></li><li><b>Send</b><span>the user checks the text and presses Send</span></li></ol><figcaption>No permission and no password are needed, because the mail app does the sending.</figcaption></figure>
+<box type="example"><p>A "Contact us" button in a university app opens Gmail with the address of the exam office and the subject already filled in. The student adds a sentence and presses Send.</p></box>
+</topic>
+
+<recap><li>An SMS intent opens the messaging app. It needs no permission, and the user presses Send.</li><li>SmsManager sends directly and needs SEND_SMS in the manifest and at run time.</li><li>sendTextMessage has five parameters: number, service centre, text, sent intent, delivery intent.</li><li>One English SMS holds 160 letters, one Urdu SMS holds 70.</li><li>Feedback comes by two PendingIntents and a broadcast receiver.</li><li>Sent means it left the phone. Delivered means it reached the other phone.</li><li>E-mail is sent by an intent with mailto: and extras.</li><li>Google Play mostly limits SMS permissions to the default SMS app.</li></recap>
+
+<mcq><q>Which class sends an SMS directly from an app?</q><a>SmsManager</a><a>NotificationManager</a><a>ContentResolver</a><a>TelephonyIntent</a><why>Its method sendTextMessage() sends without opening the messaging app.</why></mcq>
+<mcq><q>Which permission does an SMS intent with ACTION_SENDTO need?</q><a>No permission</a><a>SEND_SMS</a><a>RECEIVE_SMS</a><a>CALL_PHONE</a><why>The messaging app sends the message after the user presses Send, so your app needs nothing.</why></mcq>
+<mcq><q>What is the fifth parameter of sendTextMessage()?</q><a>The delivery PendingIntent</a><a>The sent PendingIntent</a><a>The service centre address</a><a>The message text</a><why>The order is number, service centre, text, sent intent, delivery intent.</why></mcq>
+<mcq><q>The sent report has the code RESULT_ERROR_RADIO_OFF. What does it mean?</q><a>The phone is in airplane mode</a><a>The receiver's phone is off</a><a>The text is too long</a><a>The number is wrong</a><why>The radio of the sending phone is off, so nothing could leave it.</why></mcq>
+<mcq><q>What type of value must EXTRA_EMAIL have?</q><a>An array of strings</a><a>One string</a><a>A URI</a><a>A PendingIntent</a><why>Even one address must be put in an array, because there may be many receivers.</why></mcq>
+<mcq><q>An English message has 320 letters. How many SMS parts are sent?</q><a>3</a><a>2</a><a>1</a><a>4</a><why>Parts of a long message hold 153 letters. 320 / 153 = 2.09, so 3 parts are needed.</why></mcq>
+
+<short marks="3"><q>Differentiate between sending an SMS by intent and by SmsManager.</q><p>An intent opens the built-in messaging app with the number and text filled in. The user presses Send, and no permission is needed. SmsManager sends the message directly from the app without the user's step. It needs the SEND_SMS permission and can report whether the message was sent and delivered.</p></short>
+<short marks="4"><q>List and explain the parameters of sendTextMessage().</q><p>The first is the phone number of the receiver. The second is the service centre address, with null for the default. The third is the message text. The fourth is the sent PendingIntent, which fires when the message leaves the phone. The fifth is the delivery PendingIntent, which fires when the receiver gets it.</p></short>
+<short marks="3"><q>How does an app know that an SMS was sent?</q><p>The app passes a PendingIntent as the fourth argument of sendTextMessage(). When the network accepts or refuses the message, the system fires it as a broadcast. A broadcast receiver in the app calls getResultCode(). RESULT_OK means the SMS was sent.</p></short>
+<short marks="3"><q>Write code to open an e-mail app with the address and subject filled in.</q><p>An implicit intent with the mailto: scheme is used:</p><pre><code>Intent i = new Intent(Intent.ACTION_SENDTO,
+    Uri.parse("mailto:"));
+i.putExtra(Intent.EXTRA_EMAIL,
+    new String[]{"info@example.com"});
+i.putExtra(Intent.EXTRA_SUBJECT, "Admission query");
+startActivity(i);</code></pre></short>
+<short marks="2"><q>Why does Google Play restrict SMS permissions?</q><p>SMS messages contain private data such as bank codes, and sending them costs money. So Play allows these permissions mainly for the default SMS app and a few reviewed uses.</p></short>
+
+<long marks="10"><q>Explain how an Android application sends an SMS message with SmsManager and gets feedback about it. Include code and mention any restriction.</q><plan><li>Define SmsManager and compare it with the intent in one line.</li><li>Permission: manifest and run time.</li><li>sendTextMessage with its parameters.</li><li>Feedback: two PendingIntents, a broadcast receiver, result codes.</li><li>End with the Google Play restriction.</li></plan>
+<p>SmsManager is the Android class that sends SMS messages directly from an app. Unlike an SMS intent, it does not open the messaging app.</p>
+<p><b>1. Permission.</b> The manifest declares <code>android.permission.SEND_SMS</code>. Because it is a dangerous permission, the app also asks the user at run time from Android 6.0.</p>
+<p><b>2. Sending.</b></p><pre><code>SmsManager sms = getSystemService(SmsManager.class);
+sms.sendTextMessage(number, null, text, sent, delivered);</code></pre>
+<p>The arguments are the number, the service centre (null for the default), the text and two PendingIntents. Long texts are cut with divideMessage() and sent with sendMultipartTextMessage().</p>
+<p><b>3. Feedback.</b> Both PendingIntents are made with <code>PendingIntent.getBroadcast()</code>. The system fires the first when the message leaves the phone and the second when it reaches the receiver. The app registers a broadcast receiver:</p>
+<pre><code>public void onReceive(Context c, Intent i) {
+  if (getResultCode() == Activity.RESULT_OK)
+    show("SMS sent");
+  else
+    show("SMS not sent");
+}</code></pre>
+<p>Error codes tell the reason, such as RESULT_ERROR_NO_SERVICE for no signal and RESULT_ERROR_RADIO_OFF for airplane mode.</p>
+<p><b>4. Restriction.</b> Google Play allows SMS permissions mainly for the default SMS app. Other apps should normally use an <code>ACTION_SENDTO</code> intent with <code>smsto:</code>, which needs no permission.</p></long>
+
+<card><q>SmsManager</q><a>Android class that sends SMS messages directly from an app.</a></card>
+<card><q>SMS intent</q><a>ACTION_SENDTO with smsto:number. The user presses Send.</a></card>
+<card><q>SEND_SMS</q><a>A dangerous permission: declare it in the manifest and ask at run time.</a></card>
+<card><q>Sent report</q><a>Says that the message has left the phone.</a></card>
+<card><q>Delivery report</q><a>Says that the receiver's phone has got the message.</a></card>
+<card><q>SMS length</q><a>160 letters in English (GSM 7-bit), 70 in Urdu (Unicode).</a></card>
+<card><q>divideMessage()</q><a>Cuts a long text into SMS parts.</a></card>
+<card><q>E-mail intent</q><a>ACTION_SENDTO with mailto: and extras for address, subject and text.</a></card>
+<card><q>EXTRA_STREAM</q><a>Extra that carries the URI of an attached file.</a></card>

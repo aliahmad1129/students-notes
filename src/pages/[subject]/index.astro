@@ -1,0 +1,39 @@
+---
+import Subject from '../../layouts/Subject.astro';
+import Icon from '../../components/Icon.astro';
+import { subjects, getWeeks, getIntro, plain, url } from '../../lib/notes.js';
+export const getStaticPaths = () => subjects.map((s) => ({ params: { subject: s.slug }, props: { s } }));
+const { s } = Astro.props, weeks = getWeeks(s), intro = getIntro(s.key);
+const stops = [...weeks.filter((w) => w.n < 9), { flag: 'Mid-term exam', i: 'flag' }, ...weeks.filter((w) => w.n > 9), { flag: 'Final exam', i: 'cup' }];
+const RH = 104, H = RH * stops.length, X = (i) => 50 + 29 * Math.sin((i * Math.PI) / 3 + Math.PI * 1.5), Y = (i) => RH * (i + 0.5);
+const road = stops.slice(1).map((_, i) => `${i ? '' : `M${X(0).toFixed(1)} ${Y(0)}`}C${X(i).toFixed(1)} ${Y(i) + 58} ${X(i + 1).toFixed(1)} ${Y(i) + 46} ${X(i + 1).toFixed(1)} ${Y(i + 1)}`).join('');
+---
+<Subject subject={s} title={s.name} description={plain(intro.big).slice(0, 155)} page="path">
+  <section class="banner">
+    <div><h1>{s.name}</h1><p class="big" set:html={intro.big} /><a class="btn" data-continue href={url(`${s.slug}/week-1/`)}>Start week 1</a></div>
+    <div class="art-w" transition:name={`art-${s.key}`} set:html={s.art} />
+  </section>
+  <div class="two">
+    <section>
+      <h2>Your study path</h2>
+      <p>Each stop is one week. The road fills in as you finish them.</p>
+      <div class="path" style={`height:${H}px`} data-rh={RH}>
+        {['base', 'on'].map((c) => <svg class={`road ${c}`} viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" aria-hidden="true"><path d={road} /></svg>)}
+        {stops.map((t, i) => {
+          const side = X(i) > 50.5 ? ' r' : '', st = `left:${X(i).toFixed(1)}%;top:${Y(i)}px;--n:${i}`;
+          return t.flag
+            ? <div class={`stop flag${side}`} style={st}><Icon name={t.i} /><span class="lb">{t.flag}</span></div>
+            : <a class={`stop${side}`} style={st} href={url(`${s.slug}/week-${t.n}/`)} data-p={t.n}><span class="no">{t.n}</span><span class="ck"><Icon name="check" /></span><span class="lb" set:html={t.title} /></a>;
+        })}
+      </div>
+    </section>
+    <aside class="panel">
+      <h2>Review today</h2><div data-due={s.key}></div>
+      <h2>How marks are divided</h2>
+      <table><tbody><tr><td>Final exam</td><td>50</td></tr><tr><td>Mid-term exam</td><td>30</td></tr><tr><td>Quizzes and assignments</td><td>20</td></tr></tbody></table>
+      <h2>Study without internet</h2><p class="hint" data-off-text>Save this subject on this device.</p><button class="btn alt wide" type="button" data-offline={s.slug}>Save for offline</button>
+    </aside>
+  </div>
+  <section class="prose" set:html={intro.rest} />
+</Subject>
+<script type="application/json" id="titles" is:inline set:html={JSON.stringify(Object.fromEntries(weeks.map((w) => [w.n, plain(w.title)])))} />

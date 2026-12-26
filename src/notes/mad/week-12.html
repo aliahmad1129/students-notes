@@ -1,0 +1,179 @@
+<title>Maps and web services over HTTP</title>
+<bigidea>A map needs a place written as two numbers. A web service gives data as text over HTTP. In both cases your app talks to a server, and it must do so without freezing the screen.</bigidea>
+<before>In week 6 you opened a map app with a geo: intent. Now you put the map inside your own app and learn how an app fetches live data from the internet.</before>
+<goals><li>explain latitude and longitude</li><li>list the steps to show a Google map with a marker</li><li>explain an HTTP request, its methods and its status codes</li><li>download text with HttpURLConnection</li><li>read values from JSON and show them safely on the screen</li></goals>
+
+<topic title="Coordinates: a place in two numbers">
+<p class="lead">In a cinema, row and seat are enough to find you. On the earth, two numbers do the same job.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="A globe with the equator, the prime meridian and Lahore marked by latitude and longitude">
+<circle class="fill" cx="180" cy="160" r="112"/><path class="thin" d="M68 160h224M180 48v224"/><ellipse class="thin" cx="180" cy="160" rx="56" ry="112"/>
+<path class="line" d="M180 160h62m-8-7 8 7-8 7M242 160v-58m-7 8 7-8 7 8"/><circle class="solid" cx="242" cy="96" r="7"/>
+<text x="180" y="30" text-anchor="middle" class="sm">prime meridian: longitude 0</text>
+<path class="thin" d="M298 160h32"/><text x="338" y="165" class="sm">equator: latitude 0</text>
+<path class="thin" d="M252 92 330 70"/><text x="338" y="66" class="b">Lahore: 31.52, 74.36</text><text x="338" y="90" class="sm">31.52 degrees north of the equator</text><text x="338" y="112" class="sm">74.36 degrees east of the prime meridian</text>
+<text x="338" y="216">Latitude: -90 to 90</text><text x="338" y="240">Longitude: -180 to 180</text></svg><figcaption>Go east along the equator first, then north. South and west are written as negative numbers.</figcaption></figure>
+<ul><li><b>Latitude</b> says how far north or south of the equator a place is.</li><li><b>Longitude</b> says how far east or west of the prime meridian it is.</li></ul>
+<p><b>Geocoding</b> turns an address into coordinates. <b>Reverse geocoding</b> turns coordinates into an address. The class <code>Geocoder</code> does both.</p>
+<pre><code>Geocoder g = new Geocoder(this);
+List&lt;Address&gt; r =
+    g.getFromLocationName("Mall Road, Lahore", 1);
+if (r != null &amp;&amp; !r.isEmpty())
+  show(r.get(0).getLatitude(), r.get(0).getLongitude());</code></pre>
+<p>The 1 is the largest number of answers you want. The call asks a server, so it may fail or be slow. Run it on a worker thread, as explained at the end of this week. <code>getFromLocation(lat, lng, 1)</code> goes the other way.</p>
+<box type="trick"><p><b>Lat</b>itude is like a <b>lad</b>der: its lines lie flat like steps and take you up and down. <b>Long</b>itude lines are the <b>long</b> ones that run from pole to pole. In code, latitude comes first.</p></box>
+<check><q>Which half of the earth has the point (-33.87, 151.21)?</q><a>South, because the latitude is negative, and east, because the longitude is positive. It is Sydney.</a></check>
+</topic>
+
+<topic title="Showing a Google map" covers="Displaying maps">
+<p class="lead">Drawing a world map yourself is impossible. You rent one. Google gives you a key, and your app shows that key each time it asks for a piece of the map.</p>
+<figure><ol class="flow"><li><b>Library</b><span>add the Maps SDK, which uses Google Play services</span></li><li><b>API key</b><span>create it in the Google Cloud console</span></li><li><b>Manifest</b><span>put the key in a meta-data tag</span></li><li><b>Layout</b><span>add a map fragment to the XML</span></li><li><b>Code</b><span>wait for onMapReady, then add a marker</span></li></ol><figcaption>The five steps. Without a valid key you see only an empty grey map.</figcaption></figure>
+<p>An <b>API key</b> is a long string that tells Google which project is asking. You should limit it to your app's package name and signing certificate. Then others cannot use it even if they copy it.</p>
+<pre><code>&lt;meta-data
+    android:name="com.google.android.geo.API_KEY"
+    android:value="YOUR_KEY" /&gt;</code></pre>
+<pre><code>public class MapActivity extends AppCompatActivity
+    implements OnMapReadyCallback {
+
+  @Override protected void onCreate(Bundle state) {
+    super.onCreate(state);
+    setContentView(R.layout.activity_map);
+    SupportMapFragment f = (SupportMapFragment)
+        getSupportFragmentManager()
+            .findFragmentById(R.id.map);
+    f.getMapAsync(this);
+  }
+
+  @Override public void onMapReady(GoogleMap map) {
+    LatLng lahore = new LatLng(31.5204, 74.3587);
+    map.addMarker(new MarkerOptions()
+        .position(lahore).title("Lahore"));
+    map.moveCamera(
+        CameraUpdateFactory.newLatLngZoom(lahore, 12f));
+  }
+}</code></pre>
+<p>The map loads in the background, so you cannot use it at once. <code>getMapAsync()</code> promises to call <code>onMapReady()</code> later. The number 12 is the zoom: about 1 shows the world, 10 a city, 15 streets and 20 buildings. <code>setMapType()</code> changes to satellite, terrain or hybrid view.</p>
+<box type="note"><p>Older books use <code>MapView</code> with <code>MapActivity</code> from Maps version 1. That version no longer works. The fragment way above replaced it.</p></box>
+</topic>
+
+<topic title="Web services and HTTP" covers="Consuming web services using HTTP">
+<p class="lead">You order at a counter: you say what you want, and the worker answers "here it is" or "we do not have that". HTTP is this short talk between an app and a server.</p>
+<p>A <b>web service</b> is a program on a server that other programs can use over the network. It returns data and not a web page for people. To <b>consume</b> it means to call it and use its answer.</p>
+<figure><svg class="dia" viewBox="0 0 720 240" role="img" aria-label="The app sends an HTTP GET request and the server returns status 200 with JSON">
+<use href="#phone" x="30" y="70" width="90" height="90"/><text x="75" y="184" text-anchor="middle" class="b">App (client)</text>
+<rect class="c0" x="200" y="26" width="320" height="64" rx="10"/><text x="360" y="52" text-anchor="middle" class="b ong">Request</text><text x="360" y="76" text-anchor="middle" class="ong">GET /weather?city=Lahore</text>
+<path class="line" d="M134 100h452m-8-7 8 7-8 7"/>
+<path class="line" d="M586 138H134m8-7-8 7 8 7"/>
+<rect class="c2" x="200" y="150" width="320" height="64" rx="10"/><text x="360" y="176" text-anchor="middle" class="b ong">Response: 200 OK</text><text x="360" y="200" text-anchor="middle" class="ong">{ "city": "Lahore", "temp": 31.5 }</text>
+<use href="#server" x="600" y="70" width="90" height="90"/><text x="645" y="184" text-anchor="middle" class="b">Server</text></svg><figcaption>One request, one response. The server never speaks first.</figcaption></figure>
+<table><thead><tr><th>Method</th><th>Purpose</th></tr></thead><tbody><tr><th>GET</th><td>Read data. Values go into the address after a question mark</td></tr><tr><th>POST</th><td>Send new data in the body of the request</td></tr><tr><th>PUT</th><td>Replace existing data</td></tr><tr><th>DELETE</th><td>Remove data</td></tr></tbody></table>
+<p>The <b>status code</b> tells how it went. 200 means OK, 404 means not found, 401 means you must log in, and 500 means an error in the server. In general, 4xx is the client's fault and 5xx is the server's fault.</p>
+<box type="exam"><p>A <b>web service</b> is a software component on a server that is accessed over the network using standard protocols such as HTTP. An app <b>consumes</b> it by sending a request to its URL and reading the response, usually in JSON or XML.</p></box>
+</topic>
+
+<topic title="Downloading with HttpURLConnection">
+<p class="lead">Think of drinking through a straw. You open the connection, take the data line by line, and close it at the end.</p>
+<p>The app first needs a permission in the manifest: <code>android.permission.INTERNET</code>. It is a normal permission, so the user is not asked. Use <code>https</code>, because Android 9 and later block plain <code>http</code> by default.</p>
+<pre><code>String download(String address) throws IOException {
+  URL url = new URL(address);
+  HttpURLConnection con =
+      (HttpURLConnection) url.openConnection();
+  con.setConnectTimeout(10000);        // 10 seconds
+  try {
+    if (con.getResponseCode() != 200)
+      throw new IOException("HTTP error");
+    BufferedReader in = new BufferedReader(
+        new InputStreamReader(con.getInputStream()));
+    StringBuilder text = new StringBuilder();
+    String line;
+    while ((line = in.readLine()) != null)
+      text.append(line);
+    return text.toString();
+  } finally {
+    con.disconnect();
+  }
+}</code></pre>
+<p>The default method is GET. The part in <code>finally</code> runs in every case, so the connection is always closed.</p>
+</topic>
+
+<topic title="Reading JSON">
+<p class="lead">The answer is only one long string. You must pick out the parts you need, like finding your name in a printed list.</p>
+<p><b>JSON</b> is a text format for data. Curly brackets hold an <b>object</b> with names and values. Square brackets hold an <b>array</b>, which is a list.</p>
+<pre><code>{ "city": "Lahore",
+  "temp": 31.5,
+  "days": [ { "day": "Mon", "max": 35 },
+            { "day": "Tue", "max": 33 } ] }</code></pre>
+<pre><code>JSONObject root = new JSONObject(json);
+String city = root.getString("city");       // Lahore
+double temp = root.getDouble("temp");       // 31.5
+JSONArray days = root.getJSONArray("days");
+for (int i = 0; i &lt; days.length(); i++) {
+  JSONObject d = days.getJSONObject(i);
+  int max = d.getInt("max");                // 35, then 33
+}</code></pre>
+<p>If a name is missing, <code>getString()</code> throws a <code>JSONException</code>. The method <code>optString("city", "unknown")</code> returns a default value instead. XML services are read with <code>XmlPullParser</code> in a similar way.</p>
+<check><q>Using the JSON above, what does root.getJSONArray("days").getJSONObject(1).getString("day") return?</q><a>"Tue". Arrays start at index 0, so index 1 is the second object.</a></check>
+</topic>
+
+<topic title="Keep network work off the main thread">
+<p class="lead">A shop has one worker who serves customers. If he goes to the market for an hour, everyone waits. Send a helper to the market instead.</p>
+<p>The <b>main thread</b> draws the screen and handles taps. A download may take seconds. If you run it on the main thread, Android stops you with a <code>NetworkOnMainThreadException</code>. So you use a second thread for the download and return to the main thread only to show the result.</p>
+<pre><code>ExecutorService pool = Executors.newSingleThreadExecutor();
+
+pool.execute(() -&gt; {                      // worker thread
+  try {
+    String json = download(address);
+    double t = new JSONObject(json).getDouble("temp");
+    runOnUiThread(() -&gt; label.setText(t + " C"));
+  } catch (IOException | JSONException e) {
+    runOnUiThread(() -&gt; label.setText("No connection"));
+  }
+});</code></pre>
+<p>Older books use <code>AsyncTask</code> here. It is deprecated, and week 14 explains both ways in detail.</p>
+<box type="mistake"><p>Do not call <code>label.setText()</code> on the worker thread. Only the main thread may change views. Wrap it in <code>runOnUiThread()</code>.</p></box>
+<box type="example"><p>In a cricket score app, a helper thread asks the server for the score every 30 seconds. You can still scroll the page while it waits. When the answer comes, only the score text changes.</p></box>
+<check><q>Put these in order: parse JSON, show temperature, send request, read response. Which one must run on the main thread?</q><a>Send request, read response, parse JSON, show temperature. Only showing the temperature must run on the main thread.</a></check>
+</topic>
+
+<recap><li>Latitude is north or south, longitude is east or west. Latitude comes first.</li><li>A Google map needs the Maps SDK, an API key, a map fragment and onMapReady().</li><li>HTTP is one request and one response. GET reads and POST sends.</li><li>200 is OK, 4xx is a client error, 5xx is a server error.</li><li>HttpURLConnection opens a connection and reads the answer as a stream.</li><li>JSONObject reads { }, JSONArray reads [ ].</li><li>Network work runs on a worker thread. Views change only on the main thread.</li></recap>
+
+<mcq><q>What does latitude measure?</q><a>Distance north or south of the equator</a><a>Distance east or west of the prime meridian</a><a>Height above sea level</a><a>Zoom of the map</a><why>Longitude is the east and west value.</why></mcq>
+<mcq><q>Which method is called when a Google map can be used?</q><a>onMapReady()</a><a>onCreateView()</a><a>getMapAsync()</a><a>moveCamera()</a><why>getMapAsync() asks for the map. The answer arrives in onMapReady().</why></mcq>
+<mcq><q>Which HTTP method is meant for reading data?</q><a>GET</a><a>POST</a><a>PUT</a><a>DELETE</a><why>POST creates, PUT replaces and DELETE removes.</why></mcq>
+<mcq><q>A server answers with 404. What does it mean?</q><a>The address was not found</a><a>The server program crashed</a><a>The request was successful</a><a>The user must log in</a><why>404 is Not Found. A crash gives 500, success gives 200 and missing login gives 401.</why></mcq>
+<mcq><q>An app stops with NetworkOnMainThreadException. What is the right fix?</q><a>Move the download to a worker thread</a><a>Add the INTERNET permission</a><a>Use a shorter address</a><a>Call the download in onStart()</a><why>onStart also runs on the main thread. Only a separate thread solves it.</why></mcq>
+<mcq><q>Which call reads the list in { "marks": [70, 85] }?</q><a>root.getJSONArray("marks")</a><a>root.getJSONObject("marks")</a><a>root.getInt("marks")</a><a>root.getString("[marks]")</a><why>Square brackets mean an array, so getJSONArray is needed.</why></mcq>
+
+<short marks="3"><q>What is an API key? Why is it needed for Google Maps?</q><p>An API key is a unique string that identifies the project that calls a service. Google Maps needs it to know who is using the map, to count use and to refuse unknown callers. It is placed in the manifest and should be limited to the app's package name and certificate.</p></short>
+<short marks="2"><q>Differentiate between geocoding and reverse geocoding.</q><p>Geocoding changes an address, such as "Mall Road, Lahore", into latitude and longitude. Reverse geocoding changes latitude and longitude into an address.</p></short>
+<short marks="3"><q>Differentiate between HTTP GET and POST.</q><p>GET is used to read data. Its values are part of the address, so they are visible and can be saved as a bookmark. POST is used to send data to the server. Its values go in the body of the request, so it suits long or private data such as a login form.</p></short>
+<short marks="3"><q>What is JSON? Give a small example.</q><p>JSON is a light text format for exchanging data. It has objects in curly brackets with names and values, and arrays in square brackets. Example: <code>{ "roll": 42, "marks": [70, 85] }</code>. Android reads it with JSONObject and JSONArray.</p></short>
+<short marks="3"><q>Why must network operations not run on the main thread?</q><p>The main thread draws the screen and handles taps. A slow download would block it, so the app would freeze and Android might show an "app is not responding" message. Android also throws NetworkOnMainThreadException. The work must run on a worker thread.</p></short>
+
+<long marks="10"><q>Explain how an Android application consumes a web service using HTTP and shows the result. Include suitable code.</q><plan><li>Define web service, request and response.</li><li>Permission in the manifest.</li><li>Download with HttpURLConnection.</li><li>Parse the JSON.</li><li>Threads: worker for the network, main thread for views.</li><li>Mention errors: status codes, timeouts.</li></plan>
+<p>A web service is a program on a server that gives data to other programs over HTTP. The app sends a request, and the server returns a status code and data, usually JSON.</p>
+<p><b>1. Permission.</b> The manifest contains <code>&lt;uses-permission android:name="android.permission.INTERNET" /&gt;</code>.</p>
+<p><b>2. Download.</b></p>
+<pre><code>HttpURLConnection con =
+    (HttpURLConnection) new URL(address).openConnection();
+if (con.getResponseCode() == 200) {
+  BufferedReader in = new BufferedReader(
+      new InputStreamReader(con.getInputStream()));
+  String line;
+  while ((line = in.readLine()) != null) text.append(line);
+}
+con.disconnect();</code></pre>
+<p><b>3. Parse.</b> For the answer <code>{ "city": "Lahore", "temp": 31.5 }</code>:</p>
+<pre><code>double t = new JSONObject(text.toString())
+    .getDouble("temp");</code></pre>
+<p><b>4. Threads.</b> Steps 2 and 3 run on a worker thread, for example with an ExecutorService, because the main thread must stay free. The result is shown with <code>runOnUiThread(() -&gt; label.setText(t + " C"))</code>, because only the main thread may change views.</p>
+<p><b>5. Errors.</b> The app sets a timeout, checks the status code (4xx for a client error, 5xx for a server error) and catches IOException and JSONException. It then tells the user that there is no connection.</p></long>
+
+<card><q>Latitude and longitude</q><a>Latitude: north or south of the equator. Longitude: east or west of the prime meridian.</a></card>
+<card><q>Geocoding</q><a>Turning an address into coordinates.</a></card>
+<card><q>API key</q><a>A string that identifies the project calling a service.</a></card>
+<card><q>onMapReady()</q><a>Runs when the map has loaded and can be used.</a></card>
+<card><q>Web service</q><a>A server program that other programs use over the network.</a></card>
+<card><q>Status codes</q><a>200 OK, 401 login needed, 404 not found, 500 server error.</a></card>
+<card><q>HttpURLConnection</q><a>Java class for sending HTTP requests and reading answers.</a></card>
+<card><q>JSON</q><a>A text format with objects { } and arrays [ ].</a></card>
+<card><q>runOnUiThread()</q><a>Runs code on the main thread, for example to change a view.</a></card>

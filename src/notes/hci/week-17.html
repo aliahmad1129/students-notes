@@ -1,0 +1,105 @@
+<title>Case studies, design analysis and trends</title>
+<bigidea>A case study turns a story into a lesson: what did the design do, which principle explains it, and what would you change?</bigidea>
+<before>You now have all the tools: principles (week 4), evaluation (week 6), visual design (week 7) and graphics (weeks 13 to 16). This week you use them together on real products.</before>
+<goals><li>analyse any interface in five steps</li><li>explain well-known designs with the correct HCI terms</li><li>show how a small design fault can cause a large failure</li><li>discuss emerging trends with one benefit and one risk each</li></goals>
+
+<topic title="How to do a design analysis" covers="Design analysis">
+<p class="lead">"I like it" is not an analysis. A cricket expert does not say "good shot". He says where the feet were, and why the ball went there.</p>
+<p>A <b>design analysis</b> judges a design with evidence and named principles. These five steps work for every exam question of this kind:</p>
+<figure><ol class="flow"><li><b>Users</b><span>who, where, with what device</span></li><li><b>Tasks</b><span>the main things they do</span></li><li><b>Principles</b><span>what works, and why</span></li><li><b>Problems</b><span>what fails, how serious</span></li><li><b>Improvements</b><span>one fix for each problem</span></li></ol><figcaption>Five steps of a design analysis. Every opinion in steps 3 and 4 needs a principle and an example.</figcaption></figure>
+<box type="trick"><p>U T P P I: <b>"Uncle Tariq Paints Pretty Icons"</b> = Users, Tasks, Principles, Problems, Improvements.</p></box>
+<p>For each point, write three parts: what you see, which principle it follows or breaks, and the effect on the user. For example: "The Pay button is grey until the amount is valid (what). This is error prevention (principle). Users cannot send a wrong amount (effect)."</p>
+<p>Say how serious each problem is. Nielsen's scale goes from 0 (not a problem) to 4 (usability catastrophe, must be fixed).</p>
+<check><q>Improve this sentence: "The app is confusing."</q><a>For example: "The Back button closes the app without a warning. This breaks user control and freedom, so users lose the form they filled in."</a></check>
+</topic>
+
+<topic title="Case 1: the light that misled the operators" covers="Industry case studies">
+<p class="lead">In March 1979 a nuclear power station in the United States, Three Mile Island, had a serious accident. One small light on the control panel played a part.</p>
+<p>A valve opened to release pressure and then should have closed. It stayed open, and cooling water escaped. On the panel, a light went off, and operators took this to mean "valve closed". In fact the light only showed that the <b>signal</b> to close had been sent. It did not show the real position of the valve.</p>
+<figure><svg class="dia" viewBox="0 0 720 226" role="img" aria-label="The panel light reports that the close signal was sent, while the real valve is still open">
+<text x="120" y="24" text-anchor="middle" class="b">Control panel</text><rect class="box" x="30" y="40" width="180" height="116" rx="12"/><circle class="fill" cx="120" cy="82" r="20"/><text x="120" y="136" text-anchor="middle" class="sm">light says: closed</text>
+<path class="line" d="M222 98h74M288 90l8 8-8 8"/><text x="259" y="82" text-anchor="middle" class="sm">signal</text>
+<text x="396" y="24" text-anchor="middle" class="b">Valve control</text><rect class="box" x="306" y="40" width="180" height="116" rx="12"/><use href="#gear" x="366" y="50" width="60" height="60"/><text x="396" y="136" text-anchor="middle" class="sm">told to close</text>
+<path class="line bad" d="M498 98h74M526 86l20 24M546 86l-20 24"/>
+<text x="630" y="24" text-anchor="middle" class="b">Real valve</text><rect class="box" x="580" y="40" width="110" height="116" rx="12"/><path class="thin" d="M590 72h90M590 106h90"/><path class="line" d="M600 89h68M660 81l8 8-8 8"/><text x="635" y="136" text-anchor="middle" class="sm">water flows</text>
+<path class="dash" d="M635 160v38H120v-34"/><path class="thin" d="m113 172 7-8 7 8"/><text x="378" y="218" text-anchor="middle" class="sm">missing feedback: the real position of the valve</text></svg><figcaption>The panel showed the command, not the result. The valve was still open. The dashed line is the feedback that was missing.</figcaption></figure>
+<p><b>Analysis.</b> This is a huge <b>gulf of evaluation</b>. The system's state was not visible, and the feedback was false. Many alarms also sounded at the same time, so attention was overloaded. The operators formed a wrong mental model and took wrong actions for a long time.</p>
+<p><b>Lesson.</b> Show the real state, not only the command. Group and rank alarms. The first reaction was to blame "human error". Later studies also pointed to the design of the control room and to training.</p>
+<check><q>An app shows "Payment successful" right after you press Pay, before the bank replies. How is this similar?</q><a>It shows the command, not the result. It should say "Processing" and confirm only after the bank replies.</a></check>
+</topic>
+
+<topic title="Case 2: the forgotten bank card">
+<p class="lead">You go to an ATM to get cash. When you have the cash, your mind says "done", and you walk away. Your card is still in the machine.</p>
+<p>This is a <b>post-completion error</b>: people forget a last step that comes after the main goal is reached. It is not carelessness. When the goal is met, working memory lets go of the task.</p>
+<figure><svg class="dia" viewBox="0 0 720 244" role="img" aria-label="Two ATM orders. If cash comes first the card is forgotten. If the card comes first it is not">
+<text x="16" y="26" class="b">Cash first</text><rect class="fill" x="16" y="42" width="140" height="48" rx="8"/><text x="86" y="71" text-anchor="middle">Enter PIN</text><rect class="solid" x="196" y="42" width="180" height="48" rx="8"/><text x="286" y="71" text-anchor="middle" class="b onsolid">Take cash (goal)</text><rect class="fill" x="416" y="42" width="140" height="48" rx="8"/><text x="486" y="71" text-anchor="middle">Take card</text><text x="576" y="62" class="b">Often</text><text x="576" y="82" class="b">forgotten</text>
+<path class="line" d="M160 66h30M182 58l8 8-8 8M380 66h30M402 58l8 8-8 8"/>
+<path class="thin" d="M16 122h688"/>
+<text x="16" y="156" class="b">Card first</text><rect class="fill" x="16" y="172" width="140" height="48" rx="8"/><text x="86" y="201" text-anchor="middle">Enter PIN</text><rect class="fill" x="196" y="172" width="140" height="48" rx="8"/><text x="266" y="201" text-anchor="middle">Take card</text><rect class="solid" x="376" y="172" width="180" height="48" rx="8"/><text x="466" y="201" text-anchor="middle" class="b onsolid">Take cash (goal)</text><text x="576" y="192" class="b">Card is</text><text x="576" y="212" class="b">safe</text>
+<path class="line" d="M160 196h30M182 188l8 8-8 8M340 196h30M362 188l8 8-8 8"/></svg><figcaption>Only the order changed. With the goal at the end, nothing is left to forget.</figcaption></figure>
+<p><b>Analysis.</b> Many ATMs now return the card <b>before</b> the cash. This is a <b>constraint</b> that prevents the error (Nielsen 5, golden rule 5). It costs nothing and works without any warning text.</p>
+<box type="mistake"><p>Do not answer "put up a sign that says: Do not forget your card". A sign depends on memory and attention, the very things that failed. Change the design first.</p></box>
+<check><q>You photocopy a page and leave the original in the machine. What kind of error is this?</q><a>A post-completion error. The goal, the copy, was reached before the last step.</a></check>
+</topic>
+
+<topic title="Case 3: message status in WhatsApp">
+<p class="lead">In a normal SMS you often did not know if the message had arrived. A few small marks solved this.</p>
+<figure><svg class="dia" viewBox="0 0 720 150" role="img" aria-label="Three message states: one grey mark means sent, two grey marks mean delivered, two blue marks mean read">
+<rect class="box" x="20" y="16" width="210" height="62" rx="12"/><rect class="box" x="255" y="16" width="210" height="62" rx="12"/><rect class="box" x="490" y="16" width="210" height="62" rx="12"/>
+<path class="thin" stroke-width="3" d="M112 48l9 9 18-20"/><path class="thin" stroke-width="3" d="M341 48l9 9 18-20M355 54l3 3 18-20"/><path class="line" style="stroke:#2f7bf6;stroke-width:3" d="M576 48l9 9 18-20M590 54l3 3 18-20"/>
+<text x="125" y="106" text-anchor="middle" class="b">Sent</text><text x="125" y="128" text-anchor="middle" class="sm">one grey mark</text><text x="360" y="106" text-anchor="middle" class="b">Delivered</text><text x="360" y="128" text-anchor="middle" class="sm">two grey marks</text><text x="595" y="106" text-anchor="middle" class="b">Read</text><text x="595" y="128" text-anchor="middle" class="sm">two blue marks</text></svg><figcaption>Three states, shown in almost no space. Only the colour changes between Delivered and Read.</figcaption></figure>
+<p><b>What works.</b> Visibility of system status, consistency (the same marks everywhere) and minimalist design. The number of marks changes as well as the colour, so the first two states do not depend on colour.</p>
+<p><b>What does not.</b> The difference between Delivered and Read is only colour, which is weak for some users. The marks are arbitrary signs, so new users must learn them. And "read" creates social pressure to reply. The app lets users switch off read receipts, which returns some control to them.</p>
+</topic>
+
+<topic title="Case 4: touch phones and computer-animated film">
+<p class="lead">Two industry stories show how interaction and graphics changed what people expect.</p>
+<h3>The iPhone (2007)</h3>
+<p>Many smartphones of that time had small physical keyboards or a stylus. The iPhone used one large multi-touch screen. Users pinched to zoom and flicked to scroll. This is <b>direct manipulation</b>: the photo follows your fingers at once. Because the keyboard was only software, it could change for each task, for example a number pad for a phone call. The price was no physical feedback from the keys, so the design had to help with key pop-ups and automatic correction.</p>
+<h3>Toy Story (1995)</h3>
+<p>Toy Story by Pixar was the first full-length film made completely with computer animation. Compare its graphics with a game:</p>
+<table><thead><tr><th></th><th>Animated film</th><th>Game</th></tr></thead><tbody><tr><th>Rendering</th><td>Offline: one frame may take hours</td><td>Real time: about 16.7 ms per frame at 60 fps</td></tr><tr><th>Goal</th><td>Best picture quality</td><td>Fast reply to the player</td></tr><tr><th>Camera</th><td>Fixed by the director</td><td>Moved by the player, so all sides must look right</td></tr></tbody></table>
+<box type="exam"><p><b>Offline rendering</b> takes as much time as needed for each frame and is used in films. <b>Real-time rendering</b> must finish each frame in a few milliseconds and is used in games, simulators and VR.</p></box>
+</topic>
+
+<topic title="Emerging trends" covers="Emerging trends">
+<p class="lead">Trends change quickly, but the questions stay the same. Does it help the user? Can the user stay in control?</p>
+<table><thead><tr><th>Trend</th><th>Benefit</th><th>Risk or question</th></tr></thead><tbody>
+<tr><th>AI assistants and chat interfaces</th><td>Ask in your own words</td><td>Wrong answers that sound sure</td></tr>
+<tr><th>Adaptive, personal interfaces</th><td>Show what you need most</td><td>Less consistent, needs private data</td></tr>
+<tr><th>Mixed reality and spatial computing</th><td>3D work in real space</td><td>Comfort, price, safety</td></tr>
+<tr><th>Voice and multimodal input</th><td>Hands-free, more inclusive</td><td>Noise, accents, privacy</td></tr>
+<tr><th>Real-time ray tracing</th><td>Realistic light in games</td><td>Needs strong, power-hungry hardware</td></tr>
+<tr><th>Ethical and inclusive design</th><td>Trust, more people included</td><td>May conflict with quick profit</td></tr></tbody></table>
+<p>For AI features the old rules still apply. Say that it is an AI, show how sure it is or where the answer came from, let the user edit and undo, and never let it do a risky action without asking.</p>
+<box type="example"><p>A chatbot tells a student the wrong last date for fee payment, in a very confident voice. The student trusts it and pays a fine. A better design shows the date together with a link to the official notice.</p></box>
+<check><q>An app moves its menu items every day to "suit you". Which heuristic may it break?</q><a>Consistency and standards. Users cannot learn positions that keep changing.</a></check>
+</topic>
+
+<recap><li>Design analysis: users, tasks, principles, problems, improvements.</li><li>Each point needs what you see, the principle and the effect.</li><li>Three Mile Island: the panel showed the command, not the real state.</li><li>ATM: return the card before the cash to prevent post-completion errors.</li><li>WhatsApp marks: strong status feedback, but read and delivered differ only in colour.</li><li>Offline rendering aims at quality, real-time rendering at speed.</li><li>New trends must still give feedback, control and privacy.</li></recap>
+
+<mcq><q>What was wrong with the valve indicator at Three Mile Island?</q><a>It showed the command to close, not the real valve position</a><a>It was too small for the operators to see at a distance</a><a>It used a colour that operators did not know</a><a>It was placed in a different building from the panel</a><why>The signal was sent, but the valve had stayed open. The feedback was misleading.</why></mcq>
+<mcq><q>Why do many ATMs return the card before the cash?</q><a>To prevent users from leaving the card behind</a><a>To give the machine more time to count the notes</a><a>To make the whole transaction look shorter</a><a>To let the next user insert a card earlier</a><why>After the main goal is reached, people forget remaining steps. So the goal comes last.</why></mcq>
+<mcq><q>Pinching a photo to zoom while it follows your fingers is an example of</q><a>direct manipulation</a><a>post-completion error</a><a>offline rendering</a><a>command language</a><why>You act on the visible object itself and see the result at once.</why></mcq>
+<mcq><q>A game runs at 60 frames per second. About how much time is there for each frame?</q><a>16.7 milliseconds</a><a>60 milliseconds</a><a>6 milliseconds</a><a>33.3 milliseconds</a><why>1000 ms / 60 = 16.7 ms. 33.3 ms would be 30 frames per second.</why></mcq>
+<mcq><q>Which sentence is a proper design analysis?</q><a>Delete has no Undo, which breaks user control, so users can lose data</a><a>The Delete button looks bad, and most people that I know dislike it</a><a>The Delete button is red, and red has always been my favourite colour</a><a>The app is popular, so its Delete button must be designed very well</a><why>It says what is seen, names a principle and gives the effect on users.</why></mcq>
+
+<short marks="4"><q>List the five steps of a design analysis, with one line on each.</q><p><b>Users:</b> who uses it, where and on which device. <b>Tasks:</b> the main goals and steps. <b>Principles:</b> what works and which principle explains it. <b>Problems:</b> what fails and how serious it is. <b>Improvements:</b> one practical change for each problem.</p></short>
+<short marks="3"><q>What is a post-completion error? Give an example and a design solution.</q><p>It is the error of forgetting a step that comes after the main goal has been reached. Example: taking the cash and leaving the card in the ATM. Solution: change the order so that the card must be taken before the cash comes out.</p></short>
+<short marks="3"><q>Differentiate between offline and real-time rendering.</q><p>Offline rendering can spend minutes or hours on one frame, so it reaches very high quality. It is used for films. Real-time rendering must produce each frame in milliseconds, about 16.7 ms at 60 fps, because the user interacts. It is used in games and VR.</p></short>
+<short marks="3"><q>State two benefits and two risks of AI-based interfaces.</q><p>Benefits: users can ask in normal language, and the interface can adapt to a person's needs. Risks: answers may be wrong but sound certain, and the system may collect private data. Designers should show sources, allow correction and ask before risky actions.</p></short>
+
+<long marks="10"><q>Choose a mobile wallet or banking app that you use. Do a design analysis using Nielsen's heuristics and suggest improvements.</q><plan><li>One line on users, context and main tasks.</li><li>Three or four strengths: what, heuristic, effect.</li><li>Three problems with severity from 0 to 4 and a fix.</li><li>End with one sentence on the general result and how you would test the changes.</li></plan>
+<p>(This is a sample. Use details from an app that you really know.)</p>
+<p><b>Users and context:</b> students and shopkeepers with low-cost phones, often in a hurry and with weak data. <b>Main tasks:</b> send money, pay bills, check balance.</p><p><b>Strengths:</b></p><ul><li>A final message with receipt number: <i>visibility of system status</i>. The user knows that the money was sent.</li><li>A list of recent contacts: <i>recognition rather than recall</i>. No number has to be remembered.</li><li>The app shows the receiver's name before asking for the PIN: <i>error prevention</i>. A wrong number is noticed.</li></ul>
+<table><thead><tr><th>Problem</th><th>Heuristic</th><th>Severity</th><th>Improvement</th></tr></thead><tbody><tr><td>After lost connection, no status is shown</td><td>1. Visibility of system status</td><td>4</td><td>Show "Pending" and block a second payment</td></tr><tr><td>Home screen is full of offers</td><td>8. Minimalist design</td><td>2</td><td>Main four actions on top, offers on another tab</td></tr><tr><td>"Error 1024" as a message</td><td>9. Recover from errors</td><td>3</td><td>"Your daily limit is reached. Try again tomorrow."</td></tr></tbody></table>
+<p>The app supports the main task well, but it fails exactly when something goes wrong, and with money that is the most sensitive moment. I would fix the pending state first. Then I would test a prototype with five users, turning off the network during a payment, and see if they understand what happened.</p></long>
+
+<card><q>Design analysis</q><a>Judging a design with evidence and named principles.</a></card>
+<card><q>Five steps of analysis</q><a>Users, tasks, principles, problems, improvements.</a></card>
+<card><q>Post-completion error</q><a>Forgetting a step that comes after the main goal is reached.</a></card>
+<card><q>Three Mile Island lesson</q><a>Show the real state of the system, not only the command that was sent.</a></card>
+<card><q>Severity scale</q><a>Nielsen's rating from 0 (no problem) to 4 (usability catastrophe).</a></card>
+<card><q>Offline rendering</q><a>Unlimited time for each frame, best quality. Used in films.</a></card>
+<card><q>Real-time rendering</q><a>Each frame in milliseconds. Used in games and VR.</a></card>
+<card><q>Toy Story (1995)</q><a>The first full-length film made completely with computer animation.</a></card>

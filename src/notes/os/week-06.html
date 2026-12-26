@@ -1,0 +1,156 @@
+<title>Synchronization and critical section</title>
+<bigidea>When two processes change the same data at the same time, the result can be wrong. Synchronization makes them take turns.</bigidea>
+<before>In week 3 you saw that threads and cooperating processes share memory. Sharing is fast, but this week you see how it can go wrong and how to make it safe.</before>
+<goals><li>show with an example how a race condition happens</li><li>define the critical section and its four parts</li><li>state the three requirements of a correct solution</li><li>write and explain Peterson's solution</li></goals>
+
+<topic title="Race condition: why we need synchronization" covers="Synchronization">
+<p class="lead">You and your brother use the same mobile wallet with Rs 1000 in it. At the same moment, someone sends you Rs 500 and your brother pays Rs 200. The right balance is Rs 1300. A careless program can give Rs 800.</p>
+<p>How? One line of code such as <code>balance = balance + 500</code> is not one step for the CPU. It is three: load the value into a register, change it, and store it back. The OS can switch between processes after any step.</p>
+<table class="cells"><thead><tr><th>Step</th><th>Deposit (+500)</th><th>Payment (-200)</th><th>Balance in memory</th></tr></thead><tbody>
+<tr><td>1</td><td class="a">loads 1000</td><td></td><td>1000</td></tr>
+<tr><td>2</td><td></td><td class="b">loads 1000</td><td>1000</td></tr>
+<tr><td>3</td><td class="a">adds: 1500</td><td></td><td>1000</td></tr>
+<tr><td>4</td><td></td><td class="b">subtracts: 800</td><td>1000</td></tr>
+<tr><td>5</td><td class="a">stores 1500</td><td></td><td>1500</td></tr>
+<tr><td>6</td><td></td><td class="b">stores 800</td><td class="x">800</td></tr></tbody></table>
+<p>Both processes started from the old value 1000. The second store wiped out the first, so the Rs 500 is lost. If the deposit stores last, the balance is 1500, which is also wrong.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 210" role="img" aria-label="Two processes load the same balance and both store a result, so one update is lost">
+<use href="#person" x="55" y="20" width="70" height="70"/><text x="90" y="110" text-anchor="middle" class="b">Deposit</text><text x="90" y="129" text-anchor="middle" class="sm">+500</text>
+<use href="#person" x="595" y="20" width="70" height="70"/><text x="630" y="110" text-anchor="middle" class="b">Payment</text><text x="630" y="129" text-anchor="middle" class="sm">-200</text>
+<use href="#database" x="316" y="66" width="88" height="88"/><text x="360" y="174" text-anchor="middle" class="b">Balance</text><text x="360" y="193" text-anchor="middle" class="sm">starts at 1000</text>
+<path class="line" d="M142 48L306 90M300.4 80.5L306 90L296.5 95.6"/>
+<text x="190" y="90" text-anchor="middle" class="sm">stores 1500</text>
+<path class="line bad" d="M578 48L414 90M423.5 95.6L414 90L419.6 80.5"/>
+<text x="530" y="90" text-anchor="middle" class="sm">stores 800</text>
+<text x="360" y="40" text-anchor="middle" class="b">Who stores last wins</text>
+</svg>
+<figcaption>The two processes race to the same data. The final value depends on timing, not on correct arithmetic.</figcaption></figure>
+<box type="exam"><p>A <b>race condition</b> is a situation in which several processes access and change the same data concurrently, and the result depends on the order in which the accesses happen. <b>Process synchronization</b> makes sure that only one process at a time changes the shared data.</p></box>
+<check><q>Two threads each run count = count + 1 once. count starts at 5. Which final values are possible?</q><a>7 if they take turns properly, or 6 if both load the value 5 before either one stores.</a></check>
+</topic>
+
+<topic title="The critical section" covers="Critical section">
+<p class="lead">Not all code is dangerous. Only the part that touches shared data is. We call that part the <b>critical section</b>.</p>
+<p>The rule is simple. When one process is in its critical section, no other process may be in its own critical section for the same data. The <b>critical-section problem</b> is to design rules that guarantee this.</p>
+<p>So each process is written in four parts:</p>
+<figure><ol class="flow"><li><b>Entry section</b><span>ask for permission, wait if needed</span></li><li><b>Critical section</b><span>use the shared data</span></li><li><b>Exit section</b><span>tell the others you are out</span></li><li><b>Remainder section</b><span>all other code</span></li></ol><figcaption>The general structure of a process. A process may repeat these four parts many times.</figcaption></figure>
+<box type="example"><p>A shop has one trial room. You check that it is free and lock the door (entry). You try the clothes (critical section). You open the door (exit). Then you continue shopping (remainder).</p></box>
+<p>The kernel itself has shared data too, such as the list of open files. In a <b>non-preemptive kernel</b>, a process in kernel mode cannot be stopped, so on one CPU its data is safe from races. In a <b>preemptive kernel</b> it can be stopped, so the kernel must protect its data. Preemptive kernels respond faster.</p>
+</topic>
+
+<topic title="Three requirements of a solution">
+<p class="lead">Suppose you write your own entry and exit code. How do you know it is correct? It must pass three tests.</p>
+<ol><li><b>Mutual exclusion:</b> if one process is in its critical section, no other process can be in its critical section.</li><li><b>Progress:</b> if nobody is inside and some processes want to enter, the choice is made among those that want to enter, and it cannot be delayed forever. A process in its remainder section must not block others.</li><li><b>Bounded waiting:</b> after a process asks to enter, there is a limit on how many times others can enter before it.</li></ol>
+<figure>
+<svg class="dia" viewBox="0 0 720 196" role="img" aria-label="Three small scenes with a trial room: only one inside, an empty room is given to someone who wants it, and nobody waits forever">
+<text x="120" y="24" text-anchor="middle" class="b">Mutual exclusion</text>
+<rect class="fill" x="70" y="40" width="100" height="90" rx="10"/>
+<use href="#person" x="88" y="52" width="64" height="64"/>
+<use href="#person" x="12" y="66" width="48" height="48"/>
+
+<text x="120" y="162" text-anchor="middle" class="sm">only one inside</text>
+<text x="120" y="182" text-anchor="middle" class="sm">the others wait</text>
+<text x="360" y="24" text-anchor="middle" class="b">Progress</text>
+<rect class="fill" x="310" y="40" width="100" height="90" rx="10"/><text x="360" y="90" text-anchor="middle" class="b">empty</text>
+<use href="#person" x="244" y="66" width="48" height="48"/>
+<path class="line" d="M296 92L330 108M326.3 97.7L330 108L319.7 111.7"/>
+<text x="360" y="162" text-anchor="middle" class="sm">the room is free, so</text>
+<text x="360" y="182" text-anchor="middle" class="sm">someone who wants it gets in</text>
+<text x="600" y="24" text-anchor="middle" class="b">Bounded waiting</text>
+<rect class="fill" x="550" y="40" width="100" height="90" rx="10"/>
+<use href="#person" x="568" y="52" width="64" height="64"/>
+<use href="#person" x="496" y="66" width="48" height="48"/>
+<use href="#clock" x="658" y="62" width="44" height="44"/>
+<text x="600" y="162" text-anchor="middle" class="sm">your turn comes after</text>
+<text x="600" y="182" text-anchor="middle" class="sm">a limited number of others</text>
+</svg>
+<figcaption>Mutual exclusion is about safety. Progress and bounded waiting make sure that the waiting ends.</figcaption></figure>
+<box type="trick"><p>The three requirements: <b>"My Phone's Busy"</b>. <b>M</b>utual exclusion, <b>P</b>rogress, <b>B</b>ounded waiting. While you are on a call, others must wait. That is the whole idea.</p></box>
+<box type="mistake"><p>Progress and bounded waiting are often mixed up. <b>Progress</b> asks: does <b>somebody</b> get in? <b>Bounded waiting</b> asks: does <b>every</b> waiting process get in after a limited number of turns?</p></box>
+<check><q>A solution always lets P1 enter before P2 whenever both want to. P1 returns again and again. Which requirement fails?</q><a>Bounded waiting. Somebody always enters, so there is progress, but P2 may wait forever.</a></check>
+</topic>
+
+<topic title="Two simple ideas that fail">
+<p class="lead">Before the correct solution, look at two attempts. Peterson's solution is these two ideas joined together.</p>
+<p>There are two processes, Pi and Pj. The code is for Pi.</p>
+<table><thead><tr><th></th><th>Idea 1: only a turn</th><th>Idea 2: only flags</th></tr></thead><tbody>
+<tr><th>Entry</th><td><code>while (turn != i) ;</code></td><td><code>flag[i] = true;</code><br><code>while (flag[j]) ;</code></td></tr>
+<tr><th>Exit</th><td><code>turn = j;</code></td><td><code>flag[i] = false;</code></td></tr>
+<tr><th>Mutual exclusion</th><td>Yes</td><td>Yes</td></tr>
+<tr><th>Progress</th><td>No. If it is Pj's turn but Pj does not want to enter, Pi is stuck</td><td>No. If both set their flags together, both wait forever</td></tr></tbody></table>
+<p>A line such as <code>while (condition) ;</code> means "check again and again until it becomes false". It keeps the CPU working while it waits. This is called <b>busy waiting</b>.</p>
+<p>Idea 1 forces the two processes to alternate strictly, like two people who must always speak in turn, even when one has nothing to say. Idea 2 knows who wants to enter, but it cannot decide between them. Each idea has exactly what the other one is missing.</p>
+</topic>
+
+<topic title="Peterson's solution">
+<p class="lead">Two polite people reach a narrow door. Each says "I want to go in, but you first." Whoever says it <b>last</b> has given the turn away, so the other goes first. Nobody is stuck.</p>
+<p>It works for <b>two</b> processes. They share two variables:</p>
+<ul><li><code>boolean flag[2]</code>: flag[i] is true when Pi <b>wants</b> to enter.</li><li><code>int turn</code>: whose <b>turn</b> it is if both want to enter.</li></ul>
+<pre><code>do {
+    flag[i] = true;             /* I want to enter */
+    turn = j;                   /* but you go first */
+    while (flag[j] &amp;&amp; turn == j)
+        ;                       /* wait */
+
+    /* critical section */
+
+    flag[i] = false;            /* I am out */
+
+    /* remainder section */
+} while (true);</code></pre>
+<p>Now trace the worst case, when both want to enter together:</p>
+<table class="cells"><thead><tr><th>Step</th><th>Action</th><th>flag[0], flag[1]</th><th>turn</th></tr></thead><tbody>
+<tr><td>1</td><td class="a">P0 sets flag[0] = true</td><td>T, F</td><td>0</td></tr>
+<tr><td>2</td><td class="b">P1 sets flag[1] = true</td><td>T, T</td><td>0</td></tr>
+<tr><td>3</td><td class="a">P0 sets turn = 1</td><td>T, T</td><td>1</td></tr>
+<tr><td>4</td><td class="b">P1 sets turn = 0</td><td>T, T</td><td>0</td></tr>
+<tr><td>5</td><td class="b">P1 tests: flag[0] is T and turn is 0, so it waits</td><td>T, T</td><td>0</td></tr>
+<tr><td>6</td><td class="a">P0 tests: turn is not 1, so it enters</td><td>T, T</td><td>0</td></tr>
+<tr><td>7</td><td class="a">P0 leaves and sets flag[0] = false</td><td>F, T</td><td>0</td></tr>
+<tr><td>8</td><td class="b">P1 tests: flag[0] is F, so it enters</td><td>F, T</td><td>0</td></tr></tbody></table>
+<p>P1 wrote turn last, so P1 waited.</p>
+<box type="exam"><p>Peterson's solution meets all three requirements. <b>Mutual exclusion:</b> turn cannot be 0 and 1 at once, so both cannot pass the while loop. <b>Progress:</b> a process waits only if the other wants to enter and has the turn. <b>Bounded waiting:</b> a process waits for at most one entry of the other.</p></box>
+<p>It has limits. It works for two processes only, and it uses busy waiting. Also, modern CPUs may change the order of memory operations, so the plain code is not guaranteed to work on them. Real systems use hardware support, which is the topic of week 7.</p>
+<check><q>In Peterson's solution, P0 wants to enter and flag[1] is false. Does P0 wait?</q><a>No. The loop condition needs flag[1] to be true, so P0 enters at once, whatever the value of turn.</a></check>
+</topic>
+
+<recap><li>A race condition: the result depends on the order in which processes access shared data.</li><li>The critical section is the code that uses shared data.</li><li>Structure: entry, critical, exit, remainder section.</li><li>Three requirements: mutual exclusion, progress, bounded waiting.</li><li>Peterson's solution uses flag[] (who wants to enter) and turn (who goes first).</li><li>The process that sets turn last is the one that waits.</li><li>Peterson works for two processes and uses busy waiting.</li></recap>
+
+<mcq><q>A situation where the result depends on the order in which processes access shared data is called a</q><a>race condition</a><a>deadlock</a><a>context switch</a><a>convoy effect</a><why>The processes race to the data, and the timing decides the result.</why></mcq>
+<mcq><q>In which section does a process request permission to use shared data?</q><a>Entry section</a><a>Critical section</a><a>Exit section</a><a>Remainder section</a><why>The entry section comes before the critical section and makes the process wait if needed.</why></mcq>
+<mcq><q>Which of these is not one of the three requirements of a critical-section solution?</q><a>Hold and wait</a><a>Mutual exclusion</a><a>Progress</a><a>Bounded waiting</a><why>Hold and wait is one of the conditions for a deadlock (week 8).</why></mcq>
+<mcq><q>In Peterson's solution, what does turn = j mean when Pi executes it?</q><a>Pi lets Pj go first if both want to enter</a><a>Pj has left its critical section</a><a>Pi enters its critical section now</a><a>Pj no longer wants to enter</a><why>Setting turn to the other process gives it priority. The flag shows who wants to enter.</why></mcq>
+<mcq><q>A solution uses only the variable turn, so P0 and P1 must alternate strictly. Which requirement does it break?</q><a>Progress</a><a>Mutual exclusion</a><a>Bounded waiting</a><a>Atomicity</a><why>If it is P1's turn but P1 is busy in its remainder section, P0 cannot enter an empty critical section.</why></mcq>
+<mcq><q>x = 10 is shared. One process runs x = x + 5 and another runs x = x - 3, without synchronization. Which final value is impossible?</q><a>10</a><a>12</a><a>15</a><a>7</a><why>Correct order gives 12. Lost updates give 15 or 7. Some store always happens, and none of them stores 10.</why></mcq>
+
+<short marks="3"><q>What is a race condition? Give an example.</q><p>A race condition happens when several processes access and change shared data at the same time and the result depends on the order of access. For example, the balance is 1000. One process adds 500 and another subtracts 200. If both load 1000 first, the final balance is 1500 or 800 instead of 1300.</p></short>
+<short marks="3"><q>Define the critical section and draw the general structure of a process.</q><p>The critical section is the part of the code in which a process accesses shared data. Only one process may be in it at a time. The general structure is: entry section (request to enter), critical section (use shared data), exit section (release), remainder section (other code).</p></short>
+<short marks="4"><q>Explain the three requirements of a solution to the critical-section problem.</q><p>Mutual exclusion: only one process can be in its critical section at a time. Progress: if no process is inside and some want to enter, one of them is selected without endless delay, and processes in the remainder section take no part. Bounded waiting: after a process requests entry, others can enter only a limited number of times before it.</p></short>
+<short marks="2"><q>What is busy waiting?</q><p>Busy waiting is when a process waits by checking a condition again and again in a loop. It wastes CPU time, because the process uses the CPU without doing useful work.</p></short>
+
+<long marks="10"><q>Explain the critical-section problem and its requirements. Write Peterson's solution and show that it satisfies all three requirements.</q><plan><li>Define race condition and critical section with a tiny example.</li><li>State the three requirements.</li><li>Name the shared variables of Peterson's solution and write the code.</li><li>Prove each requirement in one or two lines.</li><li>Mention its limits.</li></plan>
+<p>When cooperating processes change shared data concurrently, the result may depend on the order of access. This is a race condition. The code that accesses the shared data is the critical section. The critical-section problem is to design a protocol so that no two processes are in their critical sections at the same time.</p>
+<p><b>Requirements:</b> (1) mutual exclusion, (2) progress, (3) bounded waiting.</p>
+<p><b>Peterson's solution</b> is for two processes Pi and Pj. They share <code>boolean flag[2]</code>, which shows who wants to enter, and <code>int turn</code>, which shows whose turn it is.</p>
+<pre><code>do {
+    flag[i] = true;
+    turn = j;
+    while (flag[j] &amp;&amp; turn == j)
+        ;
+    /* critical section */
+    flag[i] = false;
+    /* remainder section */
+} while (true);</code></pre>
+<ul><li><b>Mutual exclusion:</b> both processes could be inside only if turn were i and j at the same time. That is impossible, so only one can pass the loop.</li><li><b>Progress:</b> Pi waits only while flag[j] is true and turn is j. If Pj does not want to enter, flag[j] is false and Pi enters. If both want to enter, turn lets exactly one in.</li><li><b>Bounded waiting:</b> when Pj leaves, it sets flag[j] to false. If it wants to enter again, it sets turn = i, so Pi goes first. Pi waits for at most one entry of Pj.</li></ul>
+<p><b>Limits:</b> it works only for two processes, uses busy waiting, and may fail on modern hardware that changes the order of memory operations.</p></long>
+
+<card><q>Race condition</q><a>The result depends on the order in which processes access shared data.</a></card>
+<card><q>Critical section</q><a>The part of the code that accesses shared data.</a></card>
+<card><q>Entry section</q><a>Code that requests permission to enter the critical section.</a></card>
+<card><q>Mutual exclusion</q><a>Only one process can be in its critical section at a time.</a></card>
+<card><q>Progress</q><a>If the critical section is free, someone who wants it gets in without endless delay.</a></card>
+<card><q>Bounded waiting</q><a>A limit on how many times others enter before a waiting process.</a></card>
+<card><q>flag[i] in Peterson's solution</q><a>True when process Pi wants to enter.</a></card>
+<card><q>turn in Peterson's solution</q><a>Shows who may go first when both want to enter.</a></card>
+<card><q>Busy waiting</q><a>Checking a condition again and again in a loop, which wastes CPU time.</a></card>

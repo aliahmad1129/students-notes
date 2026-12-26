@@ -1,0 +1,162 @@
+<title>A first look at parallel computers</title>
+<bigidea>When one worker cannot go faster, use more workers. Computers do this at every size: several pipelines in a core, several cores in a chip, and several computers in a network.</bigidea>
+<before>Week 5 showed how instructions overlap in one pipeline. Week 1 showed that heat stopped the growth of clock speed. This week gives the simple picture of all the parallel answers. Weeks 14, 16 and 17 go deeper.</before>
+<goals>
+<li>explain what a superscalar processor does</li>
+<li>classify computers with Flynn's taxonomy</li>
+<li>tell SMP, NUMA and clusters apart in one line each</li>
+<li>explain why multicore chips are used</li>
+<li>calculate relative performance, speedup and efficiency</li>
+</goals>
+
+<topic title="Superscalar: more than one per cycle" covers="Superscalar processors">
+<p class="lead">A bank opens a second counter. Now two customers can be served in the same minute, if they have separate work. A superscalar processor opens a second pipeline.</p>
+<p>A simple pipeline starts at most one instruction in each clock cycle. A <b>superscalar</b> processor has two or more pipelines, so it can start two or more <b>independent</b> instructions in the same cycle.</p>
+<figure>
+<table class="cells"><thead><tr><th>Instruction</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody>
+<tr><th>I1</th><td class="a">Fetch</td><td class="b">Decode</td><td class="c">Execute</td><td class="d">Write</td><td></td><td></td></tr>
+<tr><th>I2</th><td class="a">Fetch</td><td class="b">Decode</td><td class="c">Execute</td><td class="d">Write</td><td></td><td></td></tr>
+<tr><th>I3</th><td></td><td class="a">Fetch</td><td class="b">Decode</td><td class="c">Execute</td><td class="d">Write</td><td></td></tr>
+<tr><th>I4</th><td></td><td class="a">Fetch</td><td class="b">Decode</td><td class="c">Execute</td><td class="d">Write</td><td></td></tr>
+<tr><th>I5</th><td></td><td></td><td class="a">Fetch</td><td class="b">Decode</td><td class="c">Execute</td><td class="d">Write</td></tr>
+<tr><th>I6</th><td></td><td></td><td class="a">Fetch</td><td class="b">Decode</td><td class="c">Execute</td><td class="d">Write</td></tr></tbody></table>
+<figcaption>Two instructions start in every cycle. Six instructions finish in 6 cycles. A single 4-stage pipeline needs 4 + 5 = 9 cycles.</figcaption></figure>
+<p>Do not mix this with pipelining. Pipelining <b>overlaps</b> instructions in time, and still starts only one in each cycle. Superscalar <b>copies</b> the hardware, so several start together. A superscalar CPU uses both ideas, because each of its pipelines is also overlapped.</p>
+<p>This is the best case. If I2 needs the result of I1, they cannot go together. Week 14 explains how the hardware finds independent instructions.</p>
+<box type="exam"><p>A <b>superscalar processor</b> is one that uses multiple independent instruction pipelines, so that more than one instruction can be issued and executed in the same clock cycle.</p></box>
+<check><q>Does the programmer have to mark which instructions run together in a superscalar CPU?</q><a>No. The hardware checks the instructions while the program runs and decides.</a></check>
+</topic>
+
+<topic title="Flynn's taxonomy" covers="Parallel architectures">
+<p class="lead">To sort all computers into groups, Michael Flynn asked only two questions. How many instruction streams are there? How many data streams are there?</p>
+<p>A <b>stream</b> is a sequence of items that the processor works on. "Single" means one, and "multiple" means many. Two questions with two answers each give four groups.</p>
+<figure><div class="quad"><div><b>SISD: single instruction, single data</b><p>One processor works on one data stream. Example: an old single-core computer.</p></div><div><b>SIMD: single instruction, multiple data</b><p>One instruction works on many data items at once. Example: vector and array processors, and in a similar way GPUs.</p></div><div><b>MISD: multiple instruction, single data</b><p>Many processors do different things to the same data. Not used in commercial computers.</p></div><div><b>MIMD: multiple instruction, multiple data</b><p>Many processors run different programs on different data. Example: SMP, clusters, multicore.</p></div></div>
+<figcaption>Read the names in pairs: the first two letters are about instructions, the last two are about data.</figcaption></figure>
+<p>One real machine can fit in more than one class. A laptop with several cores is MIMD, because each core runs its own program. Each core also has vector instructions that add 4 or 8 numbers in one step, and that part is SIMD. In the exam, name the class of the part that the question describes.</p>
+<box type="example"><p>In a PT class, one teacher shouts "raise your hands" and 40 students do it. That is SIMD: one instruction, many data. In a study room, each student reads a different subject. That is MIMD.</p></box>
+<box type="trick"><p>The first two letters are the <b>orders</b>, the last two are the <b>material</b>. Ask "how many orders?" and then "how many materials?"</p></box>
+<check><q>Brightness is raised by the same amount for 1000 pixels with one instruction. Which class is this?</q><a>SIMD. One instruction is applied to many data items.</a></check>
+</topic>
+
+<topic title="Families of MIMD computers" covers="Parallel architectures">
+<p class="lead">Most parallel computers today are MIMD. The next question is how the processors share information: by one common notice board, or by sending messages to each other?</p>
+<figure><ul class="tree"><li><b>MIMD</b><ul><li><b>Shared memory</b> (tightly coupled)<ul><li>SMP: every processor reaches all memory in the same time</li><li>NUMA: near memory is faster than far memory</li></ul></li><li><b>Distributed memory</b> (loosely coupled)<ul><li>Cluster: whole computers joined by a network</li></ul></li></ul></li></ul>
+<figcaption>First ask whether memory is shared. This splits MIMD into two families.</figcaption></figure>
+<ul>
+<li><b>SMP (symmetric multiprocessor):</b> two or more similar processors share one main memory and one operating system. All of them can do the same work.</li>
+<li><b>NUMA (nonuniform memory access):</b> all processors can use all of memory, but each one reaches its own nearby part faster.</li>
+<li><b>Cluster:</b> a group of complete computers that work together as one. They talk by messages over a network.</li>
+</ul>
+<p>In shared memory, processors talk by reading and writing common variables. In distributed memory, they must send messages.</p>
+<check><q>Forty lab PCs work together over a network to solve one problem. Is this SMP or a cluster?</q><a>A cluster. Each PC has its own memory and they communicate over a network.</a></check>
+</topic>
+
+<topic title="Multicore: many processors on one chip" covers="Multi-cores">
+<p class="lead">Hiring one super-fast worker is very expensive, and he gets tired. Hiring four normal workers is cheaper. Chip designers made the same choice.</p>
+<p>A <b>core</b> is a complete processor: registers, ALU, control unit and usually its own first-level cache. A <b>multicore</b> chip puts two or more cores on one piece of silicon.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="A chip with four cores, each with its own L1 cache, sharing one L2 cache and connected to main memory">
+<rect class="fill" x="40" y="40" width="480" height="230" rx="10"/>
+<text x="280" y="28" text-anchor="middle" class="b">One chip</text>
+<rect class="c0" x="65" y="65" width="96" height="60" rx="10"/>
+<text x="113" y="100.5" text-anchor="middle" class="b ong">Core 1</text>
+<rect class="c0" x="176" y="65" width="96" height="60" rx="10"/>
+<text x="224" y="100.5" text-anchor="middle" class="b ong">Core 2</text>
+<rect class="c0" x="287" y="65" width="96" height="60" rx="10"/>
+<text x="335" y="100.5" text-anchor="middle" class="b ong">Core 3</text>
+<rect class="c0" x="398" y="65" width="96" height="60" rx="10"/>
+<text x="446" y="100.5" text-anchor="middle" class="b ong">Core 4</text>
+<rect class="c1" x="65" y="135" width="96" height="38" rx="7.6"/>
+<text x="113" y="159.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c1" x="176" y="135" width="96" height="38" rx="7.6"/>
+<text x="224" y="159.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c1" x="287" y="135" width="96" height="38" rx="7.6"/>
+<text x="335" y="159.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c1" x="398" y="135" width="96" height="38" rx="7.6"/>
+<text x="446" y="159.5" text-anchor="middle" class="b ong">L1</text>
+<rect class="c2" x="65" y="203" width="429" height="46" rx="9.2"/>
+<text x="279.5" y="231.5" text-anchor="middle" class="b ong">Shared cache</text>
+<path class="thin" d="M113 175L113 201"/>
+<path class="thin" d="M224 175L224 201"/>
+<path class="thin" d="M335 175L335 201"/>
+<path class="thin" d="M446 175L446 201"/>
+<use href="#ram" x="590" y="100" width="100" height="100"/>
+<text x="640" y="222" text-anchor="middle" class="b">Main memory</text>
+<path class="line" d="M526 150L582 150M573.3 157.2L582 150L573.3 142.8M534.7 142.8L526 150L534.7 157.2"/></svg>
+<figcaption>Each core has its own L1 cache. All cores share a larger cache and the main memory.</figcaption></figure>
+<p>Why did designers do this? Two reasons:</p>
+<ul>
+<li><b>Power:</b> a very high clock rate makes too much heat. Several slower cores give more total work for the same heat.</li>
+<li><b>Complexity:</b> making one core very complex uses many transistors but gives only a small gain.</li>
+</ul>
+<box type="mistake"><p>Four cores do not make every program four times faster. A program with only one thread uses only one core. The gain comes when there are many threads or many programs.</p></box>
+<check><q>A single-thread program runs on a 2-core chip and then on an 8-core chip with the same kind of core. How much faster is it?</q><a>About the same speed. One thread can use only one core at a time.</a></check>
+</topic>
+
+<topic title="Performance evaluation: the basic measures" covers="Performance evaluation">
+<p class="lead">Which is better, a car or a bus? For one passenger, the car arrives earlier. For moving 50 people, the bus wins. "Fast" has two meanings, and computers have the same problem.</p>
+<ul>
+<li><b>Response time</b> (execution time): the time from the start to the end of one task. A user cares about this.</li>
+<li><b>Throughput:</b> the amount of work finished in a given time. A data centre cares about this.</li>
+</ul>
+<p><b>Example.</b> One server needs 4 s for a job, so it finishes 0.25 jobs per second. Add a second equal server. Now 0.5 jobs finish per second, so the throughput is double. But each job still needs 4 s, so the response time of a single job is the same. It falls only if jobs were waiting in a queue.</p>
+<p>For one program, performance is the opposite of execution time: <b>Performance = 1 / execution time</b>. So "A is n times faster than B" means:</p>
+<p><b>n = time of B / time of A</b></p>
+<p><b>Example.</b> Computer A takes 10 s and computer B takes 15 s for the same program. n = 15 / 10 = 1.5, so A is 1.5 times faster.</p>
+<h3>For parallel computers</h3>
+<figure><ol class="flow"><li><b>Speedup</b><span>time on 1 processor / time on N processors</span></li><li><b>Efficiency</b><span>speedup / N</span></li></ol>
+<figcaption>Speedup tells how much faster. Efficiency tells how well each processor is used.</figcaption></figure>
+<p><b>Example.</b> A program takes 60 s on 1 core and 20 s on 4 cores. Speedup = 60 / 20 = <b>3</b>. Efficiency = 3 / 4 = 0.75 = <b>75%</b>. The missing 25% was lost in waiting, communication and parts that cannot run in parallel.</p>
+<p>Week 10 adds CPI, MIPS and benchmarks. Week 12 adds the CPU time equation and Amdahl's law.</p>
+<check><q>A job takes 100 s on 1 processor and 25 s on 5 processors. Find the speedup and efficiency.</q><a>Speedup = 100 / 25 = 4. Efficiency = 4 / 5 = 80%.</a></check>
+</topic>
+
+<recap>
+<li>A superscalar CPU has several pipelines and can start more than one independent instruction per cycle.</li>
+<li>Flynn: SISD, SIMD, MISD, MIMD. First pair is instructions, second pair is data.</li>
+<li>SMP shares memory with equal access time. NUMA shares memory with unequal access time. Clusters do not share memory.</li>
+<li>A core is a complete processor. Multicore puts several cores on one chip.</li>
+<li>Multicore came because of heat and because complex single cores give small gains.</li>
+<li>Response time is for one task. Throughput is for the total work.</li>
+<li>Speedup = T1 / TN. Efficiency = speedup / N.</li>
+</recap>
+
+<mcq><q>In Flynn's taxonomy, a cluster belongs to which class?</q><a>MIMD</a><a>SIMD</a><a>MISD</a><a>SISD</a><why>Each computer in a cluster runs its own instructions on its own data.</why></mcq>
+<mcq><q>Which class has no common commercial example?</q><a>MISD</a><a>SISD</a><a>SIMD</a><a>MIMD</a><why>Multiple instructions on one data stream is mostly a theoretical class.</why></mcq>
+<mcq><q>What is true for a superscalar processor?</q><a>It can start more than one instruction in a cycle</a><a>It works without a clock signal</a><a>It has a separate computer for each program</a><a>It executes only vector instructions</a><why>Several pipelines let independent instructions start together.</why></mcq>
+<mcq><q>In which system do all processors reach every memory location in the same time?</q><a>SMP</a><a>NUMA</a><a>Cluster</a><a>Loosely coupled system</a><why>Equal (uniform) memory access time is a property of an SMP.</why></mcq>
+<mcq><q>A program takes 80 s on one core and 16 s on 8 cores. What is the efficiency?</q><a>62.5%</a><a>50%</a><a>80%</a><a>12.5%</a><why>Speedup = 80 / 16 = 5. Efficiency = 5 / 8 = 0.625.</why></mcq>
+<mcq><q>A server now finishes 200 requests per second, not 150, but each request takes the same time. What has improved?</q><a>Throughput</a><a>Response time</a><a>Clock rate</a><a>Instruction length</a><why>Throughput is the amount of work done per unit of time.</why></mcq>
+
+<short marks="4"><q>Explain Flynn's taxonomy with one example of each class.</q><p>SISD: one instruction stream and one data stream, such as an old single-core computer. SIMD: one instruction works on many data items, such as a vector processor. MISD: many instruction streams on one data stream, not used commercially. MIMD: many instruction streams on many data streams, such as SMPs, clusters and multicore computers.</p></short>
+<short marks="2"><q>What is a superscalar processor?</q><p>It is a processor with two or more independent instruction pipelines. It can issue and execute more than one instruction in one clock cycle, if the instructions are independent.</p></short>
+<short marks="3"><q>Why did the industry move to multicore processors?</q><p>Raising the clock rate produced too much heat (the power wall). Making one core more complex used many transistors but gave little extra speed. Placing several simpler cores on one chip gives more total performance for the same power.</p></short>
+<short marks="2"><q>Differentiate between response time and throughput.</q><p>Response time is the total time to finish one task. Throughput is the number of tasks finished per unit of time. A second server improves throughput, but one single task may take the same time.</p></short>
+<short marks="3"><q>A task takes 120 s on one processor and 40 s on 4 processors. Calculate speedup and efficiency.</q><p>Speedup = 120 / 40 = 3. Efficiency = 3 / 4 = 0.75, or 75%. Some time is lost in communication and in parts that cannot run in parallel.</p></short>
+
+<long marks="10"><q>Classify parallel computer architectures. Use Flynn's taxonomy, then divide MIMD into shared memory and distributed memory systems.</q><plan>
+<li>Say the two questions behind Flynn's taxonomy.</li>
+<li>Give the four classes with one example each.</li>
+<li>Draw a tree for MIMD.</li>
+<li>Compare shared and distributed memory in a table.</li>
+<li>Say where multicore belongs.</li>
+</plan>
+<p>Flynn's taxonomy groups computers by the number of instruction streams and data streams. SISD is a normal uniprocessor. SIMD applies one instruction to many data items, as in vector processors. MISD has no common commercial use. MIMD has many processors that run different instructions on different data.</p>
+<p>MIMD computers are divided by the way processors communicate. In shared memory systems all processors use a common memory. In distributed memory systems each computer has its own memory and sends messages.</p>
+<table><thead><tr><th></th><th>Shared memory (SMP, NUMA)</th><th>Distributed memory (cluster)</th></tr></thead><tbody>
+<tr><th>Communication</th><td>Common variables in memory</td><td>Messages over a network</td></tr>
+<tr><th>Coupling</th><td>Tight</td><td>Loose</td></tr>
+<tr><th>Operating system</th><td>One for all processors</td><td>One on each computer</td></tr>
+<tr><th>Growth</th><td>Limited by the memory connection</td><td>Easy, add more computers</td></tr></tbody></table>
+<p>In an SMP the memory access time is the same for all processors. In NUMA it depends on where the data is. A multicore chip is an SMP on one piece of silicon, so it is also MIMD.</p>
+</long>
+
+<card><q>Superscalar</q><a>A processor with several pipelines that can start more than one instruction per cycle.</a></card>
+<card><q>SISD</q><a>One instruction stream, one data stream. A normal single processor.</a></card>
+<card><q>SIMD</q><a>One instruction applied to many data items, as in vector processors.</a></card>
+<card><q>MIMD</q><a>Many processors run different instructions on different data.</a></card>
+<card><q>SMP</q><a>Similar processors that share one memory with equal access time.</a></card>
+<card><q>NUMA</q><a>Shared memory where near memory is faster than far memory.</a></card>
+<card><q>Cluster</q><a>Whole computers connected by a network and working as one.</a></card>
+<card><q>Core</q><a>A complete processor inside a chip.</a></card>
+<card><q>Throughput</q><a>The amount of work finished per unit of time.</a></card>
+<card><q>Efficiency</q><a>Speedup divided by the number of processors.</a></card>

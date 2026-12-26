@@ -1,0 +1,100 @@
+<title>Basics of computer graphics</title>
+<bigidea>Every picture on your screen is a table of numbers. Computer graphics is the art of filling that table with the right numbers, many times each second.</bigidea>
+<before>The first half of the course asked how people use interfaces. Now you look behind the glass: how does the computer draw the interface, and everything else, on the screen?</before>
+<goals><li>define computer graphics and name its applications</li><li>draw the parts of a graphics system</li><li>calculate resolution, color depth and frame buffer size</li><li>convert a colour between RGB and CMY</li><li>compare raster and vector graphics</li></goals>
+
+<topic title="Fundamental concepts" covers="Fundamental concepts of computer graphics">
+<p class="lead">A cricket score is data. A chart of the score is a picture. Computer graphics turns the first into the second.</p>
+<p><b>Computer graphics</b> is the creation, storage and manipulation of images with a computer. Three fields are easy to confuse. Look at what goes in and what comes out:</p>
+<table><thead><tr><th>Field</th><th>In</th><th>Out</th><th>Example</th></tr></thead><tbody><tr><th>Computer graphics</th><td>Data or model</td><td>Image</td><td>A game scene</td></tr><tr><th>Image processing</th><td>Image</td><td>Better image</td><td>Remove blur from a photo</td></tr><tr><th>Computer vision</th><td>Image</td><td>Information</td><td>Read a car number plate</td></tr></tbody></table>
+<p>To make an image you need two things. <b>Modelling</b> describes the objects: their shape, position and material. <b>Rendering</b> turns that description into pixels. In <b>interactive graphics</b> the user can change the picture while it is shown, as in a game. In <b>passive graphics</b> the user only watches, as in a film.</p>
+<check><q>A phone unlocks when it recognises your face. Is that computer graphics?</q><a>No. An image goes in and information comes out, so it is computer vision.</a></check>
+</topic>
+
+<topic title="Applications of computer graphics" covers="Applications of computer graphics">
+<p class="lead">Unlock your phone, open a map, play a game: you have already used computer graphics three times.</p>
+<p>Hardly any field works without it. The main areas are:</p>
+<ul><li><b>User interfaces:</b> windows, icons and fonts.</li><li><b>CAD (Computer-Aided Design):</b> plans of buildings, cars and circuits.</li><li><b>Games and films:</b> characters, special effects, animation.</li><li><b>Visualization:</b> weather maps, charts, flow of air around a wing.</li><li><b>Medicine:</b> 3D views from CT and MRI scans.</li><li><b>Training and simulation:</b> flight and driving simulators.</li><li><b>Education and art:</b> moving diagrams, digital painting.</li></ul>
+<box type="trick"><p><b>"U Can Get Very Many Things Easily"</b>: User interfaces, CAD, Games, Visualization, Medicine, Training, Education.</p></box>
+</topic>
+
+<topic title="Graphics systems" covers="Graphics systems">
+<p class="lead">In a restaurant, the waiter takes the order, the kitchen cooks it, the plate waits on the counter, and someone brings it to your table. A graphics system has the same chain.</p>
+<figure><svg class="dia" viewBox="0 0 720 202" role="img" aria-label="Graphics system: CPU sends commands to GPU, GPU writes the frame buffer, video controller reads it and refreshes the display">
+<use href="#chip" x="18" y="34" width="76" height="76"/><use href="#chip" x="162" y="34" width="76" height="76"/><use href="#ram" x="306" y="34" width="76" height="76"/><use href="#gear" x="458" y="38" width="68" height="68"/><use href="#monitor" x="606" y="34" width="76" height="76"/>
+<path class="line" d="M106 72h44M142 64l8 8-8 8M250 72h44M286 64l8 8-8 8M394 72h50M436 64l8 8-8 8M540 72h54M586 64l8 8-8 8"/>
+<text x="56" y="138" text-anchor="middle" class="b">CPU</text><text x="56" y="160" text-anchor="middle" class="sm">runs the app</text><text x="200" y="138" text-anchor="middle" class="b">GPU</text><text x="200" y="160" text-anchor="middle" class="sm">draws pixels</text><text x="344" y="138" text-anchor="middle" class="b">Frame buffer</text><text x="344" y="160" text-anchor="middle" class="sm">stores the image</text><text x="492" y="138" text-anchor="middle" class="b">Video controller</text><text x="492" y="160" text-anchor="middle" class="sm">reads it again</text><text x="492" y="179" text-anchor="middle" class="sm">and again</text><text x="644" y="138" text-anchor="middle" class="b">Display</text><text x="644" y="160" text-anchor="middle" class="sm">lights the pixels</text></svg><figcaption>The path of a picture. The GPU writes into the frame buffer, and the video controller sends it to the screen, for example 60 times per second.</figcaption></figure>
+<ul><li>The <b>frame buffer</b> is memory that holds the colour of every pixel of one image.</li><li>The <b>GPU</b> has many small cores that do the same work on many pixels at once.</li><li>The <b>refresh rate</b> is how often the display is redrawn per second, in hertz (Hz).</li></ul>
+<p>Hearn's book also compares two kinds of display. A <b>raster scan</b> display paints the whole screen line by line from top to bottom, using the frame buffer. All modern screens work like this. A <b>random scan</b> (vector) display moved its beam only along the lines of the drawing. It gave very smooth lines, but it could not show realistic filled scenes, and it is history today.</p>
+<p>To hide the drawing work, most systems use <b>double buffering</b>. The GPU draws the next image in a back buffer while the screen shows the front buffer. When the image is ready, the two are swapped. Without this you would see half-finished pictures.</p>
+<check><q>Which part keeps the image while the display is being refreshed?</q><a>The frame buffer. The video controller reads it again for every refresh.</a></check>
+</topic>
+
+<topic title="Pixels, resolution and frame buffer size" covers="Pixels and resolution">
+<p class="lead">Stand close to a mosaic wall and you see small tiles. Step back and you see a picture. A screen is a mosaic made of light.</p>
+<p>A <b>pixel</b> (picture element) is the smallest dot of an image that the computer can control. <b>Resolution</b> is the number of pixels, written width x height. <b>Color depth</b> is the number of bits stored for each pixel. With n bits you get 2<sup>n</sup> colours.</p>
+<table><thead><tr><th>Bits per pixel</th><th>Number of colours</th><th>Name</th></tr></thead><tbody><tr><th>1</th><td>2</td><td>Black and white</td></tr><tr><th>8</th><td>256</td><td>Greyscale or color table</td></tr><tr><th>16</th><td>65,536</td><td>High color</td></tr><tr><th>24</th><td>16,777,216</td><td>True color (8 bits each for R, G, B)</td></tr></tbody></table>
+<p><b>Pixel density</b> (PPI, pixels per inch) tells how tightly the pixels are packed. A phone and a television can have the same resolution, but the phone looks sharper because it is smaller. <b>Aspect ratio</b> is width to height. For 1920 x 1080 it is 16:9.</p>
+<h3>Worked example: frame buffer size</h3>
+<figure><ol class="flow"><li><b>Pixels</b><span>1920 x 1080 = 2,073,600</span></li><li><b>Bits</b><span>x 24 = 49,766,400</span></li><li><b>Bytes</b><span>/ 8 = 6,220,800</span></li><li><b>Megabytes</b><span>about 6.22 MB (5.93 MiB)</span></li></ol><figcaption>One Full HD image in true color. Multiply by 60 frames per second and you get about 373 MB of data every second.</figcaption></figure>
+<box type="exam"><p><b>Frame buffer size (bytes) = width x height x bits per pixel / 8.</b> For 1024 x 768 with 24 bits: 1024 x 768 x 3 = 2,359,296 bytes = 2.25 MiB (divide by 1024 twice).</p></box>
+<box type="mistake"><p>Do not forget to divide by 8, because color depth is in bits and memory is in bytes. Also say which megabyte you use: 1,000,000 bytes (MB) or 1,048,576 bytes (MiB, called MB in many older books).</p></box>
+<check><q>How many bytes does a 640 x 480 image with 8 bits per pixel need?</q><a>640 x 480 x 8 / 8 = 307,200 bytes, which is exactly 300 KiB.</a></check>
+</topic>
+
+<topic title="Color models in graphics" covers="Color models">
+<p class="lead">In week 7 you chose colours by eye. Here you store and convert them as numbers.</p>
+<p>In graphics each of R, G and B is often written from 0 to 1. The three axes form the <b>RGB color cube</b>. Black is at the origin, and white is at the opposite corner.</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="RGB color cube with black at the origin and white at the opposite corner">
+<path class="thin" d="M210 220h200v-130H210zM290 170h200V40H290zM410 220l80-50M410 90l80-50M210 90l80-50"/><path class="line" d="M210 220h200M210 220V90M210 220l80-50"/>
+<circle class="solid" cx="210" cy="220" r="6"/><circle class="solid" cx="410" cy="220" r="6"/><circle class="solid" cx="210" cy="90" r="6"/><circle class="solid" cx="290" cy="170" r="6"/><circle class="solid" cx="410" cy="90" r="6"/><circle class="solid" cx="490" cy="170" r="6"/><circle class="solid" cx="290" cy="40" r="6"/><circle class="solid" cx="490" cy="40" r="6"/>
+<text x="196" y="225" text-anchor="end">Black (0,0,0)</text><text x="410" y="248" text-anchor="middle">Red (1,0,0)</text><text x="196" y="95" text-anchor="end">Green (0,1,0)</text><text x="302" y="160" class="sm">Blue (0,0,1)</text><text x="504" y="175">Magenta (1,0,1)</text><text x="276" y="38" text-anchor="end">Cyan (0,1,1)</text><text x="504" y="45">White (1,1,1)</text><path class="thin" d="M418 90h78"/><text x="504" y="95">Yellow (1,1,0)</text></svg><figcaption>Each corner is a pure colour. The straight line from black to white holds all the greys, where R = G = B.</figcaption></figure>
+<p>Ink takes light away, so <b>CMY</b> is the opposite of RGB:</p>
+<pre><code>C = 1 - R      M = 1 - G      Y = 1 - B
+
+RGB = (0.2, 0.4, 0.8)
+CMY = (0.8, 0.6, 0.2)</code></pre>
+<p>Printers then take out the common dark part as black: K is the smallest of C, M and Y, here 0.2. Other models exist for other jobs: <b>HSV</b> for choosing colours, and <b>YIQ</b> and <b>YCbCr</b> for television and video. These keep brightness apart from colour.</p>
+<check><q>What is CMY for pure red, RGB (1, 0, 0)?</q><a>(0, 1, 1). Magenta and yellow ink together look red.</a></check>
+</topic>
+
+<topic title="Raster and vector graphics" covers="Raster and vector graphics">
+<p class="lead">You can describe a circle in two ways. List every dot that belongs to it, or say, "circle, centre here, radius 5". The first is raster, the second is vector.</p>
+<figure><svg class="dia" viewBox="0 0 720 268" role="img" aria-label="A circle as raster pixels with stair steps, and as a smooth vector shape">
+<text x="134" y="24" text-anchor="middle" class="b">Raster</text><rect class="solid" x="106" y="44" width="56" height="14"/><rect class="solid" x="78" y="58" width="112" height="14"/><rect class="solid" x="64" y="72" width="140" height="14"/><rect class="solid" x="64" y="86" width="140" height="14"/><rect class="solid" x="50" y="100" width="168" height="14"/><rect class="solid" x="50" y="114" width="168" height="14"/><rect class="solid" x="50" y="128" width="168" height="14"/><rect class="solid" x="50" y="142" width="168" height="14"/><rect class="solid" x="64" y="156" width="140" height="14"/><rect class="solid" x="64" y="170" width="140" height="14"/><rect class="solid" x="78" y="184" width="112" height="14"/><rect class="solid" x="106" y="198" width="56" height="14"/><path class="thin" d="M50 44v168M50 44h168M64 44v168M50 58h168M78 44v168M50 72h168M92 44v168M50 86h168M106 44v168M50 100h168M120 44v168M50 114h168M134 44v168M50 128h168M148 44v168M50 142h168M162 44v168M50 156h168M176 44v168M50 170h168M190 44v168M50 184h168M204 44v168M50 198h168M218 44v168M50 212h168"/><text x="134" y="240" text-anchor="middle" class="sm">12 x 12 = 144 stored pixels</text><text x="134" y="259" text-anchor="middle" class="sm">stair steps when zoomed</text>
+<text x="540" y="24" text-anchor="middle" class="b">Vector</text><rect class="box" x="456" y="44" width="168" height="168"/><circle class="solid" cx="540" cy="128" r="78"/><text x="540" y="240" text-anchor="middle" class="sm">stores centre, radius and fill</text><text x="540" y="259" text-anchor="middle" class="sm">smooth at any size</text></svg><figcaption>The same circle zoomed in. The jagged edge on the left is called aliasing, or "jaggies".</figcaption></figure>
+<table><thead><tr><th></th><th>Raster (bitmap)</th><th>Vector</th></tr></thead><tbody><tr><th>Stores</th><td>Colour of each pixel</td><td>Shapes as formulas and points</td></tr><tr><th>When enlarged</th><td>Becomes blocky or blurred</td><td>Stays sharp</td></tr><tr><th>Best for</th><td>Photos, painting</td><td>Logos, icons, fonts, maps, CAD</td></tr><tr><th>File size</th><td>Grows with resolution</td><td>Grows with number of shapes</td></tr><tr><th>Formats</th><td>JPEG, PNG, GIF, BMP</td><td>SVG, EPS, AI</td></tr></tbody></table>
+<p>A normal screen shows only pixels, so a vector shape must be turned into pixels before you see it. This step is <b>rasterization</b> (scan conversion). <b>Anti-aliasing</b> makes the stairs look smooth by giving edge pixels a mixed colour.</p>
+<box type="example"><p>A shopkeeper takes the logo from his small visiting card, a JPEG, and prints it on a large banner. It looks blocky. With an SVG of the logo the banner would be sharp.</p></box>
+<check><q>Would you save a photo of your class as SVG?</q><a>No. A photo has different colours in almost every pixel, so raster (JPEG) is right. SVG is for simple shapes.</a></check>
+</topic>
+
+<recap><li>Graphics: data to image. Image processing: image to image. Vision: image to information.</li><li>Chain: CPU, GPU, frame buffer, video controller, display.</li><li>n bits per pixel give 2<sup>n</sup> colours. True color is 24 bits.</li><li>Frame buffer bytes = width x height x bits / 8.</li><li>CMY = 1 - RGB, with values from 0 to 1.</li><li>Raster stores pixels, vector stores shapes. Vector stays sharp when enlarged.</li><li>Rasterization turns shapes into pixels. Anti-aliasing smooths the edges.</li></recap>
+
+<mcq><q>How many colours can a pixel with 8 bits have?</q><a>256</a><a>8</a><a>64</a><a>65,536</a><why>2 to the power 8 is 256. 65,536 needs 16 bits.</why></mcq>
+<mcq><q>Which memory stores the colour of every pixel shown on the screen?</q><a>Frame buffer</a><a>Hard disk</a><a>Video controller</a><a>Color cube</a><why>The video controller only reads the frame buffer. It does not store the image.</why></mcq>
+<mcq><q>What is the frame buffer size for 800 x 600 at 16 bits per pixel?</q><a>960,000 bytes</a><a>7,680,000 bytes</a><a>480,000 bytes</a><a>1,440,000 bytes</a><why>800 x 600 = 480,000 pixels, and 16 bits are 2 bytes, so 960,000 bytes. 7,680,000 is the number of bits.</why></mcq>
+<mcq><q>Which file format is best for a logo that must be printed at many sizes?</q><a>SVG</a><a>JPEG</a><a>PNG</a><a>BMP</a><why>SVG is a vector format, so it stays sharp at every size. The others are raster.</why></mcq>
+<mcq><q>RGB (0, 1, 0) in the CMY model is</q><a>(1, 0, 1)</a><a>(0, 1, 0)</a><a>(1, 1, 0)</a><a>(0, 0, 1)</a><why>C = 1 - 0 = 1, M = 1 - 1 = 0, Y = 1 - 0 = 1.</why></mcq>
+<mcq><q>The process of turning a vector shape into pixels is called</q><a>rasterization</a><a>modelling</a><a>anti-aliasing</a><a>refreshing</a><why>Anti-aliasing only smooths the edges during or after this step.</why></mcq>
+
+<short marks="3"><q>Calculate the frame buffer size for 1280 x 1024 at 24 bits per pixel. Give the answer in bytes and MiB.</q><p>Pixels = 1280 x 1024 = 1,310,720. Bytes = 1,310,720 x 24 / 8 = 3,932,160 bytes. In MiB: 3,932,160 / 1,048,576 = 3.75 MiB.</p></short>
+<short marks="4"><q>Compare raster and vector graphics.</q><p>Raster graphics store a colour for each pixel. They suit photos, but become blocky when enlarged, and file size grows with resolution. Vector graphics store shapes as points and formulas. They suit logos, fonts and maps, and stay sharp at any size. Raster formats: JPEG, PNG. Vector formats: SVG, EPS.</p></short>
+<short marks="3"><q>Differentiate between raster scan and random scan displays.</q><p>A raster scan display refreshes the whole screen line by line from a frame buffer, so it can show filled, realistic images. A random scan display draws only the lines of the picture by moving the beam directly between points. Its lines are smooth, but it is not suitable for realistic scenes.</p></short>
+<short marks="3"><q>Differentiate between computer graphics, image processing and computer vision.</q><p>Computer graphics creates images from data or models. Image processing takes an image and gives an improved or changed image. Computer vision takes an image and gives information about it, such as the name of an object.</p></short>
+<short marks="2"><q>What is aliasing, and how is it reduced?</q><p>Aliasing is the jagged, stair-like edge that appears when smooth shapes are shown with a limited number of pixels. Anti-aliasing reduces it by giving edge pixels a colour between the shape and the background.</p></short>
+
+<long marks="10"><q>Draw and explain the parts of a raster graphics system. Then calculate the memory for a 1920 x 1080 true color image and the data read per second at 60 Hz.</q><plan><li>Draw five boxes: CPU, GPU, frame buffer, video controller, display.</li><li>Explain each in one or two lines.</li><li>Define resolution, color depth and refresh rate.</li><li>Calculate step by step with units.</li></plan>
+<ol class="flow"><li><b>CPU</b><span>runs the application</span></li><li><b>GPU</b><span>computes the pixels</span></li><li><b>Frame buffer</b><span>stores the image</span></li><li><b>Video controller</b><span>reads and sends it</span></li><li><b>Display</b><span>shows the pixels</span></li></ol>
+<p><b>CPU:</b> runs the program and sends drawing commands and data. <b>GPU:</b> a processor with many small cores that transforms shapes and computes pixel colours in parallel. <b>Frame buffer:</b> memory with one entry for each pixel. <b>Video controller:</b> reads the frame buffer again and again and sends the values to the display. <b>Display:</b> a grid of pixels, refreshed line by line.</p><p><b>Terms:</b> resolution is width x height in pixels. Color depth is the number of bits per pixel. Refresh rate is the number of times per second that the screen is redrawn.</p><p><b>Calculation:</b></p><ul><li>Pixels = 1920 x 1080 = 2,073,600</li><li>True color = 24 bits = 3 bytes per pixel</li><li>Size = 2,073,600 x 3 = 6,220,800 bytes, about 6.22 MB (5.93 MiB)</li><li>At 60 Hz = 6,220,800 x 60 = 373,248,000 bytes per second, about 373 MB per second</li></ul><p>This large data flow is the reason why a graphics system has special, fast memory and a separate processor.</p></long>
+
+<card><q>Computer graphics</q><a>Creating, storing and manipulating images with a computer.</a></card>
+<card><q>Pixel</q><a>The smallest dot of an image that can be controlled.</a></card>
+<card><q>Resolution</q><a>The number of pixels, written width x height.</a></card>
+<card><q>Color depth</q><a>Bits per pixel. n bits give 2<sup>n</sup> colours.</a></card>
+<card><q>Frame buffer</q><a>Memory that stores the colour of every pixel of an image.</a></card>
+<card><q>Frame buffer size</q><a>Width x height x bits per pixel / 8 bytes.</a></card>
+<card><q>Refresh rate</q><a>How many times per second the display is redrawn, in Hz.</a></card>
+<card><q>Raster vs vector</q><a>Stored pixels, versus stored shapes.</a></card>
+<card><q>Rasterization</q><a>Turning shapes into pixels. Also called scan conversion.</a></card>
+<card><q>Anti-aliasing</q><a>Smoothing jagged edges with in-between colours.</a></card>

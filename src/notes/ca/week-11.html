@@ -1,0 +1,197 @@
+<title>RISC and CISC</title>
+<bigidea>CISC gives the CPU many powerful instructions, so programs are short. RISC gives it a few simple instructions, so each one runs very fast. This week you see why both ideas exist and what each one costs.</bigidea>
+<before>In week 4 you saw fixed and variable instruction lengths. In week 8 you met x86, a CISC design. In week 10 you used T = instructions × CPI / clock rate. That formula explains this whole week.</before>
+<goals>
+<li>explain why CISC computers were built</li>
+<li>say what studies of real programs showed</li>
+<li>list the main features of a RISC machine</li>
+<li>explain register windows</li>
+<li>compare RISC and CISC with a calculation</li>
+</goals>
+
+<topic title="Why CISC came first" covers="RISC vs CISC">
+<p class="lead">In the 1970s memory was expensive and slow, and compilers were weak. One idea looked natural: let one instruction do more work.</p>
+<p>Programmers write in high-level languages, but the CPU understands only simple steps. The distance between them is called the <b>semantic gap</b>. Designers tried to close it with rich instruction sets: many instructions, many addressing modes, and even instructions that look like high-level statements.</p>
+<p>This style is called <b>CISC</b> (complex instruction set computer). It had three hopes:</p>
+<ul>
+<li>make the compiler easier to write</li>
+<li>make programs smaller, to save memory</li>
+<li>make programs faster, because fewer instructions are fetched</li>
+</ul>
+<p>These hopes came only partly true. Compilers found it hard to use the complex instructions. Programs were not much smaller. And the complex control unit made even simple instructions slower.</p>
+<box type="exam"><p><b>CISC</b> is a processor design with a large number of instructions, many addressing modes, variable-length formats and complex instructions that may take many clock cycles and can work directly on memory operands.</p></box>
+</topic>
+
+<topic title="What real programs do" covers="RISC vs CISC">
+<p class="lead">A shop had 300 kinds of tools, but the workers used the same 20 every day. Researchers found the same thing when they measured real programs.</p>
+<figure><ol class="layers"><li><b>Operations</b><span>Simple assignments, which just move data, are the most common. IF and loops come next.</span></li><li><b>Operands</b><span>Most are single local variables, not big arrays.</span></li><li><b>Procedure calls</b><span>Not the most frequent, but they take the most time.</span></li></ol>
+<figcaption>What measurements of high-level programs showed. Each result points to a design choice.</figcaption></figure>
+<p>Each result led to a design decision:</p>
+<ul>
+<li>Variables are used all the time, so give the CPU <b>many registers</b>, or let the compiler use registers very well.</li>
+<li>Branches and calls are common, so design the <b>pipeline</b> carefully.</li>
+<li>Complex instructions are rare, so use a <b>simple, reduced instruction set</b>.</li>
+</ul>
+<check><q>Why did the study suggest many registers?</q><a>Most operands are local variables that are used again and again. In registers they are reached much faster than in memory.</a></check>
+</topic>
+
+<topic title="The features of RISC" covers="RISC vs CISC">
+<p class="lead">A cook with a few sharp knives works faster than a cook with a drawer full of special machines. RISC keeps only the tools that are used all the time and makes them fast.</p>
+<p><b>RISC</b> (reduced instruction set computer) has four key features:</p>
+<ul>
+<li><b>One instruction per cycle.</b> Simple instructions can run at a rate of one per clock cycle in a pipeline.</li>
+<li><b>Register-to-register operations.</b> Arithmetic works only on registers. Only LOAD and STORE touch memory. This is called a <b>load/store architecture</b>.</li>
+<li><b>Simple addressing modes.</b> Mostly register and displacement.</li>
+<li><b>Simple instruction formats.</b> A fixed length, usually 32 bits, with the opcode always in the same place. Decoding is quick.</li>
+</ul>
+<box type="exam"><p><b>RISC</b> is a processor design with a limited and simple instruction set. Its features are one instruction per cycle, register-to-register operations with separate LOAD and STORE, few and simple addressing modes, and simple fixed-length instruction formats.</p></box>
+<p>Simple instructions also allow a <b>hardwired control unit</b>, which is faster than a microprogrammed one. Week 15 explains both.</p>
+<box type="trick"><p><b>"RISC is FORM"</b>: <b>F</b>ixed length, <b>O</b>ne per cycle, <b>R</b>egister to register, <b>M</b>odes are few.</p></box>
+<box type="mistake"><p>"Reduced" does not only mean fewer instructions. It means each instruction is <b>simpler</b>. Some RISC machines today have hundreds of instructions, but each one is still a small, regular step.</p></box>
+<check><q>Can a RISC machine add a memory word directly to a register, with one instruction?</q><a>No. It must first LOAD the word into a register and then ADD the two registers.</a></check>
+</topic>
+
+<topic title="One job, two styles" covers="RISC vs CISC">
+<p class="lead">Ask both machines to do <code>C = A × B</code>, where all three are in memory.</p>
+<pre><code>CISC                      RISC
+MULT C, A, B              LOAD  R1, A
+                          LOAD  R2, B
+                          MULT  R3, R1, R2
+                          STORE C, R3</code></pre>
+<p>CISC needs one long instruction that takes many cycles. RISC needs four short ones, and each takes about one cycle. Which program is faster? Use the time formula with both clocks at 2 GHz:</p>
+<figure><svg class="dia" viewBox="0 0 720 250" role="img" aria-label="CISC runs 1 million instructions at CPI 5 in 2.5 milliseconds. RISC runs 1.4 million at CPI 1.2 in 0.84 milliseconds">
+<text x="95" y="40" text-anchor="middle" class="b">CISC</text>
+<text x="95" y="62" text-anchor="middle" class="sm">few, slow steps</text>
+<rect class="c1" x="190" y="20" width="130" height="54" rx="10"/>
+<text x="255" y="42" text-anchor="middle" class="b ong">1.0 M</text>
+<text x="255" y="63" text-anchor="middle" class="sm ong">instructions</text>
+<text x="340" y="52" text-anchor="middle" class="b">×</text>
+<rect class="c1" x="360" y="20" width="90" height="54" rx="10"/>
+<text x="405" y="42" text-anchor="middle" class="b ong">5</text>
+<text x="405" y="63" text-anchor="middle" class="sm ong">CPI</text>
+<text x="470" y="52" text-anchor="middle" class="b">=</text>
+<rect class="c4" x="490" y="20" width="200" height="54" rx="10"/>
+<text x="590" y="42" text-anchor="middle" class="b ong">5.0 M cycles</text>
+<text x="590" y="63" text-anchor="middle" class="sm ong">2.5 ms</text>
+<text x="95" y="140" text-anchor="middle" class="b">RISC</text>
+<text x="95" y="162" text-anchor="middle" class="sm">many, quick steps</text>
+<rect class="c0" x="190" y="120" width="130" height="54" rx="10"/>
+<text x="255" y="142" text-anchor="middle" class="b ong">1.4 M</text>
+<text x="255" y="163" text-anchor="middle" class="sm ong">instructions</text>
+<text x="340" y="152" text-anchor="middle" class="b">×</text>
+<rect class="c0" x="360" y="120" width="90" height="54" rx="10"/>
+<text x="405" y="142" text-anchor="middle" class="b ong">1.2</text>
+<text x="405" y="163" text-anchor="middle" class="sm ong">CPI</text>
+<text x="470" y="152" text-anchor="middle" class="b">=</text>
+<rect class="c2" x="490" y="120" width="200" height="54" rx="10"/>
+<text x="590" y="142" text-anchor="middle" class="b ong">1.68 M cycles</text>
+<text x="590" y="163" text-anchor="middle" class="sm ong">0.84 ms</text>
+<text x="360" y="220" text-anchor="middle" class="sm">M means million. Clock rate is 2 GHz in both.</text></svg>
+<figcaption>RISC executes 40% more instructions, but its CPI is much lower. It finishes about 3 times earlier in this example.</figcaption></figure>
+<p>Speedup = 2.5 / 0.84 = <b>2.98</b>. The numbers are only an example, but they show the main point. CISC tries to lower the <b>instruction count</b>. RISC tries to lower the <b>CPI</b> and the cycle time.</p>
+<check><q>In this example, how high could the RISC instruction count go before both machines take the same time?</q><a>5.0 million cycles / 1.2 = about 4.17 million instructions, which is more than 4 times the CISC count.</a></check>
+</topic>
+
+<topic title="Using many registers: register windows" covers="RISC vs CISC">
+<p class="lead">Every procedure call normally saves registers to memory and passes parameters. This is slow. The hardware can avoid it with a clever trick.</p>
+<p>A <b>large register file</b> is divided into small groups called <b>windows</b>. Each procedure gets its own window. On a call, the CPU does not save anything. It only moves to the next window.</p>
+<p>Neighbouring windows <b>overlap</b>. The "temporary" registers of the caller are the same physical registers as the "parameter" registers of the called procedure. So parameters are passed without moving any data.</p>
+<figure><svg class="dia" viewBox="0 0 720 230" role="img" aria-label="Two overlapping register windows: the temporary registers of procedure A are the parameter registers of procedure B">
+<text x="10" y="72" class="b">Procedure A</text>
+<rect class="c0" x="150" y="45" width="130" height="44" rx="8.8"/>
+<text x="215" y="72.5" text-anchor="middle" class="b ong">Parameters</text>
+<rect class="c2" x="284" y="45" width="130" height="44" rx="8.8"/>
+<text x="349" y="72.5" text-anchor="middle" class="b ong">Local</text>
+<rect class="c1" x="418" y="45" width="130" height="44" rx="8.8"/>
+<text x="483" y="72.5" text-anchor="middle" class="b ong">Temporary</text>
+<text x="10" y="172" class="b">Procedure B</text>
+<rect class="c1" x="418" y="145" width="130" height="44" rx="8.8"/>
+<text x="483" y="172.5" text-anchor="middle" class="b ong">Parameters</text>
+<rect class="c2" x="552" y="145" width="80" height="44" rx="8.8"/>
+<text x="592" y="172.5" text-anchor="middle" class="b ong">Local</text>
+<rect class="c0" x="636" y="145" width="74" height="44" rx="8.8"/>
+<text x="673" y="172.5" text-anchor="middle" class="b ong">Temp.</text>
+<path class="line" d="M483 93L483 141M475.8 132.3L483 141L490.2 132.3M490.2 101.7L483 93L475.8 101.7"/>
+<text x="500" y="122" class="sm">same registers</text>
+<text x="284" y="172" text-anchor="middle" class="sm">A calls B: move the window</text></svg>
+<figcaption>When A calls B, the window slides. What A put in its temporary registers appears as the parameters of B.</figcaption></figure>
+<p>A few <b>global registers</b> are visible to all procedures. The Berkeley RISC had 8 windows. Each window added 16 new registers, and there were 10 globals: 10 + 8 × 16 = <b>138 registers</b>.</p>
+<p>If calls go deeper than the number of windows, the oldest window is saved in memory.</p>
+<p>The other method is <b>compiler-based</b> and needs only a small number of registers, such as 32. The compiler first gives every variable its own imaginary register. Then it finds variables that are never needed at the same time, and lets them share one real register. This is done with <b>graph colouring</b>: variables are points, a line joins two variables that are alive together, and joined points must get different colours. Each colour is a real register. Variables that get no colour stay in memory.</p>
+<table><thead><tr><th></th><th>Large register file</th><th>Compiler-based</th></tr></thead><tbody>
+<tr><th>Work done by</th><td>Hardware (windows)</td><td>Software (graph colouring)</td></tr>
+<tr><th>Registers</th><td>Many, over 100</td><td>Few, often 32</td></tr>
+<tr><th>Fast part</th><td>Procedure calls</td><td>Any code the compiler can analyse well</td></tr></tbody></table>
+<box type="example"><p>At a relay race, the first runner holds out the baton exactly where the next runner's hand is. Nobody puts it on the ground. The overlapping registers are that shared place.</p></box>
+</topic>
+
+<topic title="Comparison, and what happened later" covers="RISC vs CISC">
+<p class="lead">Do not learn this table as single words. For each row ask: does it make the instruction simple or powerful?</p>
+<table><thead><tr><th></th><th>CISC</th><th>RISC</th></tr></thead><tbody>
+<tr><th>Instructions</th><td>Many, some complex</td><td>Few types, all simple</td></tr>
+<tr><th>Instruction length</th><td>Variable</td><td>Fixed</td></tr>
+<tr><th>Addressing modes</th><td>Many</td><td>Few</td></tr>
+<tr><th>Memory access</th><td>Many instructions can use memory</td><td>Only LOAD and STORE</td></tr>
+<tr><th>Cycles per instruction</th><td>Several</td><td>About one</td></tr>
+<tr><th>Registers</th><td>Fewer</td><td>Many</td></tr>
+<tr><th>Control unit</th><td>Mostly microprogrammed</td><td>Mostly hardwired</td></tr>
+<tr><th>Program size</th><td>Smaller</td><td>Larger</td></tr>
+<tr><th>Hard work is done by</th><td>Hardware</td><td>Compiler</td></tr>
+<tr><th>Examples</th><td>VAX, Intel x86</td><td>MIPS, SPARC, ARM, RISC-V</td></tr></tbody></table>
+<p>Today the two styles have come closer. Modern x86 processors take CISC instructions and translate them inside into simple, RISC-like <b>micro-operations</b>. RISC processors have added more instructions. So the old debate is no longer about who wins, but the ideas are still in the exam and in every new chip.</p>
+<check><q>A processor has fixed 32-bit instructions and only LOAD and STORE use memory. RISC or CISC?</q><a>RISC. Both are typical RISC features.</a></check>
+</topic>
+
+<recap>
+<li>CISC tried to close the semantic gap with many powerful instructions.</li>
+<li>Real programs mostly use simple assignments, local variables and procedure calls.</li>
+<li>RISC: one instruction per cycle, register-to-register, few addressing modes, fixed simple formats.</li>
+<li>CISC lowers the instruction count. RISC lowers the CPI and the cycle time.</li>
+<li>Register windows overlap, so parameters are passed without memory.</li>
+<li>RISC moves the work from hardware to the compiler.</li>
+<li>Modern x86 chips translate CISC instructions into RISC-like micro-operations.</li>
+</recap>
+
+<mcq><q>Which instructions can access memory in a RISC machine?</q><a>Only LOAD and STORE</a><a>All arithmetic instructions</a><a>Only branch instructions</a><a>Any instruction with an address</a><why>RISC uses a load/store architecture. Arithmetic works on registers only.</why></mcq>
+<mcq><q>Which is a feature of CISC?</q><a>Variable-length instructions</a><a>One instruction per cycle</a><a>Register-to-register arithmetic only</a><a>Very few addressing modes</a><why>The other three are RISC features.</why></mcq>
+<mcq><q>What is the semantic gap?</q><a>The difference between high-level language operations and machine operations</a><a>The time between two instructions in a pipeline</a><a>The speed difference between CPU and memory</a><a>The unused bits in a fixed-length instruction</a><why>CISC designers tried to close this gap with powerful instructions.</why></mcq>
+<mcq><q>How are parameters passed with overlapping register windows?</q><a>The caller's temporary registers are the callee's parameter registers</a><a>The parameters are pushed onto a stack in memory</a><a>The global registers are copied into the cache</a><a>The compiler writes them into each instruction</a><why>The two names refer to the same physical registers, so no data is moved.</why></mcq>
+<mcq><q>Program P has 2 million instructions with CPI 4 on a CISC, and 3 million with CPI 1 on a RISC. Both clocks are equal. How much faster is the RISC?</q><a>2.67 times</a><a>1.5 times</a><a>4 times</a><a>6 times</a><why>CISC needs 8 million cycles and RISC needs 3 million. 8 / 3 = 2.67.</why></mcq>
+<mcq><q>How do modern x86 processors execute CISC instructions?</q><a>They translate them into simple micro-operations</a><a>They run them directly without decoding</a><a>They skip the complex ones</a><a>They send them to the compiler again</a><why>The front end changes x86 instructions into RISC-like internal operations.</why></mcq>
+
+<short marks="5"><q>Give five differences between RISC and CISC.</q><p>(1) RISC has simple instructions, CISC has many complex ones. (2) RISC uses a fixed length, CISC a variable length. (3) In RISC only LOAD and STORE use memory, in CISC many instructions can. (4) RISC needs about one cycle per instruction, CISC needs several. (5) RISC uses hardwired control and many registers, while CISC mostly uses microprogrammed control and fewer registers.</p></short>
+<short marks="3"><q>Explain the main characteristics of RISC machines.</q><p>One instruction per machine cycle. Register-to-register operations with separate LOAD and STORE for memory. Simple addressing modes. Simple, fixed-length instruction formats. These make decoding easy and pipelining efficient.</p></short>
+<short marks="3"><q>What are register windows? Why are they used?</q><p>The register file is divided into small groups, and each procedure uses one group, called a window. Neighbouring windows overlap, so the temporary registers of the caller are the parameter registers of the called procedure. This makes calls fast, because registers are not saved to memory and parameters are not copied.</p></short>
+<short marks="3"><q>Why did CISC designs not give all the expected benefits?</q><p>Compilers could not easily use the complex instructions. Programs were not much shorter, because simple instructions were used most of the time. The complex control unit also needed a longer cycle, which slowed down the simple instructions.</p></short>
+
+<long marks="10"><q>Compare RISC and CISC architectures. Which one gives better performance? Support your answer with the CPU time equation.</q><plan>
+<li>Define both in two lines each.</li>
+<li>Say why each one was developed.</li>
+<li>Compare in a table with at least six rows.</li>
+<li>Write T = IC × CPI × cycle time and solve a small example.</li>
+<li>End with a balanced view of modern processors.</li>
+</plan>
+<p>CISC uses many powerful, variable-length instructions, and some of them work directly on memory. It was designed when memory was expensive, to make programs short. RISC uses simple, fixed-length instructions that work on registers. It came from studies showing that programs mostly use simple operations.</p>
+<table><thead><tr><th></th><th>CISC</th><th>RISC</th></tr></thead><tbody>
+<tr><th>Instruction set</th><td>Large, complex</td><td>Simple, regular</td></tr>
+<tr><th>Length</th><td>Variable</td><td>Fixed</td></tr>
+<tr><th>Addressing modes</th><td>Many</td><td>Few</td></tr>
+<tr><th>Memory operands</th><td>In many instructions</td><td>Only LOAD and STORE</td></tr>
+<tr><th>CPI</th><td>High</td><td>About 1</td></tr>
+<tr><th>Control</th><td>Mostly microprogrammed</td><td>Mostly hardwired</td></tr>
+<tr><th>Pipelining</th><td>Difficult</td><td>Easy</td></tr></tbody></table>
+<p>CPU time = instruction count × CPI × cycle time. CISC lowers the instruction count but raises the CPI. RISC does the opposite.</p>
+<p>Example at 2 GHz: a CISC program has 1.0 million instructions with CPI 5, so T = 5.0 million cycles = 2.5 ms. The RISC version has 1.4 million instructions with CPI 1.2, so T = 1.68 million cycles = 0.84 ms. Here RISC is about 3 times faster.</p>
+<p>The result depends on the program and on the chip. Modern x86 processors keep CISC instructions outside for compatibility but translate them into RISC-like micro-operations inside. So today both ideas are used together.</p>
+</long>
+
+<card><q>CISC</q><a>Complex instruction set computer: many powerful, variable-length instructions.</a></card>
+<card><q>RISC</q><a>Reduced instruction set computer: simple, fixed-length instructions that run about one per cycle.</a></card>
+<card><q>Semantic gap</q><a>The difference between high-level operations and machine operations.</a></card>
+<card><q>Load/store architecture</q><a>Only LOAD and STORE access memory. Arithmetic uses registers.</a></card>
+<card><q>Register window</q><a>A group of registers given to one procedure.</a></card>
+<card><q>Overlapping windows</q><a>The caller's temporary registers are the callee's parameter registers.</a></card>
+<card><q>Global registers</q><a>Registers that all procedures can see.</a></card>
+<card><q>Micro-operation</q><a>A simple internal step into which a complex instruction is translated.</a></card>
+<card><q>RISC examples</q><a>MIPS, SPARC, ARM, RISC-V.</a></card>
+<card><q>CISC examples</q><a>VAX, Intel x86.</a></card>

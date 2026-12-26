@@ -1,0 +1,153 @@
+<title>Browsers, active pages and JavaScript</title>
+<bigidea>A browser is not only a viewer. It fetches files, builds a tree from the HTML, draws it and runs JavaScript that can change the tree while you watch.</bigidea>
+<before>Until now you studied the server side. In weeks 5 and 6 you wrote HTML and CSS. This week you see what the browser does with them, and how a script makes a page react.</before>
+<goals><li>name the main parts of a browser and their jobs</li><li>list the steps from HTML text to pixels</li><li>explain what makes a page active</li><li>write simple JavaScript with functions, arrays and objects</li><li>change a page through the DOM when an event happens</li></goals>
+
+<topic title="Inside a web browser" covers="Web browser architecture and processes">
+<p class="lead">A restaurant has a waiter, a kitchen, a store room and a manager. You see only the waiter. A browser also has several workers behind the window you see.</p>
+<figure><svg class="dia" viewBox="0 0 720 304" role="img" aria-label="User interface at the top, browser engine and rendering engine below, then networking, JavaScript engine and graphics, with storage at the side">
+<rect class="c0" x="20" y="10" width="490" height="52" rx="10"/><text x="265" y="32" text-anchor="middle" class="b ong">User interface</text><text x="265" y="52" text-anchor="middle" class="ong">address bar, tabs, back button</text><path class="line" d="M265 66V90M257 82l8 8 8-8"/>
+<rect class="fill" x="20" y="94" width="490" height="52" rx="10"/><text x="265" y="116" text-anchor="middle" class="b">Browser engine</text><text x="265" y="136" text-anchor="middle" class="sm">connects the interface to the rendering engine</text><path class="line" d="M265 150V174M257 166l8 8 8-8"/>
+<rect class="solid" x="20" y="178" width="490" height="52" rx="10"/><text x="265" y="200" text-anchor="middle" class="b onsolid">Rendering engine</text><text x="265" y="220" text-anchor="middle" class="onsolid">turns HTML and CSS into a picture</text>
+<path class="line" d="M95 234V250M265 234V250M435 234V250"/>
+<rect class="c2" x="20" y="254" width="150" height="42" rx="10"/><text x="95" y="280" text-anchor="middle" class="b ong">Networking</text><rect class="c1" x="180" y="254" width="170" height="42" rx="10"/><text x="265" y="280" text-anchor="middle" class="b ong">JavaScript engine</text><rect class="c3" x="360" y="254" width="150" height="42" rx="10"/><text x="435" y="280" text-anchor="middle" class="b ong">Graphics</text>
+<use href="#database" x="582" y="96" width="84" height="84"/><text x="624" y="198" text-anchor="middle" class="b">Storage</text><text x="624" y="218" text-anchor="middle" class="sm">cache, cookies,</text><text x="624" y="236" text-anchor="middle" class="sm">localStorage</text><path class="line" d="M516 128L574 128M566.0 136.0L574.0 128.0L566.0 120.0M524.0 120.0L516.0 128.0L524.0 136.0"/></svg><figcaption>The main parts of a browser. The rendering engine is in the centre, and it uses the three parts below it.</figcaption></figure>
+<ul><li><b>Networking</b> resolves names, opens connections and sends HTTP requests.</li><li>The <b>rendering engine</b> reads HTML and CSS and draws the page. Chrome uses Blink, Safari uses WebKit and Firefox uses Gecko.</li><li>The <b>JavaScript engine</b> runs scripts. Chrome's engine is V8.</li><li><b>Storage</b> keeps the cache, cookies and localStorage.</li></ul>
+<p>Shklar and Rosen describe the same work by task: request generation, response processing, networking, content interpretation, caching, state maintenance (cookies) and authentication. You can use these names too.</p>
+<p>Modern browsers run as <b>several processes</b>. There is one main process, and usually separate processes for pages. If one page crashes, the others stay alive. A page process also runs in a <b>sandbox</b>, a closed area that keeps it away from your files.</p>
+<check><q>Which part of the browser decides whether to send a cookie, and which part draws a table?</q><a>Cookies belong to the storage and networking side (state maintenance). The rendering engine draws the table.</a></check>
+</topic>
+
+<topic title="From HTML text to pixels">
+<p class="lead">To build a house, you first make a plan, then choose colours, then measure, then paint. The browser works in the same order.</p>
+<figure><ol class="flow"><li><b>1. DOM</b><span>HTML becomes a tree of nodes</span></li><li><b>2. CSSOM</b><span>CSS becomes a tree of rules</span></li><li><b>3. Render tree</b><span>visible nodes with their styles</span></li><li><b>4. Layout</b><span>size and place of each box</span></li><li><b>5. Paint</b><span>pixels on the screen</span></li></ol><figcaption>The rendering steps. If a script changes the DOM later, some of these steps run again.</figcaption></figure>
+<p>An element with <code>display: none</code> is in the DOM but not in the render tree, so it takes no space. When a size changes, the browser must do layout again. This is called <b>reflow</b>. When only a colour changes, it only paints again.</p>
+<p>A normal <code>&lt;script src="..."&gt;</code> stops the building of the DOM until the script is loaded and run. That is why scripts are placed at the end of the body or marked with <b>defer</b>. Then they run after the HTML has been read.</p>
+<box type="trick"><p><b>D</b>OM, <b>C</b>SSOM, <b>R</b>ender tree, <b>L</b>ayout, <b>P</b>aint: "<b>D</b>ad <b>C</b>ooks <b>R</b>ice <b>L</b>ike a <b>P</b>rofessional".</p></box>
+<check><q>A script changes the width of a picture. Which steps are repeated?</q><a>Layout, because sizes and places change, and then paint.</a></check>
+</topic>
+
+<topic title="Active browser pages" covers="Active browser pages">
+<p class="lead">A printed form cannot tell you that you forgot your roll number. An active page can, before you send it.</p>
+<p>A page is <b>active</b> when it contains code that runs <b>in the browser</b>. Do not mix this with dynamic pages, which are built by code on the server.</p>
+<table><thead><tr><th></th><th>Static page</th><th>Dynamic page</th><th>Active page</th></tr></thead><tbody>
+<tr><th>Code runs</th><td>nowhere</td><td>on the server</td><td>in the browser</td></tr>
+<tr><th>Page is made</th><td>before the request</td><td>at request time</td><td>changes after it arrives</td></tr>
+<tr><th>Example</th><td>a notice</td><td>your marks from a database</td><td>a form that checks itself</td></tr></tbody></table>
+<p>Several technologies have been used for this. <b>Java applets</b>, <b>ActiveX controls</b> and <b>Flash</b> needed a plug-in and caused many security problems. They are no longer supported in modern browsers. <b>JavaScript</b> is built into every browser and has won.</p>
+<p>Code from a strange site is a risk, so the browser limits it. A script cannot read files on your disk. Under the <b>same-origin policy</b>, it also cannot read data from a site with a different origin. An origin is the scheme, host and port together.</p>
+<box type="mistake"><p>Java and JavaScript are two different languages. The names are similar only for marketing reasons. The standard for JavaScript is called <b>ECMAScript</b>.</p></box>
+</topic>
+
+<topic title="JavaScript basics" covers="JavaScript">
+<p class="lead">HTML is the body, CSS is the clothes and JavaScript is the behaviour. It is what makes the page answer when you click.</p>
+<pre><code>const pass = 50;                 // cannot be assigned again
+let marks = [72, 45, 88];        // array
+let student = { name: "Sana", sem: 5 };   // object
+
+function average(list) {
+  let sum = 0;
+  for (const m of list) {
+    sum = sum + m;
+  }
+  return sum / list.length;
+}
+
+console.log(average(marks));              // 68.333...
+console.log(marks.filter(m =&gt; m &gt;= pass)); // [72, 88]
+console.log(student.name + " is in " + student.sem); // Sana is in 5</code></pre>
+<p>Read it slowly. <code>average</code> goes through the array, adds the marks and divides by their number: (72 + 45 + 88) / 3 = 68.33. <code>m =&gt; m &gt;= pass</code> is a short function, called an <b>arrow function</b>. <code>filter</code> keeps only the values for which it is true.</p>
+<p>JavaScript is <b>dynamically typed</b>. A variable has no fixed type. Its basic types include number, string, boolean, undefined, null and object. This freedom has some traps:</p>
+<table><thead><tr><th>Expression</th><th>Result</th><th>Why</th></tr></thead><tbody>
+<tr><th>"5" + 2</th><td>"52"</td><td>+ with a string joins text</td></tr>
+<tr><th>"5" * 2</th><td>10</td><td>* turns the text into a number</td></tr>
+<tr><th>5 == "5"</th><td>true</td><td>== converts types first</td></tr>
+<tr><th>5 === "5"</th><td>false</td><td>=== compares type and value</td></tr></tbody></table>
+<p>Use <code>===</code> in your code. Use <code>const</code> when the name will not change, and <code>let</code> when it will. The older <code>var</code> ignores blocks, so it is best avoided.</p>
+<box type="exam"><p><b>JavaScript</b> is a lightweight, interpreted (or just-in-time compiled), dynamically typed scripting language. It runs in the browser, where it can read and change the page through the DOM and react to events. It is standardised as ECMAScript.</p></box>
+<check><q>A text box contains 7. What does <code>box.value + 1</code> give, and how do you get 8?</q><a>It gives "71", because box.value is a string. Use Number(box.value) + 1.</a></check>
+</topic>
+
+<topic title="The DOM: the page as a tree">
+<p class="lead">A script cannot change HTML text on the server. It changes the living tree that the browser built from that text.</p>
+<p>The <b>DOM</b> (Document Object Model) is a standard interface that shows a document as a tree of objects. Any change to the tree is shown on the screen at once.</p>
+<figure><svg class="dia" viewBox="0 0 720 262" role="img" aria-label="DOM tree with document, html, head and body, title, h1 and ul, and two li nodes">
+<path class="thin" d="M360 40V56M360 90V104M190 104H530M190 104V114M530 104V114M190 148V172M530 148V160M430 160H610M430 160V172M610 160V172M610 206V216M560 216H660M560 216V226M660 216V226"/>
+<rect class="solid" x="300" y="6" width="120" height="34" rx="10"/><text x="360" y="28" text-anchor="middle" class="b onsolid">document</text><rect class="fill" x="300" y="56" width="120" height="34" rx="10"/><text x="360" y="78" text-anchor="middle" class="b">html</text><rect class="fill" x="130" y="114" width="120" height="34" rx="10"/><text x="190" y="136" text-anchor="middle" class="b">head</text><rect class="fill" x="470" y="114" width="120" height="34" rx="10"/><text x="530" y="136" text-anchor="middle" class="b">body</text><rect class="c0" x="130" y="172" width="120" height="34" rx="10"/><text x="190" y="194" text-anchor="middle" class="b ong">title</text><rect class="c0" x="370" y="172" width="120" height="34" rx="10"/><text x="430" y="194" text-anchor="middle" class="b ong">h1</text><rect class="c1" x="550" y="172" width="120" height="34" rx="10"/><text x="610" y="194" text-anchor="middle" class="b ong">ul id="list"</text><rect class="c0" x="520" y="226" width="80" height="34" rx="10"/><text x="560" y="248" text-anchor="middle" class="b ong">li</text><rect class="c0" x="620" y="226" width="80" height="34" rx="10"/><text x="660" y="248" text-anchor="middle" class="b ong">li</text></svg><figcaption>The DOM tree of a small page. The ul is the parent of the two li nodes, and the li nodes are siblings.</figcaption></figure>
+<pre><code>const list = document.getElementById("list");
+const item = document.createElement("li");
+item.textContent = "New student";
+list.appendChild(item);          // a new li appears on the page
+
+document.querySelector("h1").style.color = "green";</code></pre>
+<p><code>getElementById</code> finds one element by its id. <code>querySelector</code> finds the first element that matches a CSS selector. <code>textContent</code> changes the text safely. <code>innerHTML</code> reads its value as HTML, so never give it text from a user.</p>
+</topic>
+
+<topic title="Events">
+<p class="lead">A doorbell does nothing until someone presses it. A script also waits for something to happen. That something is an event.</p>
+<p>An <b>event</b> is an action such as a click, a key press or the end of loading. An <b>event handler</b> is the function that runs when it happens.</p>
+<pre><code>&lt;form id="f"&gt;
+  &lt;input id="roll" name="roll"&gt; &lt;button&gt;Send&lt;/button&gt;
+  &lt;p id="msg"&gt;&lt;/p&gt;
+&lt;/form&gt;
+&lt;script&gt;
+const form = document.getElementById("f");
+form.addEventListener("submit", function (event) {
+  const roll = document.getElementById("roll").value;
+  if (roll.trim() === "") {
+    event.preventDefault();      // stop the sending
+    document.getElementById("msg").textContent = "Enter roll no";
+  }
+});
+&lt;/script&gt;</code></pre>
+<p>Common events are <code>click</code>, <code>submit</code>, <code>input</code>, <code>change</code>, <code>keydown</code>, <code>mouseover</code> and <code>load</code>. After an event happens on an element, it also moves up to the parents. This is called <b>bubbling</b>. So one handler on a list can serve all its items.</p>
+<box type="example"><p>On a ride-booking or food page, the total changes the moment you press the plus button. No new page is loaded. A click event ran a function, and the function changed one text node in the DOM.</p></box>
+<check><q>Why does the example call preventDefault()?</q><a>The normal action of submit is to send the form. The call stops this action, so the empty form is not sent.</a></check>
+</topic>
+
+<recap><li>A browser has a user interface, browser engine, rendering engine, networking, JavaScript engine, graphics and storage.</li><li>Rendering: DOM, CSSOM, render tree, layout, paint.</li><li>Dynamic pages use server code. Active pages use browser code.</li><li>The same-origin policy keeps a script away from the data of other sites.</li><li>JavaScript is dynamically typed. Use === to compare type and value.</li><li>The DOM is the page as a tree of objects that scripts can change.</li><li>An event handler is a function that runs when an event happens.</li></recap>
+
+<mcq><q>Which part of a browser turns HTML and CSS into a picture on the screen?</q><a>Rendering engine</a><a>JavaScript engine</a><a>Networking part</a><a>Browser storage</a><why>It builds the DOM and the render tree, does layout and paints.</why></mcq>
+<mcq><q>What is the correct order of the rendering steps?</q><a>DOM, render tree, layout, paint</a><a>Layout, DOM, paint, render tree</a><a>Paint, layout, render tree, DOM</a><a>DOM, paint, render tree, layout</a><why>Sizes can be calculated only after the tree is ready, and painting needs the sizes.</why></mcq>
+<mcq><q>Where does the code of an active page run?</q><a>In the browser</a><a>In the DNS server</a><a>In the database</a><a>In the web server</a><why>Active pages have client-side code. Server-side code makes dynamic pages.</why></mcq>
+<mcq><q>What is the value of "3" + 4 in JavaScript?</q><a>"34"</a><a>7</a><a>"7"</a><a>an error</a><why>When one side of + is a string, JavaScript joins the two as text.</why></mcq>
+<mcq><q>Which line adds a node to the page?</q><a>list.appendChild(item)</a><a>document.getElementById("list")</a><a>item.textContent = "Hi"</a><a>document.createElement("li")</a><why>createElement only makes the node in memory. appendChild puts it into the tree.</why></mcq>
+<mcq><q>A script from https://a.example tries to read a page of https://b.example. What normally stops it?</q><a>The same-origin policy</a><a>The rendering engine</a><a>The HttpOnly attribute</a><a>The document root</a><why>The hosts are different, so the origins are different and the browser blocks the reading.</why></mcq>
+
+<short marks="4"><q>Name four main components of a web browser and the job of each.</q><p>The user interface has the address bar, tabs and buttons. The rendering engine turns HTML and CSS into a picture. The networking part sends HTTP requests and receives responses. The JavaScript engine runs scripts. Browsers also have storage for the cache and cookies.</p></short>
+<short marks="3"><q>Differentiate between a dynamic page and an active page.</q><p>A dynamic page is built by a program on the server when the request arrives, for example with PHP. An active page has code, usually JavaScript, that runs in the browser after the page arrives. A page can be both at the same time.</p></short>
+<short marks="2"><q>What is the difference between == and === in JavaScript?</q><p>The operator == converts the two values to one type before it compares them, so 5 == "5" is true. The operator === compares type and value without conversion, so 5 === "5" is false.</p></short>
+<short marks="3"><q>What is the DOM? Write one line that changes the text of an element with id="msg".</q><p>The Document Object Model shows an HTML or XML document as a tree of objects that a script can read and change. The browser shows the change at once. Example line:</p>
+<pre><code>document.getElementById("msg").textContent = "Saved";</code></pre></short>
+<short marks="4"><q>Write a JavaScript function that returns the largest number in an array.</q><p>Start with the first value, then compare it with each other value and keep the larger one.</p>
+<pre><code>function largest(list) {
+  let max = list[0];
+  for (const n of list) {
+    if (n &gt; max) {
+      max = n;
+    }
+  }
+  return max;
+}
+console.log(largest([4, 19, 7]));   // 19</code></pre></short>
+
+<long marks="10"><q>Explain the architecture of a web browser and the steps by which it shows a page. How does JavaScript change the page after it is loaded?</q><plan><li>Draw or list the components with their jobs.</li><li>Give the steps: fetch, DOM, CSSOM, render tree, layout, paint.</li><li>Explain the DOM and events.</li><li>Give a short code example and say which steps run again.</li></plan>
+<p>A browser is a client program that fetches web resources and shows them. Its main components are the user interface, the browser engine, the rendering engine, networking, the JavaScript engine, graphics and storage for cache and cookies. The browser engine passes the user's actions to the rendering engine.</p><p><b>Steps to show a page:</b></p><ol><li>Networking resolves the name and gets the HTML by HTTP.</li><li>The rendering engine reads the HTML and builds the DOM tree.</li><li>It reads the CSS and builds the CSSOM.</li><li>It joins both into the render tree, which has only visible nodes.</li><li>Layout calculates the size and place of each box.</li><li>Paint draws the pixels.</li></ol><p><b>JavaScript</b> works on the DOM. It waits for events such as a click, and a handler function then changes nodes:</p>
+<pre><code>const btn = document.getElementById("more");
+btn.addEventListener("click", function () {
+  const p = document.createElement("p");
+  p.textContent = "Here are more details.";
+  document.body.appendChild(p);
+});</code></pre>
+<p>The new paragraph needs space, so the browser does layout and paint again. No request is sent to the server. For safety, the script runs in a sandbox and follows the same-origin policy.</p></long>
+
+<card><q>Rendering engine</q><a>The browser part that turns HTML and CSS into a picture.</a></card>
+<card><q>Render tree</q><a>The visible DOM nodes together with their styles.</a></card>
+<card><q>Reflow</q><a>Doing layout again because a size or place changed.</a></card>
+<card><q>Active page</q><a>A page with code that runs in the browser.</a></card>
+<card><q>Same-origin policy</q><a>A script may read data only from the same scheme, host and port.</a></card>
+<card><q>DOM</q><a>Document Object Model: the document as a tree of objects.</a></card>
+<card><q>Event handler</q><a>A function that runs when an event such as a click happens.</a></card>
+<card><q>preventDefault()</q><a>Stops the normal action of an event, such as sending a form.</a></card>
+<card><q>Bubbling</q><a>An event moves from the element up to its parents.</a></card>
+<card><q>ECMAScript</q><a>The official standard for JavaScript.</a></card>

@@ -1,0 +1,195 @@
+<title>SMP, clusters and cache coherence</title>
+<bigidea>Many processors can share one memory, or many computers can share one job. Sharing memory is simple for the programmer, but then every cache must agree on the same value.</bigidea>
+<before>In week 6 you met SMP, NUMA and clusters in one line each. This week goes deeper: how each one is built, which one to choose, and how the MESI protocol keeps caches correct.</before>
+<goals>
+<li>list the characteristics and advantages of an SMP</li>
+<li>explain the benefits of a cluster</li>
+<li>compare SMP and clusters</li>
+<li>calculate the average memory time in a NUMA system</li>
+<li>explain the cache coherence problem and trace MESI</li>
+</goals>
+
+<topic title="Symmetric multiprocessors (SMP)" covers="Multiprocessor systems">
+<p class="lead">In a family shop, three brothers can all do every job, and they share one cash box and one stock room. An SMP is like this. The processors are equal and share everything.</p>
+<p>A computer is an <b>SMP</b> if it has these features:</p>
+<ul>
+<li>two or more similar processors</li>
+<li>all share the same main memory and I/O, through a bus or another connection</li>
+<li>memory access time is about the same for each processor (<b>UMA</b>, uniform memory access)</li>
+<li>all processors can do the same functions, which is why it is called symmetric</li>
+<li>one operating system controls the whole system and shares out the work</li>
+</ul>
+<figure><svg class="dia" viewBox="0 0 720 280" role="img" aria-label="Three processors, each with its own cache, share one bus with main memory and I/O">
+<use href="#chip" x="50" y="10" width="70" height="70"/>
+<use href="#chip" x="200" y="10" width="70" height="70"/>
+<use href="#chip" x="350" y="10" width="70" height="70"/>
+<rect class="c1" x="40" y="90" width="90" height="36" rx="7.2"/>
+<text x="85" y="113.5" text-anchor="middle" class="b ong">Cache</text>
+<rect class="c1" x="190" y="90" width="90" height="36" rx="7.2"/>
+<text x="235" y="113.5" text-anchor="middle" class="b ong">Cache</text>
+<rect class="c1" x="340" y="90" width="90" height="36" rx="7.2"/>
+<text x="385" y="113.5" text-anchor="middle" class="b ong">Cache</text>
+<text x="575" y="50" text-anchor="middle" class="b">Each processor</text>
+<text x="575" y="72" text-anchor="middle" class="sm">has its own cache</text>
+<rect class="solid" x="30" y="172" width="660" height="34" rx="6.8"/>
+<text x="360" y="194.5" text-anchor="middle" class="b onsolid">Shared bus</text>
+<path class="line" d="M85 130L85 166M77.8 157.3L85 166L92.2 157.3M92.2 138.7L85 130L77.8 138.7"/>
+<path class="line" d="M235 130L235 166M227.8 157.3L235 166L242.2 157.3M242.2 138.7L235 130L227.8 138.7"/>
+<path class="line" d="M385 130L385 166M377.8 157.3L385 166L392.2 157.3M392.2 138.7L385 130L377.8 138.7"/>
+<rect class="c0" x="110" y="238" width="200" height="36" rx="7.2"/>
+<text x="210" y="261.5" text-anchor="middle" class="b ong">Main memory</text>
+<rect class="c0" x="410" y="238" width="200" height="36" rx="7.2"/>
+<text x="510" y="261.5" text-anchor="middle" class="b ong">I/O modules</text>
+<path class="thin" d="M210 208L210 236"/>
+<path class="thin" d="M510 208L510 236"/></svg>
+<figcaption>All processors use the same bus and the same memory. The private caches reduce the traffic on the bus.</figcaption></figure>
+<p><b>Advantages:</b> more performance when work can be divided, <b>availability</b> (if one processor fails, the others continue), and <b>incremental growth</b> (add another processor).</p>
+<p><b>Limit:</b> the shared bus becomes a bottleneck. After a few tens of processors, adding more gives little gain.</p>
+<box type="exam"><p>A <b>symmetric multiprocessor (SMP)</b> is a stand-alone computer with two or more similar processors that share the same main memory and I/O, have about the same memory access time, can perform the same functions, and are controlled by one integrated operating system.</p></box>
+<check><q>What does "symmetric" mean in SMP?</q><a>All processors are equal. Any of them can do any job, including operating system work.</a></check>
+</topic>
+
+<topic title="Clusters" covers="SMP vs clusters">
+<p class="lead">One shop cannot serve the whole city, so the owner opens branches. Each branch has its own staff and stock, but customers see one company.</p>
+<p>A <b>cluster</b> is a group of connected, <b>whole computers</b> that work together as one computing resource. Each computer is called a <b>node</b> and can also run alone. The nodes talk by messages over a fast network.</p>
+<p>Clusters have four main benefits:</p>
+<ul>
+<li><b>Absolute scalability:</b> a cluster can be much larger than any single machine.</li>
+<li><b>Incremental scalability:</b> start small and add nodes when needed.</li>
+<li><b>High availability:</b> if one node fails, the others take over.</li>
+<li><b>Better price for performance:</b> it uses ordinary, cheaper computers.</li>
+</ul>
+<box type="trick"><p>Four benefits: <b>"A.I. helps price"</b>. <b>A</b>bsolute scalability, <b>I</b>ncremental scalability, <b>H</b>igh availability, <b>P</b>rice/performance.</p></box>
+<p>In a <b>passive standby</b> cluster, a second server only waits and takes over after a failure. In an <b>active secondary</b> cluster, the second server also does useful work. Moving the work to the healthy node is called <b>failover</b>. Moving it back after the repair is <b>failback</b>.</p>
+<box type="example"><p>When exam results come out, many students open the website at the same time. A cluster can share the requests among several servers. If one stops, the page still opens, only a little slower.</p></box>
+<check><q>Which cluster benefit do you use when you add two more servers before the admission season?</q><a>Incremental scalability.</a></check>
+</topic>
+
+<topic title="SMP or cluster?" covers="SMP vs clusters">
+<p class="lead">Both use many processors. The difference is what they share.</p>
+<table><thead><tr><th></th><th>SMP</th><th>Cluster</th></tr></thead><tbody>
+<tr><th>What is shared</th><td>Memory, I/O and one OS</td><td>Only the network and the work</td></tr>
+<tr><th>Communication</th><td>Through shared memory, very fast</td><td>Messages over a network, slower</td></tr>
+<tr><th>Operating system</th><td>One</td><td>One copy on each node</td></tr>
+<tr><th>Management</th><td>Easier, close to a single computer</td><td>Harder, many computers</td></tr>
+<tr><th>Space and power</th><td>Less</td><td>More</td></tr>
+<tr><th>Growth</th><td>Limited by the bus</td><td>Very large</td></tr>
+<tr><th>Availability</th><td>Good, but memory or OS failure stops all</td><td>Very good</td></tr></tbody></table>
+<p><b>In short:</b> an SMP is easier to manage and to program. A cluster grows further and survives failures better. Large data centres are clusters, and each node inside is usually an SMP.</p>
+<box type="mistake"><p>More processors are not always better. If the parts of a program must exchange data all the time, a cluster can be slower than a small SMP, because network messages take much longer than memory accesses.</p></box>
+<check><q>A company needs a system that never stops, even when a whole machine burns. SMP or cluster?</q><a>A cluster, with nodes that can take over the work. An SMP is one machine.</a></check>
+</topic>
+
+<topic title="NUMA" covers="Multiprocessor systems">
+<p class="lead">In your own room you find a book in seconds. A book in your cousin's house is also available, but it takes longer.</p>
+<p><b>NUMA</b> (nonuniform memory access) lies between SMP and clusters. The system has several nodes. Each node has processors and its own part of memory. But all the memory forms <b>one address space</b>, so any processor can use any location. Local memory is fast, and remote memory is slower.</p>
+<p>If the hardware also keeps the caches consistent, the system is called <b>CC-NUMA</b> (cache-coherent NUMA).</p>
+<figure><svg class="dia" viewBox="0 0 720 230" role="img" aria-label="Two NUMA nodes, each with a processor and local memory, joined by an interconnection">
+<rect class="fill" x="20" y="40" width="270" height="150" rx="10"/>
+<rect class="fill" x="430" y="40" width="270" height="150" rx="10"/>
+<text x="155" y="26" text-anchor="middle" class="b">Node 1</text>
+<text x="565" y="26" text-anchor="middle" class="b">Node 2</text>
+<use href="#chip" x="40" y="70" width="80" height="80"/>
+<use href="#ram" x="190" y="70" width="80" height="80"/>
+<path class="line" d="M126 110L184 110M175.3 117.2L184 110L175.3 102.8M134.7 102.8L126 110L134.7 117.2"/>
+<text x="155" y="174" text-anchor="middle" class="sm">local: 100 ns</text>
+<use href="#ram" x="450" y="70" width="80" height="80"/>
+<use href="#chip" x="600" y="70" width="80" height="80"/>
+<path class="line" d="M536 110L594 110M585.3 117.2L594 110L585.3 102.8M544.7 102.8L536 110L544.7 117.2"/>
+<text x="565" y="174" text-anchor="middle" class="sm">local: 100 ns</text>
+<path class="line" d="M296 110L424 110M415.3 117.2L424 110L415.3 102.8M304.7 102.8L296 110L304.7 117.2"/>
+<text x="360" y="92" text-anchor="middle" class="b">Link</text>
+<text x="360" y="140" text-anchor="middle" class="sm">remote: 300 ns</text></svg>
+<figcaption>Both memories belong to one address space. Reaching the memory of the other node takes longer.</figcaption></figure>
+<p><b>Worked example.</b> Local access takes 100 ns and remote access takes 300 ns. 80% of accesses are local. Average = 0.8 × 100 + 0.2 × 300 = 80 + 60 = <b>140 ns</b>. So the OS tries to keep a program near its data.</p>
+<check><q>In the same system, only half of the accesses are local. What is the average time?</q><a>0.5 × 100 + 0.5 × 300 = 200 ns.</a></check>
+</topic>
+
+<topic title="The cache coherence problem" covers="Multiprocessor systems">
+<p class="lead">You and your friend both download the class timetable. The teacher changes it on your phone only. Your friend still has the old one and goes to the wrong room.</p>
+<p>The same happens with private caches. Let X = 5 in memory. P1 and P2 both read X, so both caches hold 5. P1 writes 8. Now P1 sees 8, but P2 still sees 5. This is the <b>cache coherence problem</b>: several copies of the same data with different values.</p>
+<p>Solutions:</p>
+<ul>
+<li><b>Software:</b> the compiler and OS do not allow shared, changing data to be cached. Simple hardware, but slower.</li>
+<li><b>Directory protocols:</b> a central directory records which cache holds which line. Good for large systems without one shared bus.</li>
+<li><b>Snoopy protocols:</b> every cache controller listens ("snoops") to the shared bus and reacts. Good for bus-based SMPs.</li>
+</ul>
+<p>Snoopy protocols are of two kinds. In <b>write-invalidate</b>, a write makes all other copies invalid. In <b>write-update</b>, the new value is sent to all other copies. Write-invalidate is more common.</p>
+<check><q>Why do snoopy protocols not suit a system with hundreds of processors?</q><a>Every write must be seen by all caches on a shared bus. With so many processors, the bus would be full. A directory is better.</a></check>
+</topic>
+
+<topic title="The MESI protocol" covers="Multiprocessor systems">
+<p class="lead">Each cache line gets a two-bit label that says how safe the copy is. There are four labels: M, E, S and I.</p>
+<table><thead><tr><th>State</th><th>Copy in other caches?</th><th>Is main memory up to date?</th></tr></thead><tbody>
+<tr><th>Modified (M)</th><td>No</td><td>No, this cache has the only new value</td></tr>
+<tr><th>Exclusive (E)</th><td>No</td><td>Yes</td></tr>
+<tr><th>Shared (S)</th><td>Maybe</td><td>Yes</td></tr>
+<tr><th>Invalid (I)</th><td>Maybe</td><td>This line cannot be used</td></tr></tbody></table>
+<p>Follow one variable X in two caches. At first X = 5 in memory and both caches are empty.</p>
+<figure>
+<table class="cells"><thead><tr><th>Step</th><th>P1 state</th><th>P2 state</th><th>X in memory</th></tr></thead><tbody>
+<tr><th>Start</th><td>I</td><td>I</td><td>5</td></tr>
+<tr><th>P1 reads X</th><td class="b">E</td><td>I</td><td>5</td></tr>
+<tr><th>P2 reads X</th><td class="c">S</td><td class="c">S</td><td>5</td></tr>
+<tr><th>P1 writes 8</th><td class="x">M</td><td>I</td><td>5 (old)</td></tr>
+<tr><th>P2 reads X</th><td class="c">S</td><td class="c">S</td><td>8</td></tr>
+<tr><th>P2 writes 9</th><td>I</td><td class="x">M</td><td>8 (old)</td></tr></tbody></table>
+<figcaption>A write makes the writer M and the other copy I. A read by another processor brings both to S.</figcaption></figure>
+<p>Look at the step where P2 reads for the second time. P2 has a miss. P1 snoops the request, sees that its line is Modified, and supplies the new value. Memory is also updated, so both copies become Shared.</p>
+<p>State E is useful: if a processor writes a line in E, it changes to M <b>without telling anyone</b>, because no other cache has a copy. From S, it must first send an invalidate signal on the bus.</p>
+<box type="exam"><p><b>MESI</b> is a snoopy, write-invalidate protocol for write-back caches. Each cache line is in one of four states: Modified, Exclusive, Shared or Invalid. It makes sure that all processors see the latest value of shared data.</p></box>
+<check><q>A line is in state S in three caches. One processor writes to it. What are the states now?</q><a>M in the writer's cache, and I in the other two.</a></check>
+</topic>
+
+<recap>
+<li>SMP: equal processors, one shared memory, uniform access time, one OS.</li>
+<li>A cluster joins whole computers. Benefits: absolute and incremental scalability, high availability, good price/performance.</li>
+<li>SMP is easier to manage. Clusters grow further and survive failures.</li>
+<li>NUMA: one address space, but remote memory is slower than local memory.</li>
+<li>Coherence problem: private caches hold different values of the same data.</li>
+<li>Snoopy protocols suit a shared bus. Directory protocols suit large systems.</li>
+<li>MESI: a write gives M and makes the other copies I.</li>
+</recap>
+
+<mcq><q>In an SMP, the processors share</q><a>main memory and I/O</a><a>only a network connection</a><a>their registers</a><a>only the power supply</a><why>All processors use the same main memory and I/O under one operating system.</why></mcq>
+<mcq><q>Adding nodes to a cluster step by step, when needed, is called</q><a>incremental scalability</a><a>absolute scalability</a><a>high availability</a><a>failover</a><why>You can start small and grow in small steps.</why></mcq>
+<mcq><q>In MESI, which state means that this is the only copy and it is the same as main memory?</q><a>Exclusive</a><a>Modified</a><a>Shared</a><a>Invalid</a><why>In Modified the copy is also the only one, but memory is out of date.</why></mcq>
+<mcq><q>Which coherence method suits a large system without a shared bus?</q><a>Directory protocol</a><a>Snoopy protocol</a><a>Write-through only</a><a>Bus arbitration</a><why>The directory knows which caches hold a line, so it sends messages only to them.</why></mcq>
+<mcq><q>Local memory takes 80 ns and remote memory takes 240 ns. 75% of accesses are local. What is the average time?</q><a>120 ns</a><a>160 ns</a><a>200 ns</a><a>100 ns</a><why>0.75 × 80 + 0.25 × 240 = 60 + 60 = 120 ns.</why></mcq>
+<mcq><q>Cache A holds a line in state M, and processor B reads that line. What are the states afterwards?</q><a>S in both caches</a><a>M in both caches</a><a>E in A and S in B</a><a>I in A and M in B</a><why>A supplies the value and memory is updated. Both copies are then clean and shared.</why></mcq>
+
+<short marks="4"><q>Differentiate between SMP and clusters.</q><p>An SMP is one computer in which similar processors share main memory, I/O and one OS. Communication through memory is fast and management is easy, but the bus limits its size. A cluster consists of complete computers joined by a network, each with its own memory and OS. It can grow very large and has high availability, but communication is slower and management is harder.</p></short>
+<short marks="3"><q>What are the characteristics of an SMP?</q><p>Two or more similar processors. Shared main memory and I/O. About the same memory access time for all. All processors can perform the same functions. One integrated operating system controls the system.</p></short>
+<short marks="3"><q>What is the cache coherence problem? Give an example.</q><p>In a multiprocessor each processor has its own cache, so several copies of the same data can exist. If one processor changes its copy, the others are old. Example: P1 and P2 both cache X = 5. P1 writes 8. P2 still reads 5, which is wrong.</p></short>
+<short marks="4"><q>Explain the four states of the MESI protocol.</q><p>Modified: the line was changed and is only in this cache, and memory is out of date. Exclusive: the line is only in this cache and is the same as memory. Shared: the line may be in other caches too and is the same as memory. Invalid: the line has no valid data.</p></short>
+<short marks="2"><q>What is NUMA?</q><p>Nonuniform memory access is a shared memory design in which all processors can use all of memory, but the time depends on the place. Local memory is faster than memory on another node.</p></short>
+
+<long marks="10"><q>Explain the cache coherence problem and its solutions. Describe the MESI protocol and trace this sequence for X = 5: P1 reads, P2 reads, P1 writes 8, P2 reads, P2 writes 9.</q><plan>
+<li>Define the problem with a two-processor example.</li>
+<li>List software, directory and snoopy solutions.</li>
+<li>Explain the four MESI states in a table.</li>
+<li>Trace the five steps in a table.</li>
+<li>Finish with why E saves bus traffic.</li>
+</plan>
+<p>Each processor in an SMP has its own cache. When one processor changes its copy of a shared variable, the other caches still hold the old value. This is the cache coherence problem.</p>
+<p>Solutions: software methods do not cache shared data. Directory protocols keep a central record of all copies. Snoopy protocols let each cache watch the bus. A snoopy protocol can be write-invalidate or write-update.</p>
+<p>MESI is a write-invalidate snoopy protocol. Modified: only copy, changed, memory old. Exclusive: only copy, same as memory. Shared: other caches may have it, same as memory. Invalid: not usable.</p>
+<table><thead><tr><th>Step</th><th>P1</th><th>P2</th><th>Memory</th></tr></thead><tbody>
+<tr><th>P1 reads X</th><td>E</td><td>I</td><td>5</td></tr>
+<tr><th>P2 reads X</th><td>S</td><td>S</td><td>5</td></tr>
+<tr><th>P1 writes 8</th><td>M</td><td>I</td><td>5 (old)</td></tr>
+<tr><th>P2 reads X</th><td>S</td><td>S</td><td>8</td></tr>
+<tr><th>P2 writes 9</th><td>I</td><td>M</td><td>8 (old)</td></tr></tbody></table>
+<p>In step 3, P1 sends an invalidate signal, because the line was shared. In step 4, P1 sees the read on the bus and supplies the new value, and memory is updated. The Exclusive state saves bus traffic, because a write to an exclusive line needs no signal to the others.</p>
+</long>
+
+<card><q>SMP</q><a>Similar processors sharing one memory, I/O and OS, with equal access time.</a></card>
+<card><q>UMA</q><a>Uniform memory access: the same access time for all processors.</a></card>
+<card><q>Cluster</q><a>Whole computers joined by a network, working as one resource.</a></card>
+<card><q>Failover</q><a>Moving the work of a failed node to a healthy one.</a></card>
+<card><q>CC-NUMA</q><a>NUMA in which hardware keeps all caches consistent.</a></card>
+<card><q>Cache coherence</q><a>All caches agree on the value of shared data.</a></card>
+<card><q>Snoopy protocol</q><a>Each cache controller watches the shared bus and reacts.</a></card>
+<card><q>Directory protocol</q><a>A central record shows which caches hold each line.</a></card>
+<card><q>Write-invalidate</q><a>A write makes all other copies invalid.</a></card>
+<card><q>MESI</q><a>Modified, Exclusive, Shared, Invalid.</a></card>

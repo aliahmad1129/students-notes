@@ -1,0 +1,127 @@
+<title>Design rules: Shneiderman, Nielsen and Norman</title>
+<bigidea>Three experts wrote short lists of design rules. The words differ, but most rules say the same thing: show what is happening, stay consistent, prevent errors, and do not make people remember.</bigidea>
+<before>In week 3 you saw that attention and memory are limited. The rules this week turn those limits into advice you can apply to any screen.</before>
+<goals><li>write all eight golden rules with examples</li><li>write all ten Nielsen heuristics with examples</li><li>explain Norman's principles, and affordance versus signifier</li><li>use the rules to find problems in a real interface</li></goals>
+
+<topic title="Shneiderman's Eight Golden Rules" covers="Shneiderman's Eight Golden Rules">
+<p class="lead">Cricket has rules, so every ground plays the same game. Ben Shneiderman wrote eight rules, so every interface can meet the same basic standard.</p>
+<table><thead><tr><th>Rule</th><th>Simple example</th><th>Remember it as</th></tr></thead><tbody>
+<tr><th>1. Strive for consistency</th><td>The Save button has the same name and place on every page</td><td>Same thing, same look</td></tr>
+<tr><th>2. Seek universal usability</th><td>Tips for beginners, shortcuts for experts</td><td>Everyone can use it</td></tr>
+<tr><th>3. Offer informative feedback</th><td>"Photo uploaded" after an upload</td><td>Every action gets a reply</td></tr>
+<tr><th>4. Design dialogs to yield closure</th><td>Cart, address, payment, then "Order placed"</td><td>Start, middle, end</td></tr>
+<tr><th>5. Prevent errors</th><td>A date picker instead of typing a date</td><td>Close the wrong road</td></tr>
+<tr><th>6. Permit easy reversal of actions</th><td>Undo a deleted message</td><td>Always an Undo</td></tr>
+<tr><th>7. Keep users in control</th><td>The video does not start until you press Play</td><td>The user is the driver</td></tr>
+<tr><th>8. Reduce short-term memory load</th><td>The item name stays visible on the payment page</td><td>Show it, do not ask</td></tr></tbody></table>
+<box type="trick"><p>Take the key words: <b>C</b>onsistency, <b>U</b>niversal, <b>F</b>eedback, <b>C</b>losure, <b>E</b>rrors, <b>R</b>eversal, <b>C</b>ontrol, <b>M</b>emory. Sentence: <b>"Clever Umar Finds Cool Errors, Repairs Code Manually."</b></p></box>
+<p>Older books word rule 2 as "enable frequent users to use shortcuts" and rule 7 as "support internal locus of control". These are the same two rules, so either wording is fine.</p>
+<check><q>After you pay a bill, the app returns to the home screen with no message. Which two golden rules are broken?</q><a>Offer informative feedback, and design dialogs to yield closure. You do not know the result or that the task has ended.</a></check>
+</topic>
+
+<topic title="Nielsen's ten heuristics" covers="Nielsen's Usability Heuristics">
+<p class="lead">A doctor has a checklist to examine a patient. Jakob Nielsen's list does the same for an interface.</p>
+<p>A <b>heuristic</b> is a broad rule of thumb, not an exact law. A few experts walk through the interface, compare it with the ten heuristics, and note each problem. This method is called <b>heuristic evaluation</b>.</p>
+<table><thead><tr><th>Heuristic</th><th>Simple example</th><th>Remember it as</th></tr></thead><tbody>
+<tr><th>1. Visibility of system status</th><td>A progress bar shows 60%</td><td>What is happening?</td></tr>
+<tr><th>2. Match between system and the real world</th><td>"No internet" instead of "Error 0x80072EE7"</td><td>Speak human</td></tr>
+<tr><th>3. User control and freedom</th><td>A clear Cancel or Back button</td><td>Emergency exit</td></tr>
+<tr><th>4. Consistency and standards</th><td>A magnifying glass always means search</td><td>No new language</td></tr>
+<tr><th>5. Error prevention</th><td>The Pay button stays off until the amount is valid</td><td>Stop it before it starts</td></tr>
+<tr><th>6. Recognition rather than recall</th><td>A list of recent contacts</td><td>MCQ, not essay</td></tr>
+<tr><th>7. Flexibility and efficiency of use</th><td>Ctrl+C as well as the Edit menu</td><td>Slow road and fast road</td></tr>
+<tr><th>8. Aesthetic and minimalist design</th><td>Only the needed fields on a form</td><td>Remove the noise</td></tr>
+<tr><th>9. Help users recognize, diagnose and recover from errors</th><td>"Password is too short. Use 8 or more letters."</td><td>What, why, how to fix</td></tr>
+<tr><th>10. Help and documentation</th><td>A searchable help page</td><td>The manual, just in case</td></tr></tbody></table>
+<box type="trick"><p>First letters V M U C E R F A H H: <b>"Very Many Users Can Easily Remember Facts About Helpful Hints."</b></p></box>
+<figure><svg class="dia" viewBox="0 0 720 314" role="img" aria-label="A money transfer screen with four heuristics pointed out">
+<rect class="box" x="230" y="10" width="260" height="294" rx="18"/><text x="250" y="44" class="b">Send money</text><text x="470" y="44" text-anchor="end" class="sm">Cancel</text><path class="thin" d="M230 60h260"/>
+<text x="250" y="86" class="sm">Step 2 of 3</text><rect class="fill" x="250" y="96" width="220" height="10" rx="5"/><rect class="solid" x="250" y="96" width="146" height="10" rx="5"/>
+<text x="250" y="138" class="sm">Recent: Ali, Sara, Ammi</text><rect class="box" x="250" y="156" width="220" height="38" rx="8"/><text x="262" y="180">Rs 90,000</text><text x="250" y="218" class="sm">Limit is Rs 50,000. Enter less.</text><rect class="fill" x="250" y="246" width="220" height="40" rx="8"/><text x="360" y="271" text-anchor="middle" class="sm">Send (off for now)</text>
+<path class="thin" d="M196 100h46M196 214h46M480 40h42M480 134h42M480 266h42"/>
+<text x="188" y="96" text-anchor="end" class="b">1. Status</text><text x="188" y="116" text-anchor="end" class="sm">shows progress</text><text x="188" y="210" text-anchor="end" class="b">9. Clear error</text><text x="188" y="230" text-anchor="end" class="sm">says how to fix it</text>
+<text x="530" y="38" class="b">3. Freedom</text><text x="530" y="58" class="sm">an easy way out</text><text x="530" y="130" class="b">6. Recognition</text><text x="530" y="150" class="sm">pick, do not recall</text><text x="530" y="262" class="b">5. Prevention</text><text x="530" y="282" class="sm">wrong input blocked</text></svg><figcaption>One screen can follow many heuristics at once. Try to name the same ones in an app on your phone.</figcaption></figure>
+<box type="mistake"><p>Students mix up 5 and 9. Heuristic 5 acts <b>before</b> the error: it stops the error from happening. Heuristic 9 acts <b>after</b> the error: it explains the error and helps the user fix it.</p></box>
+<check><q>You must type a course code from memory because there is no list. Which heuristic is broken?</q><a>Number 6, recognition rather than recall.</a></check>
+</topic>
+
+<topic title="Norman's Design Principles" covers="Norman's Design Principles">
+<p class="lead">Shneiderman and Nielsen looked at screens. Donald Norman looked at everything: doors, taps, stoves and phones. His question was, "Can you see how to use it without being told?"</p>
+<table><thead><tr><th>Principle</th><th>Meaning</th><th>Everyday example</th></tr></thead><tbody>
+<tr><th>Visibility</th><td>Important controls and states can be seen</td><td>The fuel gauge in a car</td></tr>
+<tr><th>Feedback</th><td>Each action gives an immediate reply</td><td>A lift button lights up</td></tr>
+<tr><th>Constraints</th><td>Design limits what you can do wrongly</td><td>A SIM card fits only one way</td></tr>
+<tr><th>Mapping</th><td>Controls match their effects in layout or direction</td><td>Turn the wheel left, the car goes left</td></tr>
+<tr><th>Consistency</th><td>Similar things work in similar ways</td><td>All taps close clockwise</td></tr>
+<tr><th>Affordance</th><td>The object allows an action, and a good design shows it</td><td>A chair allows sitting</td></tr></tbody></table>
+<box type="trick" title="Memory trick"><p>V F M C C A: <b>"Vague Forms Make Customers Constantly Angry"</b> = Visibility, Feedback, Mapping, Constraints, Consistency, Affordance.</p></box>
+<p>The 2013 edition of his book words the list a little differently: discoverability, feedback, conceptual model, affordances, signifiers, mappings and constraints. Many course slides use the six above.</p>
+<p>Mapping is easiest to see on a stove. If the four knobs stand in a straight line but the four burners form a square, you must read labels. If the knobs form the same square, you just know.</p>
+<figure><svg class="dia" viewBox="0 0 720 250" role="img" aria-label="Two stoves. In the first the knobs are in a row and the mapping is unclear. In the second the knobs copy the layout of the burners">
+<text x="180" y="24" text-anchor="middle" class="b">Poor mapping</text><rect class="box" x="60" y="40" width="240" height="170" rx="12"/><circle class="fill" cx="130" cy="80" r="24"/><circle class="fill" cx="230" cy="80" r="24"/><circle class="fill" cx="130" cy="140" r="24"/><circle class="fill" cx="230" cy="140" r="24"/>
+<circle class="solid" cx="105" cy="188" r="9"/><circle class="solid" cx="155" cy="188" r="9"/><circle class="solid" cx="205" cy="188" r="9"/><circle class="solid" cx="255" cy="188" r="9"/><text x="180" y="236" text-anchor="middle" class="sm">Which knob is for which burner?</text>
+<text x="540" y="24" text-anchor="middle" class="b">Natural mapping</text><rect class="box" x="400" y="40" width="280" height="170" rx="12"/><circle class="fill" cx="450" cy="90" r="24"/><circle class="fill" cx="530" cy="90" r="24"/><circle class="fill" cx="450" cy="160" r="24"/><circle class="fill" cx="530" cy="160" r="24"/>
+<path class="thin" d="M580 54v142"/><circle class="solid" cx="612" cy="108" r="9"/><circle class="solid" cx="648" cy="108" r="9"/><circle class="solid" cx="612" cy="144" r="9"/><circle class="solid" cx="648" cy="144" r="9"/><text x="540" y="236" text-anchor="middle" class="sm">The knobs copy the burners. No labels needed.</text></svg><figcaption>Large circles are burners, small dots are knobs. Good mapping lets you guess correctly.</figcaption></figure>
+</topic>
+
+<topic title="Affordance, feedback, constraints and consistency" covers="Affordance, feedback, constraints and consistency">
+<p class="lead">These four words appear in almost every HCI paper, so learn them properly.</p>
+<h3>Affordance and signifier</h3>
+<p>An <b>affordance</b> is an action that an object makes possible for a person. A flat plate on a door affords pushing. A handle affords pulling. A <b>signifier</b> is the visible sign that tells you where and how to act. On a flat screen every point can be touched, so the raised look or underline of a button is really a signifier.</p>
+<figure><svg class="dia" viewBox="0 0 720 268" role="img" aria-label="Three doors: a flat plate that says push, a handle that says pull, and a handle on a door that must be pushed">
+<rect class="box" x="70" y="12" width="120" height="180" rx="4"/><rect class="solid" x="162" y="78" width="16" height="50" rx="2"/><text x="130" y="218" text-anchor="middle" class="b">Flat plate</text><text x="130" y="240" text-anchor="middle" class="sm">You push. Correct.</text>
+<rect class="box" x="300" y="12" width="120" height="180" rx="4"/><path class="line" d="M408 74h-14v58h14"/><text x="360" y="218" text-anchor="middle" class="b">Handle</text><text x="360" y="240" text-anchor="middle" class="sm">You pull. Correct.</text>
+<rect class="box" x="530" y="12" width="120" height="180" rx="4"/><path class="line bad" d="M638 74h-14v58h14"/><rect class="fill" x="546" y="34" width="62" height="30" rx="4"/><text x="577" y="54" text-anchor="middle" class="sm">PUSH</text><text x="590" y="218" text-anchor="middle" class="b">Handle and a sign</text><text x="590" y="240" text-anchor="middle" class="sm">You pull. Wrong door design.</text></svg><figcaption>The shape speaks before the sign does. When shape and sign disagree, people follow the shape.</figcaption></figure>
+<box type="example"><p>A door has a handle on both sides, but one side must be pushed. People pull it all day, and someone tapes up a paper: "PUSH". Doors like this are often called <b>Norman doors</b>. When a simple thing needs a sign, the design has failed.</p></box>
+<h3>Feedback</h3>
+<p><b>Feedback</b> tells the user what action was done and what the result is. It should be immediate, clear and in proportion: a small click for a small action, a full message for a payment.</p>
+<h3>Constraints</h3>
+<p><b>Constraints</b> limit the possible actions, so the correct one is easy to find. Norman names four kinds:</p>
+<ul><li><b>Physical:</b> a USB-A plug enters only one way up.</li><li><b>Cultural:</b> red means stop.</li><li><b>Semantic:</b> the meaning of the situation limits you. A rider faces forward on a bike.</li><li><b>Logical:</b> one piece left and one gap left, so it goes there.</li></ul>
+<h3>Consistency</h3>
+<p><b>Internal consistency</b> is sameness inside one product. <b>External consistency</b> is sameness with other products and standards. Both let users reuse what they already know.</p>
+<box type="exam"><p><b>Affordance:</b> a relation between an object and a person that decides what actions are possible. <b>Signifier:</b> a perceivable sign that shows where the action should take place. <b>Constraint:</b> a limit that guides the user to the correct action.</p></box>
+<check><q>In a form, dates after today cannot be selected for "date of birth". Which principle is this?</q><a>A constraint. The design makes the wrong action impossible. It also prevents errors.</a></check>
+</topic>
+
+<topic title="How the three lists fit together">
+<p class="lead">You do not need three separate boxes in your head. One idea often appears in all three lists under different names.</p>
+<table><thead><tr><th>Idea</th><th>Shneiderman</th><th>Nielsen</th><th>Norman</th></tr></thead><tbody>
+<tr><th>Tell users what is happening</th><td>Feedback</td><td>Visibility of system status</td><td>Feedback, visibility</td></tr>
+<tr><th>Be the same</th><td>Consistency</td><td>Consistency and standards</td><td>Consistency</td></tr>
+<tr><th>Stop errors</th><td>Prevent errors</td><td>Error prevention</td><td>Constraints</td></tr>
+<tr><th>Save memory</th><td>Reduce memory load</td><td>Recognition over recall</td><td>Visibility</td></tr>
+<tr><th>Allow escape</th><td>Reversal, control</td><td>Control and freedom</td><td>Not a separate item</td></tr></tbody></table>
+<p>They differ in use. Shneiderman's rules guide you <b>while designing</b> an interface. Nielsen's heuristics are mostly used as a checklist to <b>evaluate</b> one. Norman's principles explain <b>why</b> any object, digital or not, is easy or hard to use.</p>
+</topic>
+
+<recap><li>Eight golden rules: consistency, universal usability, feedback, closure, error prevention, reversal, control, memory load.</li><li>Ten heuristics: status, real world, freedom, standards, prevention, recognition, flexibility, minimalism, error recovery, help.</li><li>Heuristic 5 acts before an error, heuristic 9 after it.</li><li>Norman: visibility, feedback, constraints, mapping, consistency, affordance.</li><li>Affordance is what you can do. A signifier shows where to do it.</li><li>Constraints are physical, cultural, semantic or logical.</li></recap>
+
+<mcq><q>Which of these is one of Shneiderman's eight golden rules?</q><a>Permit easy reversal of actions</a><a>Aesthetic and minimalist design</a><a>Use natural mapping of controls</a><a>Match between system and the real world</a><why>The second and fourth are from Nielsen, and mapping is from Norman.</why></mcq>
+<mcq><q>A progress bar during a download satisfies which Nielsen heuristic?</q><a>Visibility of system status</a><a>User control and freedom</a><a>Flexibility and efficiency of use</a><a>Help and documentation</a><why>It keeps the user informed about what the system is doing.</why></mcq>
+<mcq><q>Which design is an example of error prevention rather than error recovery?</q><a>Disabling the Submit button until the form is complete</a><a>Showing "Wrong password, try again"</a><a>Offering an Undo link after deleting a file</a><a>Listing the missing fields after submission</a><why>Only the disabled button acts before the error happens.</why></mcq>
+<mcq><q>Stove knobs arranged in the same pattern as the burners show good</q><a>mapping</a><a>feedback</a><a>closure</a><a>reversal</a><why>Mapping is the relation between controls and their effects.</why></mcq>
+<mcq><q>The blue underline that shows a word can be clicked is best called a</q><a>signifier</a><a>logical constraint</a><a>mental model</a><a>mapping</a><why>It is a visible sign of where to act. Clicking itself is the affordance.</why></mcq>
+<mcq><q>An online shop ends with a page saying "Order placed, thank you". Which golden rule is this?</q><a>Design dialogs to yield closure</a><a>Seek universal usability</a><a>Keep users in control</a><a>Strive for consistency</a><why>Closure means a group of actions has a clear beginning, middle and end.</why></mcq>
+
+<short marks="4"><q>List Shneiderman's Eight Golden Rules of interface design.</q><p>1. Strive for consistency. 2. Seek universal usability. 3. Offer informative feedback. 4. Design dialogs to yield closure. 5. Prevent errors. 6. Permit easy reversal of actions. 7. Keep users in control. 8. Reduce short-term memory load.</p></short>
+<short marks="3"><q>Differentiate between affordance and signifier.</q><p>An affordance is an action that an object makes possible for a person, such as a door that can be pushed. A signifier is a visible sign that tells the person where or how to act, such as a "Push" plate. The affordance can exist even when nothing shows it. The signifier makes it easy to notice.</p></short>
+<short marks="4"><q>Name four types of constraints given by Norman, with examples.</q><p><b>Physical:</b> a SIM card fits one way. <b>Cultural:</b> a red light means stop. <b>Semantic:</b> a rider sits facing forward, because that makes sense for the task. <b>Logical:</b> the last piece must go in the last gap.</p></short>
+<short marks="3"><q>What is heuristic evaluation?</q><p>It is an inspection method in which a few usability experts examine an interface and compare it with a set of heuristics, usually Nielsen's ten. Each expert works alone, lists the problems and rates how serious they are. Then the lists are combined. It is quick and cheap because no users are needed.</p></short>
+<short marks="3"><q>Compare "error prevention" with "help users recognize, diagnose and recover from errors".</q><p>Error prevention works before the mistake: it removes the chance of error, for example with a date picker. The other heuristic works after the mistake: the message says in plain words what went wrong and how to fix it. Prevention is better, but both are needed.</p></short>
+
+<long marks="10"><q>Explain Nielsen's ten usability heuristics with one example for each.</q><plan><li>Define heuristic and say what the list is used for.</li><li>Write the ten in order with the mnemonic: Very Many Users Can Easily Remember Facts About Helpful Hints.</li><li>One line of meaning and one example each.</li><li>End with how heuristic evaluation uses them.</li></plan>
+<p>A heuristic is a general rule of thumb. Nielsen's ten heuristics are used to design and to inspect user interfaces.</p><ol><li><b>Visibility of system status.</b> Keep users informed. Example: a progress bar.</li><li><b>Match between system and the real world.</b> Use the users' words. Example: "No internet connection" instead of a code.</li><li><b>User control and freedom.</b> Give an easy exit. Example: Cancel and Undo.</li><li><b>Consistency and standards.</b> The same word or icon has the same meaning. Example: a magnifying glass for search.</li><li><b>Error prevention.</b> Remove the chance of error. Example: a date picker.</li><li><b>Recognition rather than recall.</b> Keep options visible. Example: recent contacts.</li><li><b>Flexibility and efficiency of use.</b> Serve beginners and experts. Example: keyboard shortcuts.</li><li><b>Aesthetic and minimalist design.</b> Show only what is needed. Example: a short form.</li><li><b>Help users recognize, diagnose and recover from errors.</b> Say the problem and the solution. Example: "Password too short, use 8 letters".</li><li><b>Help and documentation.</b> Offer easy, searchable help. Example: a FAQ page.</li></ol><p>In heuristic evaluation, a few experts inspect the interface separately, mark each problem against a heuristic, rate its severity, and combine their results.</p></long>
+<long marks="8"><q>Discuss Norman's design principles using everyday objects.</q><plan><li>One line on Norman's aim: objects should explain themselves.</li><li>Six principles, each with meaning and object.</li><li>Finish with the "Norman door" as a failure of several principles.</li></plan>
+<p>Norman argues that a well-designed object shows how it should be used. <b>Visibility:</b> controls and state can be seen, such as a fuel gauge. <b>Feedback:</b> every action gets a reply, such as a lift button that lights up. <b>Constraints:</b> wrong actions are limited, such as a SIM card that fits one way. <b>Mapping:</b> controls match effects, such as stove knobs laid out like the burners. <b>Consistency:</b> similar things work alike, such as taps that all close clockwise. <b>Affordance:</b> the object allows an action and its form suggests it, such as a handle for pulling.</p><p>A door with a pull handle that must be pushed breaks these principles. Its form suggests the wrong action, so people fail and a sign is added. The fault is in the design, not in the people.</p></long>
+
+<card><q>Eight golden rules (key words)</q><a>Consistency, universal usability, feedback, closure, error prevention, reversal, control, memory load.</a></card>
+<card><q>Ten heuristics (letters)</q><a>V M U C E R F A H H: Very Many Users Can Easily Remember Facts About Helpful Hints.</a></card>
+<card><q>Heuristic</q><a>A broad rule of thumb that guides design or evaluation.</a></card>
+<card><q>Closure</q><a>A sequence of actions with a clear start, middle and end.</a></card>
+<card><q>Affordance</q><a>An action that an object makes possible for a person.</a></card>
+<card><q>Signifier</q><a>A visible sign that shows where and how to act.</a></card>
+<card><q>Mapping</q><a>The relation between controls and their effects.</a></card>
+<card><q>Constraint</q><a>A limit that guides the user to the correct action.</a></card>
+<card><q>Heuristic evaluation</q><a>A few experts inspect an interface against a list of heuristics.</a></card>
+<card><q>Internal vs external consistency</q><a>Sameness inside one product, versus sameness with other products.</a></card>

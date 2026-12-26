@@ -1,0 +1,156 @@
+<title>Android architecture and activities</title>
+<bigidea>Android is a stack of layers, with Linux at the bottom and your app at the top. Your app is made of components that the system starts, pauses and stops by calling your methods.</bigidea>
+<before>In week 1 you saw that Android is one of the two main platforms. From operating systems you know that a kernel controls the hardware. Now you join these two ideas.</before>
+<goals><li>draw the Android stack and explain each layer</li><li>name the main parts of the application framework</li><li>describe the four app components and the manifest</li><li>draw the activity lifecycle with all its callbacks</li><li>explain how source code becomes an installed app</li></goals>
+
+<topic title="What Android is">
+<p class="lead">A phone maker does not want to write an operating system from zero. Android gives it one for free, together with the parts that apps need.</p>
+<p><b>Android</b> is an open source operating system for mobile devices. It is based on the Linux kernel and developed mainly by Google. It runs on phones, tablets, watches, TVs and cars.</p>
+<p>Each release has a version name and an <b>API level</b>. The API level is a whole number that tells apps which features exist. For example, Android 8.0 is API level 26 and Android 13 is API level 33.</p>
+<p>Every app states two important levels. <b>minSdk</b> is the oldest level on which it can be installed. <b>targetSdk</b> is the level it was designed and tested for.</p>
+<check><q>An app has minSdk 26. Can a phone with Android 7.1 (API level 25) install it?</q><a>No. The phone's level 25 is lower than the minimum of 26.</a></check>
+</topic>
+
+<topic title="The Android architecture stack" covers="Android architecture">
+<p class="lead">Think of a restaurant. The guest talks to the waiter, the waiter to the cook, and the cook uses the stove. The guest never touches the stove. In Android, too, each layer uses the layer below it and serves the layer above it.</p>
+<figure><svg class="dia" viewBox="0 0 720 400" role="img" aria-label="Android stack from apps at the top through framework, native libraries and ART, HAL, to the Linux kernel">
+<rect class="c0" x="10" y="10" width="700" height="62" rx="10"/><text x="360" y="36" text-anchor="middle" class="b ong">Applications</text><text x="360" y="58" text-anchor="middle" class="ong">Phone, Contacts, Browser, your app</text>
+<rect class="c1" x="10" y="82" width="700" height="62" rx="10"/><text x="360" y="108" text-anchor="middle" class="b ong">Application framework (Java API)</text><text x="360" y="130" text-anchor="middle" class="ong">Activity, Window, Notification, Location managers</text>
+<rect class="c2" x="10" y="154" width="345" height="82" rx="10"/><text x="182" y="184" text-anchor="middle" class="b ong">Native C/C++ libraries</text><text x="182" y="210" text-anchor="middle" class="ong">SQLite, WebKit, OpenGL ES, SSL</text>
+<rect class="c3" x="365" y="154" width="345" height="82" rx="10"/><text x="538" y="184" text-anchor="middle" class="b ong">Android Runtime (ART)</text><text x="538" y="210" text-anchor="middle" class="ong">runs app code, core libraries</text>
+<rect class="c4" x="10" y="246" width="700" height="62" rx="10"/><text x="360" y="272" text-anchor="middle" class="b ong">Hardware Abstraction Layer (HAL)</text><text x="360" y="294" text-anchor="middle" class="ong">standard interface: camera, audio, Bluetooth</text>
+<rect class="solid" x="10" y="318" width="700" height="62" rx="10"/><text x="360" y="344" text-anchor="middle" class="b onsolid">Linux kernel</text><text x="360" y="366" text-anchor="middle" class="onsolid">drivers, memory, processes, security, power</text></svg><figcaption>Read it from bottom to top. Libraries and ART sit side by side on the same level.</figcaption></figure>
+<ul><li><b>Linux kernel:</b> controls the hardware. It holds the drivers and manages memory, processes, networking, security and power.</li>
+<li><b>Hardware Abstraction Layer (HAL):</b> a standard interface to the hardware. The camera part of the framework makes the same calls on every phone, and each maker supplies the code behind them.</li>
+<li><b>Native libraries:</b> fast code in C and C++. SQLite stores data, OpenGL ES draws graphics, and WebKit (Chromium in today's WebView) shows web pages.</li>
+<li><b>Android Runtime (ART):</b> runs the app's code. Each app runs in its own process with its own copy of ART.</li>
+<li><b>Application framework:</b> ready-made classes that your app calls.</li>
+<li><b>Applications:</b> everything the user opens, both built-in and installed.</li></ul>
+<box type="trick"><p>From bottom to top say: <b>K</b>ing <b>H</b>enry <b>L</b>oves <b>F</b>resh <b>A</b>pples. <b>K</b>ernel, <b>H</b>AL, <b>L</b>ibraries (with ART), <b>F</b>ramework, <b>A</b>pps.</p></box>
+<box type="note"><p>Older books call the runtime the <b>Dalvik virtual machine</b> and show four layers without the HAL. ART replaced Dalvik from Android 5.0. Dalvik compiled code while the app ran. ART can also compile it before it runs, so apps start and run faster.</p></box>
+</topic>
+
+<topic title="The application framework" covers="Android framework">
+<p class="lead">You do not write code to draw a window or read GPS signals. You ask a ready-made helper. The framework is the set of these helpers.</p>
+<table><thead><tr><th>Part of the framework</th><th>What it does for you</th></tr></thead><tbody>
+<tr><th>Activity Manager</th><td>Controls the lifecycle of activities and the back stack</td></tr>
+<tr><th>Window Manager</th><td>Places windows on the screen</td></tr>
+<tr><th>View System</th><td>Gives buttons, text boxes, lists and layouts</td></tr>
+<tr><th>Resource Manager</th><td>Gives text, images and layouts that are kept outside the code</td></tr>
+<tr><th>Notification Manager</th><td>Shows alerts in the status bar</td></tr>
+<tr><th>Package Manager</th><td>Knows which apps are installed and what they can do</td></tr>
+<tr><th>Location Manager</th><td>Gives the position of the device</td></tr>
+<tr><th>Content Providers</th><td>Let apps share data in a controlled way</td></tr></tbody></table>
+<p>The built-in apps use the same framework as your app. This means that your app may even replace a built-in one, such as the keyboard or the SMS app.</p>
+<box type="exam"><p>The <b>application framework</b> is the layer of Java classes and services that developers use to build Android apps. Its main parts include the Activity Manager, Window Manager, View System, Resource Manager, Notification Manager, Package Manager, Location Manager and Content Providers.</p></box>
+</topic>
+
+<topic title="Four components and the manifest" covers="Android application development">
+<p class="lead">A desktop program usually starts at one <code>main()</code> function. An Android app has no single start. It is a set of components, and the system may start any of them when it is needed.</p>
+<table><thead><tr><th>Component</th><th>Job</th><th>Example</th></tr></thead><tbody>
+<tr><th>Activity</th><td>One screen with a user interface</td><td>Login screen</td></tr>
+<tr><th>Service</th><td>Long work without a user interface</td><td>Playing music</td></tr>
+<tr><th>Broadcast receiver</th><td>Reacts to a system-wide message</td><td>Battery is low</td></tr>
+<tr><th>Content provider</th><td>Shares data between apps</td><td>Contacts list</td></tr></tbody></table>
+<p>The system learns about these parts from <code>AndroidManifest.xml</code>. The <b>manifest</b> is the identity card of the app. It declares the components, the permissions, the hardware needs and the activity that opens first.</p>
+<pre><code>&lt;manifest xmlns:android=
+    "http://schemas.android.com/apk/res/android"&gt;
+  &lt;uses-permission
+      android:name="android.permission.INTERNET" /&gt;
+  &lt;application android:label="My Timetable"&gt;
+    &lt;activity android:name=".MainActivity"
+              android:exported="true"&gt;
+      &lt;intent-filter&gt;
+        &lt;action
+          android:name="android.intent.action.MAIN" /&gt;
+        &lt;category
+          android:name="android.intent.category.LAUNCHER" /&gt;
+      &lt;/intent-filter&gt;
+    &lt;/activity&gt;
+  &lt;/application&gt;
+&lt;/manifest&gt;</code></pre>
+<p>MAIN with LAUNCHER means: show an icon for this activity and open it first. An activity, service or provider that is missing from the manifest cannot be started.</p>
+<box type="example"><p>In a music app, the song list is an activity. The playing itself is a service, so it continues when you open WhatsApp. When the headphones are pulled out, a broadcast receiver hears the message and pauses the song.</p></box>
+<check><q>An app must check for new marks every night with no screen. Which component type does background work without a user interface?</q><a>A service. Today such timed work is normally given to WorkManager, which runs it at a suitable time.</a></check>
+</topic>
+
+<topic title="The activity lifecycle">
+<p class="lead">You are writing a message and a call comes in. Your screen is covered, then it returns. The system tells the activity about each change by calling one of its methods. These methods are called <b>lifecycle callbacks</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 350" role="img" aria-label="Activity lifecycle: onCreate, onStart, onResume, running, onPause, onStop, onDestroy, with onRestart returning to onStart">
+<text x="75" y="26" text-anchor="middle" class="sm">born</text><text x="245" y="26" text-anchor="middle" class="sm">visible</text><text x="415" y="26" text-anchor="middle" class="sm">can be used</text>
+<rect class="c0" x="10" y="40" width="130" height="48" rx="10"/><text x="75" y="69" text-anchor="middle" class="ong">onCreate</text>
+<rect class="c0" x="180" y="40" width="130" height="48" rx="10"/><text x="245" y="69" text-anchor="middle" class="ong">onStart</text>
+<rect class="c0" x="350" y="40" width="130" height="48" rx="10"/><text x="415" y="69" text-anchor="middle" class="ong">onResume</text>
+<rect class="solid" x="540" y="40" width="170" height="48" rx="10"/><text x="625" y="69" text-anchor="middle" class="b onsolid">Running</text>
+<path class="line" d="M144 64h30m-8-7 8 7-8 7M314 64h30m-8-7 8 7-8 7M484 64h50m-8-7 8 7-8 7"/>
+<path class="line" d="M625 94v186H488m8-7-8 7 8 7"/><text x="636" y="190" class="sm">loses focus</text>
+<rect class="c1" x="350" y="256" width="130" height="48" rx="10"/><text x="415" y="285" text-anchor="middle" class="ong">onPause</text>
+<rect class="c1" x="180" y="256" width="130" height="48" rx="10"/><text x="245" y="285" text-anchor="middle" class="ong">onStop</text>
+<rect class="c1" x="10" y="256" width="130" height="48" rx="10"/><text x="75" y="285" text-anchor="middle" class="ong">onDestroy</text>
+<path class="line" d="M344 280h-28m8-7-8 7 8 7M174 280h-28m8-7-8 7 8 7"/>
+<path class="line" d="M415 250V96m-7 8 7-8 7 8"/><text x="426" y="190" class="sm">focus returns</text>
+<rect class="c2" x="180" y="150" width="130" height="48" rx="10"/><text x="245" y="179" text-anchor="middle" class="ong">onRestart</text>
+<path class="line" d="M245 250v-46m-7 8 7-8 7 8M245 144V96m-7 8 7-8 7 8"/><text x="168" y="179" text-anchor="end" class="sm">user comes back</text>
+<text x="415" y="328" text-anchor="middle" class="sm">partly covered</text><text x="245" y="328" text-anchor="middle" class="sm">not visible</text><text x="75" y="328" text-anchor="middle" class="sm">finished</text></svg><figcaption>The top row brings the screen to life. The bottom row takes it away. From onStop the activity can return through onRestart, or end with onDestroy.</figcaption></figure>
+<table><thead><tr><th>Callback</th><th>Typical work</th></tr></thead><tbody>
+<tr><th>onCreate</th><td>Load the layout, set up variables. Runs once for each activity object</td></tr>
+<tr><th>onStart</th><td>Screen becomes visible, refresh what is shown</td></tr>
+<tr><th>onResume</th><td>Start the camera or an animation</td></tr>
+<tr><th>onPause</th><td>Stop the camera or animation. Must be quick</td></tr>
+<tr><th>onStop</th><td>Release larger things, save data</td></tr>
+<tr><th>onRestart</th><td>Runs before onStart when a stopped activity returns</td></tr>
+<tr><th>onDestroy</th><td>Final clean-up</td></tr></tbody></table>
+<pre><code>public class MainActivity extends AppCompatActivity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    setContentView(R.layout.activity_main);
+  }
+}</code></pre>
+<p>Remember the pairs: onCreate with onDestroy, onStart with onStop, onResume with onPause. What you open in one, close in its partner.</p>
+<box type="mistake"><p>Do not save important data only in <code>onDestroy()</code>. When memory is low, the system may kill a stopped app without calling it. Save by <code>onStop()</code> at the latest.</p></box>
+<check><q>The user presses Home and later opens the app again from the recent list. Write the callbacks in order.</q><a>onPause, onStop, then onRestart, onStart, onResume. (If the system killed the app in between, it starts again from onCreate.)</a></check>
+</topic>
+
+<topic title="From source code to a running app">
+<p class="lead">You write text files. The phone needs one package that it can install. The build tools take care of the steps between.</p>
+<figure><ol class="flow"><li><b>Write</b><span>Java or Kotlin code, XML resources, manifest</span></li><li><b>Compile</b><span>source becomes bytecode in .class files</span></li><li><b>Convert</b><span>D8 makes .dex files for ART</span></li><li><b>Package and sign</b><span>code and resources become an APK or AAB</span></li><li><b>Run</b><span>installed on an emulator or a phone</span></li></ol><figcaption>Gradle runs these steps for you when you press Run in Android Studio.</figcaption></figure>
+<p>In the project, code is in <code>java/</code>, layouts are in <code>res/layout</code>, and texts are in <code>res/values/strings.xml</code>. The build creates a class named <b>R</b> with an ID for every resource. So <code>R.layout.activity_main</code> means the file <code>res/layout/activity_main.xml</code>.</p>
+</topic>
+
+<recap><li>Bottom to top: Linux kernel, HAL, native libraries with ART, application framework, applications.</li><li>ART replaced Dalvik from Android 5.0. Each app runs in its own process.</li><li>The framework offers managers for activities, windows, resources, notifications, packages and location.</li><li>The four components are activity, service, broadcast receiver and content provider.</li><li>The manifest declares components, permissions and the launcher activity.</li><li>Start: onCreate, onStart, onResume. Leave: onPause, onStop, onDestroy. Return: onRestart, then onStart.</li><li>Source becomes .class, then .dex, then a signed package.</li></recap>
+
+<mcq><q>Which layer is at the bottom of the Android stack?</q><a>Linux kernel</a><a>Android Runtime</a><a>Application framework</a><a>Hardware Abstraction Layer</a><why>The kernel touches the hardware directly. The HAL sits just above it.</why></mcq>
+<mcq><q>Which component has a user interface?</q><a>Activity</a><a>Service</a><a>Broadcast receiver</a><a>Content provider</a><why>An activity is one screen. The other three work without a screen of their own.</why></mcq>
+<mcq><q>Which callback runs only when a stopped activity comes back?</q><a>onRestart</a><a>onResume</a><a>onStart</a><a>onCreate</a><why>onStart and onResume also run at the first launch. onRestart runs only after onStop.</why></mcq>
+<mcq><q>What is the purpose of the HAL?</q><a>It gives a standard interface to different hardware</a><a>It compiles Java code into native code</a><a>It stores app data in tables</a><a>It draws buttons and text boxes</a><why>Makers write their own code behind the same interface, so the framework does not change.</why></mcq>
+<mcq><q>Where is the first screen of an app declared?</q><a>In AndroidManifest.xml, with MAIN and LAUNCHER</a><a>In strings.xml, with the app name</a><a>In the R class, with an ID</a><a>In onCreate, with setContentView</a><why>The intent filter with MAIN and LAUNCHER marks the activity that opens from the icon.</why></mcq>
+<mcq><q>Activity A opens activity B, which fills the screen. Which callback does A receive first?</q><a>onPause</a><a>onStop</a><a>onDestroy</a><a>onRestart</a><why>A loses focus first, so onPause runs. onStop follows when A is no longer visible.</why></mcq>
+
+<short marks="3"><q>What is the Android Runtime? How is it different from Dalvik?</q><p>The Android Runtime (ART) runs the .dex code of Android apps. Each app has its own process and its own instance of ART. Dalvik, the older runtime, compiled code just in time while the app ran. ART, used from Android 5.0, can also compile code ahead of time, so apps start and run faster.</p></short>
+<short marks="4"><q>Name the four Android application components with one line on each.</q><ul><li>Activity: one screen with a user interface.</li><li>Service: long work in the background without a user interface.</li><li>Broadcast receiver: reacts to system-wide messages such as low battery.</li><li>Content provider: shares data between apps in a controlled way.</li></ul></short>
+<short marks="3"><q>What is the purpose of the AndroidManifest.xml file?</q><p>It describes the app to the system. It declares the components, the permissions the app needs, required hardware features, and the launcher activity. The system reads it before running any code. An activity that is not declared there cannot be started.</p></short>
+<short marks="3"><q>Differentiate between onPause() and onStop().</q><p>onPause() runs when the activity loses focus but may still be partly visible, for example behind a dialog-style activity. It must be quick. onStop() runs when the activity is no longer visible at all. It is the right place to release larger resources and save data.</p></short>
+<short marks="2"><q>What do minSdk and targetSdk mean?</q><p>minSdk is the lowest API level on which the app can be installed. targetSdk is the API level for which the app was designed and tested.</p></short>
+
+<long marks="10"><q>Draw and explain the Android architecture.</q><plan><li>One line: Android is a layered, Linux-based open source system.</li><li>Draw the stack with five levels, ART beside the libraries.</li><li>Explain each layer in two lines with examples.</li><li>End with one example of a call going down the stack.</li></plan>
+<p>Android is an open source, Linux-based operating system for mobile devices. It is built as a stack in which each layer uses the services of the layer below.</p>
+<figure><ol class="layers"><li><b>Applications</b><span>Phone, Contacts, Browser, user apps</span></li><li><b>Application framework</b><span>Activity, Window, Notification, Location, Package managers</span></li><li><b>Native libraries and ART</b><span>SQLite, WebKit, OpenGL ES; the runtime for .dex code</span></li><li><b>Hardware Abstraction Layer</b><span>Standard interfaces for camera, audio, Bluetooth</span></li><li><b>Linux kernel</b><span>Drivers, memory, processes, security, power</span></li></ol><figcaption>The five levels, as you should draw them in the exam.</figcaption></figure>
+<ul><li><b>Linux kernel:</b> manages processes, memory, networking, security and power, and holds the device drivers.</li><li><b>HAL:</b> hides hardware differences. Each maker writes the code behind a standard interface.</li><li><b>Native libraries:</b> C and C++ code, such as SQLite for data and OpenGL ES for graphics.</li><li><b>ART:</b> runs the app's .dex code and frees unused memory. Each app has its own process.</li><li><b>Framework:</b> Java classes used by developers, such as the Activity Manager and the Notification Manager.</li><li><b>Applications:</b> built-in and installed apps at the top.</li></ul>
+<p>Example: a camera app calls the camera classes in the framework. The framework uses the camera HAL, and the HAL uses the driver in the kernel to control the camera.</p></long>
+<long marks="10"><q>Explain the activity lifecycle with a diagram. What happens when a phone call covers the activity and then ends?</q><plan><li>Define activity and lifecycle.</li><li>Draw the callbacks with arrows.</li><li>Explain each callback in one line.</li><li>Trace the phone call case.</li></plan>
+<p>An activity is one screen of an app. Its lifecycle is the set of states it passes through from creation to destruction. The system reports each change by a callback method.</p>
+<figure><ol class="flow"><li><b>Start</b><span>onCreate, onStart, onResume</span></li><li><b>Running</b><span>the user works with it</span></li><li><b>Leave</b><span>onPause, onStop</span></li><li><b>Return or end</b><span>onRestart then onStart, or onDestroy</span></li></ol><figcaption>Short form of the lifecycle. In the exam, draw every callback in its own box.</figcaption></figure>
+<ul><li><b>onCreate:</b> loads the layout and prepares data, once.</li><li><b>onStart:</b> the activity becomes visible.</li><li><b>onResume:</b> it has focus and the user can use it.</li><li><b>onPause:</b> it loses focus. Stop animations and the camera.</li><li><b>onStop:</b> it is hidden. Save data and release resources.</li><li><b>onRestart:</b> a stopped activity is coming back.</li><li><b>onDestroy:</b> it is finished and is being removed.</li></ul>
+<p><b>Phone call.</b> The full-screen call covers the activity, so onPause and then onStop run. When the call ends and the user returns, onRestart, onStart and onResume run. The object was not destroyed, so onCreate does not run again. If the system had killed the app to free memory, it would start again from onCreate.</p></long>
+
+<card><q>Android stack, bottom to top</q><a>Linux kernel, HAL, native libraries with ART, framework, applications.</a></card>
+<card><q>ART</q><a>Android Runtime. It runs the .dex code of each app in its own process.</a></card>
+<card><q>HAL</q><a>A standard interface that hides differences between hardware makers.</a></card>
+<card><q>Activity</q><a>A component that shows one screen with a user interface.</a></card>
+<card><q>Service</q><a>A component for long work without a user interface.</a></card>
+<card><q>Broadcast receiver</q><a>A component that reacts to system-wide messages.</a></card>
+<card><q>Content provider</q><a>A component that shares data between apps.</a></card>
+<card><q>Manifest</q><a>The XML file that declares components, permissions and the first activity.</a></card>
+<card><q>Order of callbacks at launch</q><a>onCreate, onStart, onResume.</a></card>
+<card><q>API level</q><a>A whole number that identifies the features of an Android version.</a></card>

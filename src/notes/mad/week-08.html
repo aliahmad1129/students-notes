@@ -1,0 +1,180 @@
+<title>Action bar and creating the UI</title>
+<bigidea>The action bar is the strip at the top that tells users where they are and what they can do. The rest of the screen can be described in XML, built by Java code, or made with a mix of both.</bigidea>
+<before>Last week you arranged views with layouts. Now you add the bar at the top, give it a menu, and compare two ways to create the views below it.</before>
+<goals><li>name the parts of the action bar</li><li>use a Toolbar as the action bar</li><li>define a menu in XML and react to its items</li><li>explain the difference between Up and Back</li><li>create the same screen in XML and in Java</li></goals>
+
+<topic title="The action bar and its parts" covers="Action bar">
+<p class="lead">Look at the top of almost any app. You see its name, perhaps a back arrow, one or two icons and three dots. This strip is the same in every app, so users find it without thinking.</p>
+<p>The <b>action bar</b>, also called the <b>app bar</b>, is the bar at the top of an activity. It has three jobs: show where the user is, give the most used actions, and offer a way to move up.</p>
+<figure><svg class="dia" viewBox="0 0 720 222" role="img" aria-label="An app bar with labels for the navigation button, title, action items and overflow menu">
+<rect class="box" x="130" y="80" width="460" height="130" rx="14"/><rect class="fill" x="130" y="80" width="460" height="60" rx="14"/>
+<path class="line" d="M178 110h-24m9-9-9 9 9 9"/><text x="200" y="116" class="b">My Results</text>
+<circle class="line" cx="454" cy="107" r="9"/><path class="line" d="m461 114 8 8"/>
+<path class="line" d="M508 120v-16M508 104l-7 7M508 104l7 7M496 122h24"/>
+<circle class="solid" cx="560" cy="101" r="2.500"/><circle class="solid" cx="560" cy="110" r="2.500"/><circle class="solid" cx="560" cy="119" r="2.500"/>
+<text x="360" y="182" text-anchor="middle" class="sm">content of the activity</text>
+<text x="100" y="30" text-anchor="middle" class="b">Up button</text><path class="thin" d="M110 40l48 52"/>
+<text x="246" y="30" text-anchor="middle" class="b">Title</text><path class="thin" d="M246 40v52"/>
+<text x="470" y="30" text-anchor="middle" class="b">Action items</text><path class="thin" d="M462 40l-8 50M480 40l24 54"/>
+<text x="640" y="30" text-anchor="middle" class="b">Overflow</text><path class="thin" d="M628 40l-60 54"/>
+</svg><figcaption>The action bar. Items that do not fit, or are rarely used, go into the overflow menu behind the three dots.</figcaption></figure>
+<ul><li><b>Up button or app icon:</b> moves to the parent screen, or opens a side menu.</li><li><b>Title:</b> the name of the current screen.</li><li><b>Action items:</b> icons for frequent actions.</li><li><b>Overflow menu:</b> the rest, such as Settings and Help.</li></ul>
+<p>The action bar came with Android 3.0. Before that, phones had a hardware Menu button, and many users never pressed it.</p>
+<box type="exam"><p>The <b>action bar</b> is a window feature at the top of an activity. It shows the app or screen identity, supports navigation, and gives access to important actions. Its parts are the Up button or icon, the title, the action items and the overflow menu.</p></box>
+</topic>
+
+<topic title="Toolbar: the action bar you control">
+<p class="lead">The built-in action bar is like a sign fixed to the wall. You can change its words but not its place. A Toolbar is a sign on a stand. You can put it where you want.</p>
+<p>A <b>Toolbar</b> is a normal view that does the job of an action bar. It stands in your layout file, so you can move it, colour it, or place views inside it. Its behaviour is the same on all Android versions, because it comes with the app's libraries (AndroidX).</p>
+<figure><ol class="flow"><li><b>Theme</b><span>choose one that ends with NoActionBar</span></li><li><b>Layout</b><span>add a Toolbar at the top of the XML</span></li><li><b>Code</b><span>call setSupportActionBar(toolbar)</span></li></ol><figcaption>Three steps. If you skip the first one, the app stops with an error, because the window already has an action bar.</figcaption></figure>
+<pre><code>Toolbar bar = findViewById(R.id.toolbar);
+setSupportActionBar(bar);
+getSupportActionBar().setTitle("My Results");
+getSupportActionBar().setDisplayHomeAsUpEnabled(true);</code></pre>
+<p>The last line shows the Up arrow. The class here is <code>androidx.appcompat.widget.Toolbar</code>, and the activity must extend <code>AppCompatActivity</code>.</p>
+<check><q>Why is a Toolbar more flexible than the default action bar?</q><a>It is an ordinary view in your own layout. You can place it, style it and put other views inside it. The default bar is drawn by the window.</a></check>
+</topic>
+
+<topic title="Menus: adding actions to the bar">
+<p class="lead">A restaurant prints its menu card once, and the waiter brings it when asked. In Android you write the menu as an XML file, and the activity loads it when the bar is created.</p>
+<p>The items go into <code>res/menu/main_menu.xml</code>:</p>
+<pre><code>&lt;menu xmlns:android=
+        "http://schemas.android.com/apk/res/android"
+      xmlns:app=
+        "http://schemas.android.com/apk/res-auto"&gt;
+  &lt;item android:id="@+id/action_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/search"
+        app:showAsAction="ifRoom" /&gt;
+  &lt;item android:id="@+id/action_settings"
+        android:title="@string/settings"
+        app:showAsAction="never" /&gt;
+&lt;/menu&gt;</code></pre>
+<p>The attribute <code>showAsAction</code> decides the place of an item:</p>
+<table><thead><tr><th>Value</th><th>Result</th></tr></thead><tbody><tr><th><code>ifRoom</code></th><td>An icon in the bar if there is space, otherwise in the overflow menu</td></tr><tr><th><code>always</code></th><td>Always in the bar. Use it rarely</td></tr><tr><th><code>never</code></th><td>Always in the overflow menu</td></tr></tbody></table>
+<p>Two methods in the activity do the rest. The first loads the menu. The second reacts to a tap.</p>
+<pre><code>@Override
+public boolean onCreateOptionsMenu(Menu menu) {
+  getMenuInflater().inflate(R.menu.main_menu, menu);
+  return true;
+}
+
+@Override
+public boolean onOptionsItemSelected(MenuItem item) {
+  if (item.getItemId() == R.id.action_settings) {
+    startActivity(new Intent(this, SettingsActivity.class));
+    return true;
+  }
+  return super.onOptionsItemSelected(item);
+}</code></pre>
+<p>Return <code>true</code> to say "I have handled it". For other items, pass the event to the parent class.</p>
+<p>Two more kinds of menu exist. A <b>context menu</b> opens after a long press on an item. A <b>popup menu</b> opens next to the view that was tapped.</p>
+<box type="mistake"><p>Do not mix up the two methods. <code>onCreateOptionsMenu()</code> only builds the menu. The reaction to a tap belongs in <code>onOptionsItemSelected()</code>. And if <code>onCreateOptionsMenu()</code> returns false, the menu is not shown.</p></box>
+<check><q>An item has showAsAction="ifRoom". It is an icon on a tablet but is missing from the bar on a small phone. Where is it?</q><a>In the overflow menu behind the three dots, because there was no room in the bar.</a></check>
+</topic>
+
+<topic title="Up and Back">
+<p class="lead">In a building, "go up one floor" and "go back to where I was" can lead to different places. The same is true in an app.</p>
+<p><b>Up</b> is the arrow in the action bar. It follows the structure of the app and goes to the parent screen. <b>Back</b> is the button or gesture of the system. It follows time and returns to the screen seen before, even in another app.</p>
+<p>The parent is declared in the manifest:</p>
+<pre><code>&lt;activity android:name=".DetailActivity"
+          android:parentActivityName=".ListActivity" /&gt;</code></pre>
+<box type="example"><p>You tap a WhatsApp link to a product, and the shop app opens on its detail page. <b>Back</b> returns you to WhatsApp. <b>Up</b> takes you to the product list of the shop app. Up never leaves the app.</p></box>
+</topic>
+
+<topic title="Creating the interface in XML" covers="Creating the user interface">
+<p class="lead">An architect draws a plan, and the builders follow it. The XML layout is the plan. Android is the builder.</p>
+<p>In the <b>declarative</b> way, you describe the views in <code>res/layout/activity_main.xml</code>:</p>
+<pre><code>&lt;LinearLayout xmlns:android=
+        "http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"&gt;
+  &lt;EditText android:id="@+id/name"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:hint="@string/your_name" /&gt;
+  &lt;Button android:id="@+id/greet"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="@string/greet" /&gt;
+&lt;/LinearLayout&gt;</code></pre>
+<p><code>@+id/name</code> creates a new ID. <code>@string/greet</code> takes the text from <code>strings.xml</code>, so it can be translated. The activity loads the file and then finds the views:</p>
+<pre><code>setContentView(R.layout.activity_main);
+EditText name = findViewById(R.id.name);
+Button greet = findViewById(R.id.greet);
+greet.setOnClickListener(v -&gt;
+    Toast.makeText(this, "Salam, " + name.getText(),
+        Toast.LENGTH_SHORT).show());</code></pre>
+<p>Order matters. If you call <code>findViewById()</code> before <code>setContentView()</code>, no views exist yet. The method returns <code>null</code>, and the app stops at the first use of that variable.</p>
+</topic>
+
+<topic title="Creating the interface in code">
+<p class="lead">Sometimes you do not know in advance what to draw. A survey may have 3 questions or 30. Then you build the views while the app runs.</p>
+<pre><code>LinearLayout root = new LinearLayout(this);
+root.setOrientation(LinearLayout.VERTICAL);
+
+for (String q : questions) {
+  EditText box = new EditText(this);
+  box.setHint(q);
+  root.addView(box, new LinearLayout.LayoutParams(
+      ViewGroup.LayoutParams.MATCH_PARENT,
+      ViewGroup.LayoutParams.WRAP_CONTENT));
+}
+setContentView(root);</code></pre>
+<p>This is the <b>programmatic</b> way. <code>LayoutParams</code> does the job of <code>layout_width</code> and <code>layout_height</code>. Here <code>setContentView()</code> receives a view object and not a file ID. Sizes in code are in pixels, so you must convert dp yourself.</p>
+<table><thead><tr><th></th><th>XML</th><th>Java code</th></tr></thead><tbody>
+<tr><th>Design and logic</th><td>Kept apart</td><td>Mixed together</td></tr>
+<tr><th>Preview while editing</th><td>Yes, in the layout editor</td><td>No</td></tr>
+<tr><th>Different layouts for landscape or tablet</th><td>Easy, by folders</td><td>You write the conditions</td></tr>
+<tr><th>Views known only at run time</th><td>Difficult</td><td>Easy</td></tr></tbody></table>
+<figure><div class="quad"><div><b>Fixed login screen</b><p>Use XML. The views never change.</p></div><div><b>Survey with unknown questions</b><p>Use code in a loop.</p></div><div><b>Long list of similar rows</b><p>XML for one row, a list view repeats it.</p></div><div><b>Form with one optional part</b><p>XML, then show or hide the part in code.</p></div></div><figcaption>Most real screens use XML for the structure and a little code for the parts that change.</figcaption></figure>
+<box type="trick"><p>Ask one question: <b>"Do I know the views before the app runs?"</b> If yes, use XML. If no, use code.</p></box>
+<p>Today many new apps use <b>Jetpack Compose</b>, in which the interface is written as Kotlin functions with no XML. The course books teach XML views, which are still fully supported.</p>
+<check><q>Both ways end with setContentView(). What do you pass to it in each way?</q><a>In the XML way you pass R.layout.activity_main. In the programmatic way you pass the root view object, such as root.</a></check>
+</topic>
+
+<recap><li>The action bar has the Up button or icon, the title, action items and the overflow menu.</li><li>A Toolbar is a view that works as the action bar. Use a NoActionBar theme with it.</li><li>Menu items are written in res/menu. showAsAction decides bar or overflow.</li><li>onCreateOptionsMenu builds the menu. onOptionsItemSelected handles taps.</li><li>Up follows the app structure. Back follows the order in time.</li><li>XML keeps design apart from logic and allows a preview.</li><li>Code is best when the views are known only at run time.</li></recap>
+
+<mcq><q>Where do items go that do not fit in the action bar?</q><a>Overflow menu</a><a>Status bar</a><a>Notification drawer</a><a>Navigation bar</a><why>The overflow menu opens from the three dots at the end of the bar.</why></mcq>
+<mcq><q>Which method runs when the user taps a menu item?</q><a>onOptionsItemSelected()</a><a>onCreateOptionsMenu()</a><a>setSupportActionBar()</a><a>onContextMenuClosed()</a><why>onCreateOptionsMenu only loads the menu. The reaction is in onOptionsItemSelected.</why></mcq>
+<mcq><q>Which theme do you need before you use your own Toolbar as the action bar?</q><a>A NoActionBar theme</a><a>A dark theme</a><a>A dialog theme</a><a>A full-screen theme</a><why>Otherwise the window already has an action bar and setSupportActionBar fails.</why></mcq>
+<mcq><q>What does @+id/name do in a layout file?</q><a>Creates a new ID called name</a><a>Reads a text called name</a><a>Loads an image called name</a><a>Calls a method called name</a><why>The plus sign adds the ID to the R class if it does not exist yet.</why></mcq>
+<mcq><q>You open a shop app from a link in an e-mail and press Up. Where do you go?</q><a>The parent screen inside the shop app</a><a>The e-mail that held the link</a><a>The home screen of the phone</a><a>The browser start page</a><why>Up follows the structure of the app. The system Back would return to the e-mail.</why></mcq>
+<mcq><q>findViewById() returns null for a button that exists in the XML. What is the most likely cause?</q><a>It was called before setContentView()</a><a>The button has no text</a><a>The button is inside a LinearLayout</a><a>The activity has no menu</a><why>Before setContentView the view tree does not exist, so nothing can be found.</why></mcq>
+
+<short marks="3"><q>What is an action bar? Name its main parts.</q><p>The action bar is the bar at the top of an activity that shows the identity of the screen and gives navigation and actions. Its main parts are the Up button or app icon, the title, the action items and the overflow menu.</p></short>
+<short marks="3"><q>How is a Toolbar different from the default action bar?</q><p>The default action bar is drawn by the window and has a fixed place. A Toolbar is a normal view in the layout. It can be placed anywhere, styled freely and can hold other views. It becomes the action bar by calling setSupportActionBar() in an activity with a NoActionBar theme.</p></short>
+<short marks="2"><q>What does showAsAction="ifRoom" mean?</q><p>The item is shown as an icon in the action bar if there is enough space. If there is no space, it is moved to the overflow menu.</p></short>
+<short marks="3"><q>Differentiate between Up and Back navigation.</q><p>Up is the arrow in the action bar. It goes to the parent screen in the app's structure and never leaves the app. Back is the system button or gesture. It returns to the last screen seen, which may be in another app.</p></short>
+<short marks="4"><q>Give two advantages of XML layouts and two situations where code is better.</q><p>XML keeps the design apart from the Java logic, and it can be previewed in the layout editor. It also allows different files for landscape and tablets. Code is better when the number of views is known only at run time, such as a survey loaded from a server. It is also better when views must be added in reply to the user, such as an "add another phone number" button.</p></short>
+
+<long marks="10"><q>Explain two ways of creating a user interface in Android with code examples. Compare them and state when each is suitable.</q><plan><li>Name the two ways: declarative (XML) and programmatic (Java).</li><li>Show a short XML layout and how the activity loads it.</li><li>Show the same in Java with LayoutParams and addView.</li><li>Compare in a table.</li><li>End with when to use which, and say that they can be mixed.</li></plan>
+<p>An Android interface is a tree of views. It can be created declaratively in XML or programmatically in Java.</p>
+<p><b>1. XML.</b> The views are described in a file in <code>res/layout</code>.</p>
+<pre><code>&lt;Button android:id="@+id/greet"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="@string/greet" /&gt;</code></pre>
+<p>The activity loads the file by <code>setContentView(R.layout.activity_main)</code> and gets the button by <code>findViewById(R.id.greet)</code>.</p>
+<p><b>2. Java.</b> The objects are created while the app runs.</p>
+<pre><code>LinearLayout root = new LinearLayout(this);
+Button greet = new Button(this);
+greet.setText(R.string.greet);
+root.addView(greet, new LinearLayout.LayoutParams(
+    ViewGroup.LayoutParams.WRAP_CONTENT,
+    ViewGroup.LayoutParams.WRAP_CONTENT));
+setContentView(root);</code></pre>
+<table><thead><tr><th></th><th>XML</th><th>Java</th></tr></thead><tbody><tr><th>Separation of design and logic</th><td>Yes</td><td>No</td></tr><tr><th>Preview</th><td>Yes</td><td>No</td></tr><tr><th>Support for other screens</th><td>By folders</td><td>By your own conditions</td></tr><tr><th>Views unknown in advance</th><td>Difficult</td><td>Easy</td></tr></tbody></table>
+<p>XML suits fixed screens such as a login form. Code suits screens that depend on data, such as a survey from a server. Most apps mix them: XML gives the structure, and code adds or changes a few views.</p></long>
+
+<card><q>Action bar (app bar)</q><a>The bar at the top with title, navigation and actions.</a></card>
+<card><q>Overflow menu</q><a>The menu behind the three dots for items that are not in the bar.</a></card>
+<card><q>Toolbar</q><a>A normal view that works as the action bar.</a></card>
+<card><q>setSupportActionBar()</q><a>Makes a Toolbar the action bar of the activity.</a></card>
+<card><q>onCreateOptionsMenu()</q><a>Loads the menu XML into the bar.</a></card>
+<card><q>onOptionsItemSelected()</q><a>Runs when the user taps a menu item.</a></card>
+<card><q>Context menu</q><a>A menu that opens after a long press on an item.</a></card>
+<card><q>Up and Back</q><a>Up goes to the parent screen. Back goes to the last screen seen.</a></card>
+<card><q>Programmatic UI</q><a>Creating views with Java code while the app runs.</a></card>
+<card><q>@string/greet</q><a>A reference to the text named greet in strings.xml.</a></card>

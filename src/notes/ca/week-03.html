@@ -1,0 +1,195 @@
+<title>Storage, I/O and what instructions do</title>
+<bigidea>The CPU is fast, and the outside world is slow. External storage and I/O modules let them work together. Machine instructions are the only language the CPU understands, and I/O is done with instructions too.</bigidea>
+<before>In week 2 you met external storage as the lower part of the memory hierarchy. Now you see how each device works, how the CPU talks to it, and what a machine instruction contains.</before>
+<goals>
+<li>describe how magnetic disks, SSDs, optical discs and tape store data</li>
+<li>explain why I/O modules are needed</li>
+<li>compare programmed I/O, interrupt-driven I/O and DMA</li>
+<li>name the four elements of a machine instruction</li>
+<li>list the types of operations and operands</li>
+</goals>
+
+<topic title="How external storage works" covers="External storage and input/output system">
+<p class="lead">Imagine an old music record with circles on it. To play one part, you move the arm to the right circle and wait for the part to come around. A magnetic disk works the same way.</p>
+<p>A <b>magnetic disk</b> is a round plate, called a <b>platter</b>, with a magnetic coating. A <b>head</b> reads and writes the bits as tiny magnetic marks. Data is arranged like this:</p>
+<ul>
+<li>A <b>track</b> is one circle on the surface.</li>
+<li>A <b>sector</b> is one small piece of a track, often 512 bytes. It is the smallest unit that is read or written.</li>
+<li>A <b>cylinder</b> is the set of tracks at the same position on all the platters.</li>
+</ul>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Top view of a disk platter with a track, a sector and the read write head on an arm">
+<circle class="fill" cx="220" cy="150" r="130"/><circle class="thin" cx="220" cy="150" r="100" style="fill:none"/><circle class="thin" cx="220" cy="150" r="70" style="fill:none"/><circle class="box" cx="220" cy="150" r="20"/>
+<path class="line bad" d="M290.700 79.300A100 100 0 0 1 318.500 132.600" style="stroke-width:9"/>
+<path class="line" d="M452 268L226 226" style="stroke-width:5"/><circle class="solid" cx="220" cy="222" r="9"/><circle class="solid" cx="456" cy="269" r="12"/>
+<path class="thin" d="M314 106L440 60"/>
+<text x="450" y="58" class="b">Sector</text>
+<text x="450" y="80" class="sm">a small piece of a track</text>
+<path class="thin" d="M319 160L440 146"/>
+<text x="450" y="144" class="b">Track</text>
+<text x="450" y="166" class="sm">one full circle</text>
+<text x="482" y="262" class="b">Head and arm</text>
+<text x="482" y="284" class="sm">moves in and out</text></svg>
+<figcaption>The arm moves the head to the right track. Then the disk turns until the right sector is under the head.</figcaption></figure>
+<table><thead><tr><th>Device</th><th>How it stores a bit</th><th>Good and bad points</th></tr></thead><tbody>
+<tr><th>Magnetic disk (HDD)</th><td>Magnetized spots on a spinning platter</td><td>Large and cheap, but slow and easily damaged by a fall</td></tr>
+<tr><th>SSD (flash)</th><td>Electric charge trapped in memory cells</td><td>Fast and silent, but costs more and cells wear out after many writes</td></tr>
+<tr><th>Optical disc (CD, DVD, Blu-ray)</th><td>Pits and flat areas read by a laser</td><td>Cheap and easy to move, but small capacity</td></tr>
+<tr><th>Magnetic tape</th><td>Magnetized strip on a reel</td><td>Lowest cost per bit, but only sequential access</td></tr></tbody></table>
+<check><q>Why is a random read faster on an SSD than on a hard disk?</q><a>An SSD has no moving parts. It does not have to move a head or wait for a platter to turn.</a></check>
+</topic>
+
+<topic title="Why we need I/O modules" covers="External storage and input/output system">
+<p class="lead">Your phone charger sits between the wall socket and the phone, because they do not match directly. An <b>I/O module</b> sits between the system bus and a device for the same reason.</p>
+<p>Devices, also called <b>peripherals</b>, are not connected straight to the bus. There are many kinds with different ways of working. Most are far slower than the CPU, and they often use different data sizes and formats.</p>
+<figure><svg class="dia" viewBox="0 0 720 250" role="img" aria-label="CPU, memory and an I/O module share the system bus. The I/O module is joined to a disk and a monitor">
+<use href="#chip" x="45" y="20" width="80" height="80"/>
+<text x="85" y="122" text-anchor="middle" class="b">CPU</text>
+<use href="#ram" x="195" y="20" width="80" height="80"/>
+<text x="235" y="122" text-anchor="middle" class="b">Memory</text>
+<rect class="solid" x="330" y="20" width="160" height="80" rx="10"/>
+<text x="410" y="55" text-anchor="middle" class="b onsolid">I/O module</text>
+<text x="410" y="76" text-anchor="middle" class="sm onsolid">buffer and control</text>
+<rect class="c0" x="30" y="184" width="470" height="36" rx="7.2"/>
+<text x="265" y="207.5" text-anchor="middle" class="b ong">System bus</text>
+<path class="line" d="M85 134L85 178M77.8 169.3L85 178L92.2 169.3M92.2 142.7L85 134L77.8 142.7"/>
+<path class="line" d="M235 134L235 178M227.8 169.3L235 178L242.2 169.3M242.2 142.7L235 134L227.8 142.7"/>
+<path class="line" d="M410 108L410 178M402.8 169.3L410 178L417.2 169.3M417.2 116.7L410 108L402.8 116.7"/>
+<path class="line" d="M498 60L548 60M539.3 67.2L548 60L539.3 52.8M506.7 52.8L498 60L506.7 67.2"/>
+<use href="#disk" x="556" y="26" width="68" height="68"/>
+<text x="590" y="122" text-anchor="middle" class="b">Disk</text>
+<use href="#monitor" x="640" y="26" width="68" height="68"/>
+<text x="674" y="122" text-anchor="middle" class="b">Monitor</text></svg>
+<figcaption>The I/O module speaks to the bus on one side and to the device on the other.</figcaption></figure>
+<p>An I/O module has five jobs: control and timing, communication with the CPU, communication with the device, <b>data buffering</b> (holding data for a moment to hide the speed difference) and error detection.</p>
+<box type="trick"><p>Jobs of an I/O module: <b>"Three Cs, B, E"</b>. <b>C</b>ontrol, <b>C</b>PU talk, <b>C</b>onnection to device, <b>B</b>uffering, <b>E</b>rror detection.</p></box>
+</topic>
+
+<topic title="Three ways to do I/O" covers="External storage and input/output system">
+<p class="lead">You ordered biryani for home delivery. You can stand at the door and keep looking for the rider. You can do your work until the bell rings. Or you can ask your brother to receive it and tell you when everything is on the table. These are the three I/O techniques.</p>
+<ul>
+<li><b>Programmed I/O:</b> the CPU gives the command, then checks the device status again and again until it is ready. This checking is called <b>polling</b> or busy waiting. The CPU also moves each word itself.</li>
+<li><b>Interrupt-driven I/O:</b> the CPU gives the command and does other work. When the device is ready, the I/O module sends an <b>interrupt</b> signal. The CPU stops, moves the word, and returns to its work.</li>
+<li><b>Direct memory access (DMA):</b> the CPU gives the whole job to a <b>DMA module</b>. The DMA module moves the block between the device and memory by itself, and interrupts the CPU only once, at the end.</li>
+</ul>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="CPU time in programmed I/O, interrupt-driven I/O and DMA">
+<text x="10" y="42" class="b">Programmed I/O</text>
+<rect class="c1" x="190" y="20" width="480" height="34" rx="6.8"/>
+<text x="430" y="42.5" text-anchor="middle" class="b ong">busy: checks and moves every word</text>
+<text x="10" y="122" class="b">Interrupt-driven</text>
+<rect class="c0" x="190" y="100" width="90" height="34" rx="6.8"/>
+<text x="235" y="122.5" text-anchor="middle" class="b ong">work</text>
+<rect class="c1" x="284" y="100" width="30" height="34" rx="6.8"/>
+<rect class="c0" x="318" y="100" width="90" height="34" rx="6.8"/>
+<text x="363" y="122.5" text-anchor="middle" class="b ong">work</text>
+<rect class="c1" x="412" y="100" width="30" height="34" rx="6.8"/>
+<rect class="c0" x="446" y="100" width="90" height="34" rx="6.8"/>
+<text x="491" y="122.5" text-anchor="middle" class="b ong">work</text>
+<rect class="c1" x="540" y="100" width="30" height="34" rx="6.8"/>
+<rect class="c0" x="574" y="100" width="96" height="34" rx="6.8"/>
+<text x="622" y="122.5" text-anchor="middle" class="b ong">work</text>
+<text x="190" y="160" class="sm">each orange part: one interrupt, one word moved</text>
+<text x="10" y="222" class="b">DMA</text>
+<rect class="c1" x="190" y="200" width="40" height="34" rx="6.8"/>
+<rect class="c0" x="234" y="200" width="392" height="34" rx="6.8"/>
+<text x="430" y="222.5" text-anchor="middle" class="b ong">CPU works, DMA module moves the block</text>
+<rect class="c1" x="630" y="200" width="40" height="34" rx="6.8"/>
+<text x="190" y="260" class="sm">start the job</text>
+<text x="670" y="260" text-anchor="end" class="sm">one interrupt at the end</text></svg>
+<figcaption>Blue is useful work. Orange is time the CPU spends on I/O. DMA leaves the CPU free for almost the whole transfer.</figcaption></figure>
+<p><b>Worked example.</b> A device must send a block of 4096 bytes, 4 bytes (one word) at a time. With interrupt-driven I/O there are 4096 / 4 = <b>1024 interrupts</b>. With DMA there is <b>1 interrupt</b>.</p>
+<table><thead><tr><th></th><th>Programmed</th><th>Interrupt-driven</th><th>DMA</th></tr></thead><tbody>
+<tr><th>CPU waits for device?</th><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><th>Who moves the data?</th><td>CPU</td><td>CPU</td><td>DMA module</td></tr>
+<tr><th>Interrupts</th><td>None</td><td>One per word</td><td>One per block</td></tr>
+<tr><th>Best for</th><td>Very simple systems</td><td>Slow devices, such as a keyboard</td><td>Large blocks, such as disk data</td></tr></tbody></table>
+<box type="exam"><p><b>Direct memory access (DMA)</b> is a technique in which a DMA module transfers a block of data directly between an I/O module and main memory without passing it through the CPU. The CPU is involved only at the beginning and at the end of the transfer.</p></box>
+<box type="mistake"><p>Interrupt-driven I/O does <b>not</b> free the CPU from moving data. It only removes the waiting. Only DMA removes the moving.</p></box>
+<check><q>What four facts must the CPU give the DMA module?</q><a>Read or write, the address of the device, the starting address in memory, and the number of words.</a></check>
+</topic>
+
+<topic title="What is inside a machine instruction" covers="Instruction set characteristics and functions">
+<p class="lead">"Take 5 chairs from room A and put them in room B." An order like this tells you what to do, with what, and where to put the result. A machine instruction does the same.</p>
+<p>The set of all instructions a CPU can execute is its <b>instruction set</b>. Each instruction contains four elements:</p>
+<figure><ol class="layers"><li><b>Operation code (opcode)</b><span>What to do, such as ADD or LOAD</span></li><li><b>Source operand reference</b><span>Where the input data is</span></li><li><b>Result operand reference</b><span>Where to put the answer</span></li><li><b>Next instruction reference</b><span>Where to go next, usually just the following instruction</span></li></ol>
+<figcaption>The four elements of a machine instruction. The last one is normally not written, because the PC already gives the next address.</figcaption></figure>
+<p>An operand can be in main memory (or cache), in a CPU register, in the instruction itself (an <b>immediate</b> value), or in an I/O device.</p>
+<p>Inside the machine an instruction is only bits. Humans write a short name for the opcode, called a <b>mnemonic</b>: ADD, SUB, MPY, DIV, LOAD, STOR.</p>
+<check><q>In the instruction <code>ADD R1, B</code>, which element is ADD?</q><a>The opcode. It says which operation to do.</a></check>
+</topic>
+
+<topic title="Types of operands and operations" covers="Instruction set characteristics and functions">
+<p class="lead">A high-level line such as <code>x = x + y</code> becomes a few machine instructions. They bring data in, work on it, store it, and decide what runs next.</p>
+<p>Machine instructions work on four kinds of data: <b>addresses</b>, <b>numbers</b> (integer, floating point, decimal), <b>characters</b> (such as ASCII) and <b>logical data</b> (single bits).</p>
+<table><thead><tr><th>Type of operation</th><th>What it does</th><th>Examples</th></tr></thead><tbody>
+<tr><th>Data transfer</th><td>Copies data between places</td><td>MOVE, LOAD, STORE, PUSH, POP</td></tr>
+<tr><th>Arithmetic</th><td>Calculates</td><td>ADD, SUB, MPY, DIV</td></tr>
+<tr><th>Logical</th><td>Works on bits</td><td>AND, OR, XOR, NOT, shift, rotate</td></tr>
+<tr><th>Conversion</th><td>Changes the format</td><td>Binary to decimal</td></tr>
+<tr><th>I/O</th><td>Moves data to or from devices</td><td>IN, OUT</td></tr>
+<tr><th>System control</th><td>Only for the operating system</td><td>Change a protection key</td></tr>
+<tr><th>Transfer of control</th><td>Changes which instruction is next</td><td>Branch, skip, CALL, RETURN</td></tr></tbody></table>
+<p><b>Shift example.</b> Take the 8 bits 1001 0110 and move them right by one. A <b>logical shift</b> fills with 0 and gives 0100 1011. An <b>arithmetic shift</b> copies the sign bit and gives 1100 1011. As signed numbers, the arithmetic shift changed -106 to -53, which is exactly a division by 2.</p>
+<check><q>Which type of operation is a procedure CALL?</q><a>Transfer of control. It changes the next instruction to be executed.</a></check>
+</topic>
+
+<topic title="Byte order: big-endian and little-endian">
+<p class="lead">Some people write a date starting with the day, others start with the year. Computers also differ in the order in which they store the bytes of one number.</p>
+<p>Take the 32-bit hexadecimal number 12345678 stored at address 100. It has four bytes: 12, 34, 56 and 78. The most significant byte is 12.</p>
+<table class="cells"><thead><tr><th>Address</th><th>100</th><th>101</th><th>102</th><th>103</th></tr></thead><tbody>
+<tr><th>Big-endian</th><td class="a">12</td><td class="b">34</td><td class="c">56</td><td class="d">78</td></tr>
+<tr><th>Little-endian</th><td class="d">78</td><td class="c">56</td><td class="b">34</td><td class="a">12</td></tr></tbody></table>
+<p><b>Big-endian</b> puts the most significant byte at the lowest address. <b>Little-endian</b> puts the least significant byte there. Intel x86 is little-endian. A problem appears when two different machines exchange data, so the bytes must sometimes be swapped.</p>
+<box type="example"><p>"Big end first" is like writing 25 December as "December 25" on a form that begins with the bigger unit. If the reader expects the other order, 05/06 can be read as two different dates. The digits are correct, but the order must be agreed.</p></box>
+</topic>
+
+<recap>
+<li>A disk has platters, tracks and sectors. SSDs have no moving parts.</li>
+<li>An I/O module does control and timing, CPU and device communication, buffering and error detection.</li>
+<li>Programmed I/O: the CPU waits. Interrupt-driven: the CPU works until called. DMA: the CPU only starts and ends the job.</li>
+<li>An instruction has an opcode, source reference, result reference and next instruction reference.</li>
+<li>Operand types: addresses, numbers, characters, logical data.</li>
+<li>Operation types: data transfer, arithmetic, logical, conversion, I/O, system control, transfer of control.</li>
+<li>Big-endian stores the most significant byte at the lowest address. Little-endian does the opposite.</li>
+</recap>
+
+<mcq><q>What is one full circle on a disk surface called?</q><a>Track</a><a>Sector</a><a>Cylinder</a><a>Platter</a><why>A track is one circle. A sector is a small piece of it.</why></mcq>
+<mcq><q>In which I/O technique does the CPU check the device status again and again?</q><a>Programmed I/O</a><a>Interrupt-driven I/O</a><a>Direct memory access</a><a>I/O channel transfer</a><why>Repeated checking is called polling, or busy waiting.</why></mcq>
+<mcq><q>In DMA, when is the CPU involved?</q><a>At the beginning and at the end of the block</a><a>For each word that is moved</a><a>Only when an error happens</a><a>Only in the middle of the transfer</a><why>The CPU gives the job to the DMA module and receives one interrupt when the block is complete.</why></mcq>
+<mcq><q>Which part of an instruction says what operation to perform?</q><a>Opcode</a><a>Source operand reference</a><a>Result operand reference</a><a>Immediate operand</a><why>The operation code is a binary code for the operation.</why></mcq>
+<mcq><q>A device sends 1024 bytes, 2 bytes at a time, by interrupt-driven I/O with one interrupt for each transfer. How many interrupts occur?</q><a>512</a><a>1</a><a>1024</a><a>2048</a><why>1024 / 2 = 512 transfers, and each one needs an interrupt.</why></mcq>
+<mcq><q>The number AABBCCDD (hexadecimal) is stored at address 200 on a little-endian machine. Which byte is at address 200?</q><a>DD</a><a>AA</a><a>BB</a><a>CC</a><why>Little-endian stores the least significant byte at the lowest address.</why></mcq>
+
+<short marks="3"><q>List the main functions of an I/O module.</q><p>Control and timing, processor communication, device communication, data buffering and error detection. Buffering is important because the devices are much slower than the CPU and memory.</p></short>
+<short marks="3"><q>Differentiate between programmed I/O and interrupt-driven I/O.</q><p>In programmed I/O the CPU gives a command and then waits, checking the status until the device is ready. In interrupt-driven I/O the CPU continues with other work, and the I/O module interrupts it when ready. In both methods the CPU itself moves the data between the module and memory.</p></short>
+<short marks="4"><q>What are the elements of a machine instruction?</q><p>(1) Operation code: the operation to perform. (2) Source operand reference: where the input is. (3) Result operand reference: where the result goes. (4) Next instruction reference: where to fetch the next instruction. It is usually implicit, because instructions run in sequence.</p></short>
+<short marks="2"><q>What is the difference between big-endian and little-endian?</q><p>In big-endian order the most significant byte is stored at the lowest address. In little-endian order the least significant byte is stored at the lowest address.</p></short>
+<short marks="3"><q>Give three types of operations in an instruction set, with an example of each.</q><p>Data transfer, such as LOAD, copies data between memory and registers. Arithmetic, such as ADD, performs calculations. Transfer of control, such as BRANCH, changes which instruction is executed next.</p></short>
+
+<long marks="10"><q>Explain the three techniques for performing I/O. Compare them in a table and say which is best for reading a large file from disk.</q><plan>
+<li>Start with why I/O is slow compared with the CPU.</li>
+<li>Explain each technique in two or three lines: who waits, who moves the data.</li>
+<li>Compare them in a table.</li>
+<li>Give one calculation with the number of interrupts.</li>
+<li>End with DMA and the reason.</li>
+</plan>
+<p>I/O devices are far slower than the CPU. The three techniques differ in how much CPU time they use.</p>
+<p><b>Programmed I/O.</b> The CPU sends a command to the I/O module and then keeps checking the status. When the device is ready, the CPU moves one word. It repeats this for every word, so the CPU is busy all the time.</p>
+<p><b>Interrupt-driven I/O.</b> The CPU sends the command and continues with other work. The I/O module sends an interrupt when data is ready. The CPU saves its state, moves one word, and continues.</p>
+<p><b>DMA.</b> The CPU gives the DMA module the operation (read or write), the device address, the memory address and the number of words. The DMA module moves the block directly and interrupts the CPU once at the end.</p>
+<table><thead><tr><th></th><th>Programmed</th><th>Interrupt-driven</th><th>DMA</th></tr></thead><tbody>
+<tr><th>CPU waiting</th><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><th>Data moved by</th><td>CPU</td><td>CPU</td><td>DMA module</td></tr>
+<tr><th>Interrupts for 1024 words</th><td>0</td><td>1024</td><td>1</td></tr></tbody></table>
+<p>For a large file from disk, DMA is best. The CPU is needed only at the start and the end, so it can run other programs during the transfer.</p>
+</long>
+
+<card><q>Track</q><a>One circle on a disk surface.</a></card>
+<card><q>Sector</q><a>A small piece of a track, the smallest unit that is read or written.</a></card>
+<card><q>I/O module</q><a>The interface between the system bus and one or more devices.</a></card>
+<card><q>Polling</q><a>The CPU checks the device status again and again until it is ready.</a></card>
+<card><q>DMA</q><a>A module moves a block between a device and memory without the CPU moving each word.</a></card>
+<card><q>Opcode</q><a>The part of an instruction that says which operation to do.</a></card>
+<card><q>Mnemonic</q><a>A short name for an opcode, such as ADD or LOAD.</a></card>
+<card><q>Transfer of control</q><a>Instructions that change what runs next, such as branch and CALL.</a></card>
+<card><q>Little-endian</q><a>The least significant byte is stored at the lowest address.</a></card>
+<card><q>Arithmetic shift</q><a>A shift right that copies the sign bit, so it divides a signed number by 2.</a></card>

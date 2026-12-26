@@ -1,0 +1,199 @@
+<title>System calls and processes</title>
+<bigidea>A program asks the OS for help with a system call. When a program runs, it becomes a process, and the OS tracks it from birth to end.</bigidea>
+<before>In week 1 you saw user mode and kernel mode. This week you see how a program crosses from one to the other, and what the OS remembers about each running program.</before>
+<goals><li>explain what a system call is and name its types</li><li>tell a program from a process</li><li>draw the process state diagram</li><li>list the contents of a PCB</li><li>explain scheduling queues and the context switch</li></goals>
+
+<topic title="System calls" covers="System calls">
+<p class="lead">At a bank you cannot walk into the safe. You fill in a slip, and the cashier does the work for you. A system call is that slip.</p>
+<p>A user program cannot read a disk or use a printer directly, because those instructions are privileged. It must ask the kernel. A <b>system call</b> is the way a program requests a service from the OS.</p>
+<p>Programmers mostly do not make system calls directly. They call a function of an <b>API</b> (Application Programming Interface), such as the POSIX API on Linux or the Windows API. The function then makes the real system call.</p>
+<figure><ol class="flow"><li><b>Program</b><span>calls printf()</span></li><li><b>C library (API)</b><span>printf() calls write()</span></li><li><b>System call interface</b><span>finds the call number in a table</span></li><li><b>Kernel</b><span>runs the code and returns the result</span></li></ol><figcaption>One printf() line leads to a write() system call. Each system call has its own number.</figcaption></figure>
+<p>The program can pass parameters to the OS in three ways: in <b>registers</b>, in a <b>block</b> in memory whose address is put in a register, or by pushing them on the <b>stack</b>.</p>
+<table><thead><tr><th>Type of system call</th><th>What it does</th><th>UNIX examples</th></tr></thead><tbody>
+<tr><th>Process control</th><td>Create, end or wait for a process</td><td>fork(), exit(), wait()</td></tr>
+<tr><th>File management</th><td>Open, read, write and close files</td><td>open(), read(), write()</td></tr>
+<tr><th>Device management</th><td>Request, use and release devices</td><td>ioctl(), read()</td></tr>
+<tr><th>Information maintenance</th><td>Get time, process ID and other data</td><td>getpid(), alarm()</td></tr>
+<tr><th>Communications</th><td>Send and receive data</td><td>pipe(), shmget()</td></tr>
+<tr><th>Protection</th><td>Set permissions</td><td>chmod(), chown()</td></tr></tbody></table>
+<box type="trick"><p>The six types in order: <b>"Pakistani Fans Definitely Invite Cricket Players"</b>. <b>P</b>rocess, <b>F</b>ile, <b>D</b>evice, <b>I</b>nformation, <b>C</b>ommunications, <b>P</b>rotection.</p></box>
+<check><q>Is printf() a system call?</q><a>No. It is a library function. It uses the system call write() to do the output.</a></check>
+</topic>
+
+<topic title="A process is a program in execution" covers="Process concept">
+<p class="lead">A recipe in a book is not food. Someone must cook it, using a kitchen and ingredients. The recipe is a program. The cooking is a <b>process</b>.</p>
+<p>A program is a passive file on the disk. A process is active: it has a current position in the code, values in registers, and memory. If you open the same browser twice, you have one program but two processes.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 290" role="img" aria-label="A process in memory has four sections: text, data, heap and stack, with free space between heap and stack">
+<text x="100" y="34" text-anchor="middle" class="sm">program on disk</text>
+<use href="#document" x="55" y="60" width="90" height="90"/><text x="100" y="170" text-anchor="middle" class="b">app.exe</text><text x="100" y="189" text-anchor="middle" class="sm">passive</text>
+<path class="line" d="M156 105L256 105M248.2 97.2L256 105L248.2 112.8"/>
+<text x="206" y="92" text-anchor="middle" class="sm">run</text>
+<text x="370" y="18" text-anchor="middle" class="sm">max address</text>
+<rect class="c0" x="275" y="28" width="190" height="50" rx="4"/><text x="370" y="58" text-anchor="middle" class="b ong">Stack</text>
+<rect class="box" x="275" y="78" width="190" height="74" rx="0"/>
+<rect class="c1" x="275" y="152" width="190" height="42" rx="4"/><text x="370" y="178" text-anchor="middle" class="b ong">Heap</text>
+<rect class="c2" x="275" y="194" width="190" height="38" rx="4"/><text x="370" y="218" text-anchor="middle" class="b ong">Data</text>
+<rect class="c3" x="275" y="232" width="190" height="38" rx="4"/><text x="370" y="256" text-anchor="middle" class="b ong">Text</text>
+<path class="thin" d="M335 80L335 108M342.8 100.2L335 108L327.2 100.2"/>
+<path class="thin" d="M405 150L405 122M397.2 129.8L405 122L412.8 129.8"/>
+<text x="370" y="120" text-anchor="middle" class="sm">free</text>
+<text x="482" y="58" class="sm">function calls, local variables</text>
+<text x="482" y="178" class="sm">memory from malloc()</text>
+<text x="482" y="218" class="sm">global variables</text>
+<text x="482" y="256" class="sm">the program code</text>
+<text x="370" y="286" text-anchor="middle" class="sm">address 0</text>
+</svg>
+<figcaption>A process in memory. The stack grows down and the heap grows up, so they share the free space between them.</figcaption></figure>
+<box type="exam"><p>A <b>process</b> is a program in execution. It includes the program code (text section), the program counter and registers, a stack, a data section and a heap. A program is a passive entity. A process is an active entity.</p></box>
+<p>One process can create another. The first is the <b>parent</b> and the new one is the <b>child</b>. On UNIX, fork() makes a child that is a copy of the parent:</p>
+<pre><code>pid = fork();
+if (pid == 0)
+    printf("child");      /* fork() returned 0 */
+else {
+    wait(NULL);           /* parent waits for the child */
+    printf("parent");     /* fork() returned the child's ID */
+}</code></pre>
+<p>Each fork() doubles the number of processes. So two fork() lines, one after the other, give 4 processes in total.</p>
+<p>The parent should call wait() to collect the result of its child. A child that has ended but was not collected yet is a <b>zombie</b>. A child whose parent has ended first is an <b>orphan</b>.</p>
+</topic>
+
+<topic title="Process states">
+<p class="lead">A process is not always running. Like a patient in a clinic, it may be registering, waiting for its turn, with the doctor, or waiting for a test result.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 310" role="img" aria-label="Process state diagram with new, ready, running, waiting and terminated">
+<rect class="fill" x="10" y="20" width="110" height="48" rx="10"/><text x="65" y="49" text-anchor="middle" class="b">new</text>
+<rect class="fill" x="150" y="120" width="120" height="48" rx="10"/><text x="210" y="149" text-anchor="middle" class="b">ready</text>
+<rect class="solid" x="450" y="120" width="120" height="48" rx="10"/><text x="510" y="149" text-anchor="middle" class="b onsolid">running</text>
+<rect class="fill" x="300" y="250" width="120" height="48" rx="10"/><text x="360" y="279" text-anchor="middle" class="b">waiting</text>
+<rect class="fill" x="590" y="20" width="120" height="48" rx="10"/><text x="650" y="49" text-anchor="middle" class="b">terminated</text>
+<path class="line" d="M65 68L65 144L148 144M140.2 136.2L148 144L140.2 151.8"/>
+<text x="108" y="134" text-anchor="middle" class="sm">admitted</text>
+<path class="line" d="M270 132L448 132M440.2 124.2L448 132L440.2 139.8"/>
+<text x="360" y="121" text-anchor="middle" class="sm">scheduler dispatch</text>
+<path class="line" d="M450 156L272 156M279.8 163.8L272 156L279.8 148.2"/>
+<text x="360" y="177" text-anchor="middle" class="sm">interrupt</text>
+<path class="line" d="M570 144L650 144L650 70M642.2 77.8L650 70L657.8 77.8"/>
+<text x="660" y="112" class="sm">exit</text>
+<path class="line" d="M510 168L510 274L422 274M429.8 281.8L422 274L429.8 266.2"/>
+<text x="522" y="228" class="sm">I/O or event wait</text>
+<path class="line" d="M300 274L210 274L210 170M202.2 177.8L210 170L217.8 177.8"/>
+<text x="200" y="228" text-anchor="end" class="sm">I/O or event done</text>
+</svg>
+<figcaption>The five process states. There is no arrow from waiting straight to running. A process always goes back to ready first.</figcaption></figure>
+<ul><li><b>New:</b> the process is being created.</li><li><b>Ready:</b> it has everything except the CPU.</li><li><b>Running:</b> its instructions are being executed.</li><li><b>Waiting:</b> it waits for an event, such as the end of an I/O operation.</li><li><b>Terminated:</b> it has finished.</li></ul>
+<box type="mistake"><p>Ready and waiting are different. A <b>ready</b> process could run right now if it got the CPU. A <b>waiting</b> process could not use the CPU even if it got it, because it needs something else first.</p></box>
+<check><q>A process is running and its time slice ends. Which state does it enter, and why not waiting?</q><a>Ready. It needs only the CPU and is not waiting for any event.</a></check>
+</topic>
+
+<topic title="Process control block (PCB)">
+<p class="lead">A hospital keeps one file for each patient. The OS keeps one record for each process. This record is the <b>process control block</b>, or PCB.</p>
+<figure><ol class="layers"><li><b>Process state</b><span>new, ready, running, waiting or terminated</span></li><li><b>Process number</b><span>the unique ID (PID)</span></li><li><b>Program counter</b><span>address of the next instruction</span></li><li><b>CPU registers</b><span>values that must be saved when it stops</span></li><li><b>Scheduling information</b><span>priority, pointers to queues</span></li><li><b>Memory information</b><span>base and limit registers, page tables</span></li><li><b>Accounting information</b><span>CPU time used, time limits</span></li><li><b>I/O status information</b><span>open files and devices given to it</span></li></ol><figcaption>The fields of a PCB. With these, the OS can stop a process and later continue it as if nothing happened.</figcaption></figure>
+</topic>
+
+<topic title="Scheduling queues and schedulers" covers="Process scheduling (queues, context switch)">
+<p class="lead">Processes that wait for the same thing stand in the same queue. The OS keeps these queues as linked lists of PCBs.</p>
+<ul><li><b>Job queue:</b> all processes in the system.</li><li><b>Ready queue:</b> processes in main memory that are ready to run.</li><li><b>Device queues:</b> processes waiting for a device. Each device has its own queue.</li></ul>
+<figure>
+<svg class="dia" viewBox="0 0 720 276" role="img" aria-label="A process leaves the ready queue for the CPU and returns after I/O or when its time slice ends">
+<text x="145" y="34" text-anchor="middle" class="b">Ready queue</text>
+<rect class="c0" x="40" y="48" width="70" height="50" rx="4"/><text x="75" y="78" text-anchor="middle" class="b ong">P4</text>
+<rect class="c1" x="110" y="48" width="70" height="50" rx="4"/><text x="145" y="78" text-anchor="middle" class="b ong">P3</text>
+<rect class="c2" x="180" y="48" width="70" height="50" rx="4"/><text x="215" y="78" text-anchor="middle" class="b ong">P2</text>
+<path class="line" d="M256 73L338 73M330.2 65.2L338 73L330.2 80.8"/>
+<text x="297" y="60" text-anchor="middle" class="sm">dispatch</text>
+<use href="#chip" x="343" y="30" width="84" height="84"/><text x="385" y="134" text-anchor="middle" class="b">CPU</text><text x="385" y="153" text-anchor="middle" class="sm">runs P1</text>
+<path class="line" d="M432 73L672 73M664.2 65.2L672 73L664.2 80.8"/>
+<text x="560" y="60" text-anchor="middle" class="sm">finished: exit</text>
+<path class="line" d="M470 73L470 172L16 172L16 73L36 73M28.2 65.2L36 73L28.2 80.8"/>
+<text x="190" y="162" text-anchor="middle" class="sm">time slice ended</text>
+<path class="line" d="M470 172L470 236L422 236M429.8 243.8L422 236L429.8 228.2"/>
+<rect class="fill" x="250" y="214" width="170" height="44" rx="10"/><text x="335" y="241" text-anchor="middle" class="b">Device queue</text>
+<path class="line" d="M250 236L16 236L16 176M8.2 183.8L16 176L23.8 183.8"/>
+<text x="130" y="226" text-anchor="middle" class="sm">I/O done</text>
+<text x="482" y="226" class="sm">asks for I/O</text>
+</svg>
+<figcaption>A process moves between queues all its life. It leaves the circle only when it finishes.</figcaption></figure>
+<p>The part of the OS that picks from a queue is a <b>scheduler</b>. There are three:</p>
+<table><thead><tr><th></th><th>Long-term (job)</th><th>Short-term (CPU)</th><th>Medium-term</th></tr></thead><tbody>
+<tr><th>What it does</th><td>Brings jobs from disk into memory</td><td>Picks a ready process for the CPU</td><td>Swaps processes out of memory and back in</td></tr>
+<tr><th>How often</th><td>Rarely (seconds, minutes)</td><td>Very often (milliseconds)</td><td>Sometimes</td></tr></tbody></table>
+<p>The long-term scheduler controls the <b>degree of multiprogramming</b>, which is the number of processes in memory. It should keep a good mix of <b>I/O-bound</b> processes (mostly I/O) and <b>CPU-bound</b> processes (mostly computing).</p>
+</topic>
+
+<topic title="Context switch">
+<p class="lead">You are doing maths homework and your mother asks for help in the kitchen. You put a bookmark in the page, go, and later continue from the bookmark. The CPU does the same.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 250" role="img" aria-label="The CPU runs P0, the kernel saves P0 and loads P1, P1 runs, then the kernel switches back">
+<text x="60" y="60" text-anchor="middle" class="b">P0</text>
+<text x="60" y="130" text-anchor="middle" class="b">Kernel</text>
+<text x="60" y="200" text-anchor="middle" class="b">P1</text>
+<rect class="c0" x="110" y="38" width="140" height="40" rx="4"/><text x="180" y="63" text-anchor="middle" class="b ong">runs</text>
+<rect class="solid" x="250" y="105" width="125" height="46" rx="10"/><text x="312.5" y="123" text-anchor="middle" class="sm onsolid">save PCB0</text><text x="312.5" y="143" text-anchor="middle" class="sm onsolid">load PCB1</text>
+<rect class="c1" x="375" y="178" width="120" height="40" rx="4"/><text x="435" y="203" text-anchor="middle" class="b ong">runs</text>
+<rect class="solid" x="495" y="105" width="125" height="46" rx="10"/><text x="557.5" y="123" text-anchor="middle" class="sm onsolid">save PCB1</text><text x="557.5" y="143" text-anchor="middle" class="sm onsolid">load PCB0</text>
+<rect class="c0" x="620" y="38" width="90" height="40" rx="4"/><text x="665" y="63" text-anchor="middle" class="b ong">runs</text>
+<path class="dash" d="M250 80L250 103"/>
+<path class="dash" d="M375 153L375 176"/>
+<path class="dash" d="M495 176L495 153"/>
+<path class="dash" d="M620 103L620 80"/>
+<path class="thin" d="M110 238L706 238M698.2 230.2L706 238L698.2 245.8"/>
+<text x="90" y="243" text-anchor="end" class="sm">time</text>
+</svg>
+<figcaption>Two context switches. While the kernel saves and loads, neither P0 nor P1 makes progress.</figcaption></figure>
+<box type="exam"><p>In a <b>context switch</b>, the OS saves the state of the current process in its PCB and loads the saved state of another process. Then the CPU runs that process. Context-switch time is pure <b>overhead</b>, because the system does no useful work during it.</p></box>
+<box type="example"><p>One cashier serves two queues. Each time he changes queues he puts away one set of forms and takes out another. A few changes are fine. If he changes every ten seconds, he spends the whole day moving paper.</p></box>
+<check><q>Why is the program counter saved during a context switch?</q><a>It holds the address of the next instruction. Without it, the process could not continue from where it stopped.</a></check>
+</topic>
+
+<recap><li>A system call is a request from a program to the kernel. An API function usually makes it for you.</li><li>Six types: process, file, device, information, communications, protection.</li><li>A program is passive. A process is a program in execution.</li><li>States: new, ready, running, waiting, terminated.</li><li>The PCB holds everything the OS needs to stop and continue a process.</li><li>Long-term scheduler: disk to memory. Short-term: ready to CPU. Medium-term: swapping.</li><li>A context switch saves one PCB and loads another. It is overhead.</li></recap>
+
+<mcq><q>A process is best described as</q><a>a program in execution</a><a>a program stored on the disk</a><a>a function inside the kernel</a><a>a group of related files</a><why>A program on disk is passive. It becomes a process when it is loaded and runs.</why></mcq>
+<mcq><q>Which section of a process holds local variables and return addresses?</q><a>Stack</a><a>Heap</a><a>Data</a><a>Text</a><why>Each function call puts its parameters, local variables and return address on the stack.</why></mcq>
+<mcq><q>A running process requests data from the disk. Its next state is</q><a>waiting</a><a>ready</a><a>new</a><a>terminated</a><why>It cannot continue until the data arrives, so it waits for the I/O to complete.</why></mcq>
+<mcq><q>Which transition is not possible?</q><a>Waiting to running</a><a>Running to ready</a><a>Ready to running</a><a>Waiting to ready</a><why>After its event is complete, a process goes to the ready queue and must be chosen by the scheduler again.</why></mcq>
+<mcq><q>Which scheduler controls the degree of multiprogramming?</q><a>Long-term scheduler</a><a>Short-term scheduler</a><a>Disk scheduler</a><a>Dispatcher</a><why>It decides how many jobs are brought into memory.</why></mcq>
+<mcq><q>A program calls fork() three times, one after another. How many processes exist in total, including the first one?</q><a>8</a><a>3</a><a>4</a><a>6</a><why>Every existing process makes a copy at each fork, so the number doubles: 2, 4, 8.</why></mcq>
+
+<short marks="3"><q>What is a system call? Name its types.</q><p>A system call is the interface through which a program requests a service from the operating system. When it is made, the CPU changes from user mode to kernel mode. The types are process control, file management, device management, information maintenance, communications and protection.</p></short>
+<short marks="3"><q>Differentiate between a program and a process.</q><p>A program is a passive set of instructions stored on the disk. A process is an active program in execution. A process has a program counter, registers, a stack and other resources, and it lives only while it runs. One program can have many processes.</p></short>
+<short marks="3"><q>What is a PCB? List any five of its fields.</q><p>A process control block is the data structure in which the OS keeps all information about one process. It contains the process state, process number, program counter, CPU registers, scheduling information, memory information, accounting information and I/O status information.</p></short>
+<short marks="3"><q>What is a context switch and why is it called overhead?</q><p>A context switch saves the state of the running process in its PCB and loads the state of another process from its PCB. It is overhead because the CPU does no useful work for any user process during that time.</p></short>
+<short marks="4"><q>Compare the long-term, short-term and medium-term schedulers.</q><p>The long-term scheduler selects jobs from the disk and loads them into memory. It runs rarely and controls the degree of multiprogramming. The short-term scheduler selects a ready process and gives it the CPU. It runs very often, so it must be fast. The medium-term scheduler removes a process from memory (swap out) and brings it back later (swap in).</p></short>
+
+<long marks="10"><q>Explain the process concept. Draw and explain the process state diagram, and describe the process control block.</q><plan><li>Define a process and contrast it with a program.</li><li>Name the four memory sections.</li><li>Draw the five-state diagram with labels on every arrow.</li><li>Explain each state and transition.</li><li>Define the PCB and list its fields.</li></plan>
+<p>A process is a program in execution. A program is a passive file on disk, while a process is active and has its own resources. In memory it has a text section (code), a data section (global variables), a heap (memory allocated at run time) and a stack (function calls and local variables).</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 310" role="img" aria-label="Process state diagram with new, ready, running, waiting and terminated">
+<rect class="fill" x="10" y="20" width="110" height="48" rx="10"/><text x="65" y="49" text-anchor="middle" class="b">new</text>
+<rect class="fill" x="150" y="120" width="120" height="48" rx="10"/><text x="210" y="149" text-anchor="middle" class="b">ready</text>
+<rect class="solid" x="450" y="120" width="120" height="48" rx="10"/><text x="510" y="149" text-anchor="middle" class="b onsolid">running</text>
+<rect class="fill" x="300" y="250" width="120" height="48" rx="10"/><text x="360" y="279" text-anchor="middle" class="b">waiting</text>
+<rect class="fill" x="590" y="20" width="120" height="48" rx="10"/><text x="650" y="49" text-anchor="middle" class="b">terminated</text>
+<path class="line" d="M65 68L65 144L148 144M140.2 136.2L148 144L140.2 151.8"/>
+<text x="108" y="134" text-anchor="middle" class="sm">admitted</text>
+<path class="line" d="M270 132L448 132M440.2 124.2L448 132L440.2 139.8"/>
+<text x="360" y="121" text-anchor="middle" class="sm">scheduler dispatch</text>
+<path class="line" d="M450 156L272 156M279.8 163.8L272 156L279.8 148.2"/>
+<text x="360" y="177" text-anchor="middle" class="sm">interrupt</text>
+<path class="line" d="M570 144L650 144L650 70M642.2 77.8L650 70L657.8 77.8"/>
+<text x="660" y="112" class="sm">exit</text>
+<path class="line" d="M510 168L510 274L422 274M429.8 281.8L422 274L429.8 266.2"/>
+<text x="522" y="228" class="sm">I/O or event wait</text>
+<path class="line" d="M300 274L210 274L210 170M202.2 177.8L210 170L217.8 177.8"/>
+<text x="200" y="228" text-anchor="end" class="sm">I/O or event done</text>
+</svg>
+<figcaption>Practise this drawing until you can do it without looking.</figcaption></figure>
+<ul><li><b>New to ready:</b> the OS admits the process into memory.</li><li><b>Ready to running:</b> the scheduler chooses it and it gets the CPU.</li><li><b>Running to ready:</b> an interrupt, such as the end of its time slice.</li><li><b>Running to waiting:</b> it asks for I/O or waits for an event.</li><li><b>Waiting to ready:</b> the I/O or event is complete.</li><li><b>Running to terminated:</b> it finishes.</li></ul>
+<p>The <b>process control block (PCB)</b> represents a process inside the OS. It stores the process state, process number, program counter, CPU registers, scheduling information, memory-management information, accounting information and I/O status information. When the CPU switches to another process, the OS saves the state in the PCB, and later reloads it so that the process continues correctly.</p></long>
+
+<card><q>System call</q><a>A program's request for a service from the OS kernel.</a></card>
+<card><q>Process</q><a>A program in execution.</a></card>
+<card><q>Ready state</q><a>The process has everything it needs except the CPU.</a></card>
+<card><q>Waiting state</q><a>The process waits for an event such as I/O completion.</a></card>
+<card><q>PCB</q><a>The record in which the OS stores all information about one process.</a></card>
+<card><q>Context switch</q><a>Saving the state of one process and loading the state of another.</a></card>
+<card><q>Long-term scheduler</q><a>Selects jobs from disk and loads them into memory.</a></card>
+<card><q>Short-term scheduler</q><a>Selects a ready process and gives it the CPU.</a></card>
+<card><q>Degree of multiprogramming</q><a>The number of processes in memory.</a></card>
+<card><q>fork()</q><a>UNIX system call that creates a child process as a copy of the parent.</a></card>

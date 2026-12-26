@@ -1,0 +1,183 @@
+<title>Measuring performance, and I/O devices</title>
+<bigidea>"This computer is fast" means nothing without a number. CPI, MIPS and benchmarks give numbers, but each can mislead you if you do not know what it hides. I/O devices have their own speeds, far below the CPU.</bigidea>
+<before>In week 6 you used execution time and speedup. In week 3 you compared programmed I/O, interrupts and DMA. Now you calculate performance from inside the CPU, and look closer at the devices and how they are connected.</before>
+<goals>
+<li>calculate the average CPI from an instruction mix</li>
+<li>calculate MIPS and explain why it can mislead</li>
+<li>explain benchmarks and the SPEC ratio</li>
+<li>find a geometric mean</li>
+<li>describe the kinds of I/O devices and how the CPU finds them</li>
+</goals>
+
+<topic title="Clock cycles and CPI" covers="Performance measurement and benchmarking">
+<p class="lead">A drummer in a band gives the beat, and all players move with it. The <b>clock</b> gives the beat in a CPU. Every step starts on a beat.</p>
+<p>The <b>clock rate</b> f is the number of beats per second, in hertz (Hz). The <b>cycle time</b> is the time of one beat: 1 / f. At 2 GHz one cycle takes 0.5 ns.</p>
+<p>Different instructions need different numbers of cycles. The average is called <b>CPI</b>, cycles per instruction. To find it, multiply each type's CPI by its share of the program, then add.</p>
+<table><thead><tr><th>Instruction type</th><th>Share</th><th>CPI</th><th>Share × CPI</th></tr></thead><tbody>
+<tr><th>ALU</th><td>50%</td><td>1</td><td>0.5</td></tr>
+<tr><th>Load and store</th><td>30%</td><td>3</td><td>0.9</td></tr>
+<tr><th>Branch</th><td>20%</td><td>2</td><td>0.4</td></tr>
+<tr><th>Total</th><td>100%</td><td></td><td><b>1.8</b></td></tr></tbody></table>
+<p>So the average CPI is 1.8. If the program has 100 million instructions and the clock is 2 GHz:</p>
+<p>T = instructions × CPI / clock rate = 100,000,000 × 1.8 / 2,000,000,000 = <b>0.09 s</b></p>
+<box type="exam"><p><b>CPI</b> (cycles per instruction) is the average number of clock cycles needed for one instruction of a program: <b>CPI = total clock cycles / instruction count</b>. It depends on the program, the instruction set and the CPU design.</p></box>
+<check><q>A program has 60% instructions with CPI 1 and 40% with CPI 4. Find the average CPI.</q><a>0.6 × 1 + 0.4 × 4 = 0.6 + 1.6 = 2.2.</a></check>
+</topic>
+
+<topic title="MIPS and MFLOPS" covers="Performance measurement and benchmarking">
+<p class="lead">A simple idea is to count how many million instructions a computer finishes in one second.</p>
+<p><b>MIPS = clock rate / (CPI × 10<sup>6</sup>)</b>, which is the same as instruction count / (time × 10<sup>6</sup>)</p>
+<p>For our example: 2,000,000,000 / (1.8 × 1,000,000) = <b>1111 MIPS</b>.</p>
+<p>For scientific work people count only floating-point operations. That gives <b>MFLOPS</b>, million floating-point operations per second.</p>
+<p>MIPS has a serious weakness. Instructions on different machines do different amounts of work. Look at one program on two computers, both at 1 GHz:</p>
+<table><thead><tr><th></th><th>Computer A</th><th>Computer B</th></tr></thead><tbody>
+<tr><th>Instructions needed</th><td>10 million</td><td>4 million</td></tr>
+<tr><th>CPI</th><td>1</td><td>2</td></tr>
+<tr><th>MIPS</th><td>1000</td><td>500</td></tr>
+<tr><th>Execution time</th><td>10 ms</td><td><b>8 ms</b></td></tr></tbody></table>
+<figure><svg class="dia" viewBox="0 0 720 230" role="img" aria-label="Bars show computer A with 1000 MIPS and 10 ms, computer B with 500 MIPS and 8 ms">
+<text x="200" y="26" text-anchor="middle" class="b">MIPS (looks better: A)</text>
+<text x="60" y="74" text-anchor="end" class="b">A</text>
+<rect class="c0" x="72" y="50" width="260" height="36" rx="7.2"/>
+<text x="202" y="73.5" text-anchor="middle" class="b ong">1000</text>
+<text x="60" y="124" text-anchor="end" class="b">B</text>
+<rect class="c1" x="72" y="100" width="130" height="36" rx="7.2"/>
+<text x="137" y="123.5" text-anchor="middle" class="b ong">500</text>
+<text x="560" y="26" text-anchor="middle" class="b">Time (really better: B)</text>
+<text x="420" y="74" text-anchor="end" class="b">A</text>
+<rect class="c0" x="432" y="50" width="260" height="36" rx="7.2"/>
+<text x="562" y="73.5" text-anchor="middle" class="b ong">10 ms</text>
+<text x="420" y="124" text-anchor="end" class="b">B</text>
+<rect class="c1" x="432" y="100" width="208" height="36" rx="7.2"/>
+<text x="536" y="123.5" text-anchor="middle" class="b ong">8 ms</text>
+<path class="thin" d="M376 16L376 150"/>
+<text x="360" y="196" text-anchor="middle" class="sm">Longer bar on the left looks good. Shorter bar on the right is really good.</text></svg>
+<figcaption>A has twice the MIPS, but B finishes the program first. Time is the honest measure.</figcaption></figure>
+<box type="mistake"><p>Do not compare two computers with <b>different instruction sets</b> by MIPS. A machine with simple instructions needs more of them, so its MIPS looks high even when it is slower.</p></box>
+</topic>
+
+<topic title="Benchmarks and SPEC" covers="Performance measurement and benchmarking">
+<p class="lead">Before you buy a motorcycle, you take a test ride on normal roads. You do not trust only the number on the brochure. For computers, the test ride is a benchmark.</p>
+<p>A <b>benchmark</b> is a standard program, or a set of programs, that is run on different computers to compare them. A good benchmark is written in a high-level language, is like real work, is easy to measure and is widely used.</p>
+<p>The best known organization is <b>SPEC</b> (Standard Performance Evaluation Corporation). Its CPU suite has integer programs and floating-point programs, taken from real applications. The books use SPEC CPU2006, which was later followed by CPU2017.</p>
+<p>SPEC does not report seconds. It compares each program with a fixed <b>reference machine</b>:</p>
+<p><b>SPEC ratio = time on the reference machine / time on the system under test</b></p>
+<p>A ratio of 4 means that your system is 4 times faster than the reference machine. SPEC gives two kinds of result. A <b>speed</b> metric tells how fast one task finishes. A <b>rate</b> metric tells how many tasks finish in a given time.</p>
+<box type="example"><p>Two schools give marks differently, so raw marks cannot be compared. If both give the same test to their students and compare with the same sample paper, the comparison becomes fair. The sample paper is the reference machine.</p></box>
+</topic>
+
+<topic title="Why SPEC uses the geometric mean" covers="Performance measurement and benchmarking">
+<p class="lead">You have several ratios and need one final number. A normal average is not fair to ratios.</p>
+<p>The <b>geometric mean</b> of n numbers is the n-th root of their product.</p>
+<figure><ol class="flow"><li><b>Ratios</b><span>100/50 = 2, 200/50 = 4, 400/50 = 8</span></li><li><b>Product</b><span>2 × 4 × 8 = 64</span></li><li><b>Third root</b><span>64 to the power 1/3 = 4</span></li></ol>
+<figcaption>Three programs have reference times 100, 200 and 400 s. The tested system needs 50 s for each. The SPEC result is 4. The arithmetic mean would be 4.67.</figcaption></figure>
+<p>Why is it fair? Suppose program P takes 2 s on X and 8 s on Y, and program Q takes 8 s on X and 2 s on Y. The two machines are clearly equal. The ratios are 4 and 0.25. Their arithmetic mean is 2.125, so X looks better if you divide one way, and Y looks better if you divide the other way. The geometric mean is √(4 × 0.25) = <b>1</b> both ways.</p>
+<box type="exam"><p>SPEC uses the <b>geometric mean</b> of the ratios, because the result of a comparison between two systems does not depend on which machine is the reference.</p></box>
+<box type="trick"><p><b>Times add, ratios multiply.</b> So average times with a normal mean, and average ratios with a root of the product.</p></box>
+<check><q>Find the geometric mean of 3 and 12.</q><a>The square root of 36 = 6.</a></check>
+</topic>
+
+<topic title="I/O devices" covers="Input output devices">
+<p class="lead">A person types a few letters in a second. A disk sends hundreds of millions of bytes in a second. The CPU must work with both.</p>
+<p>External devices, or <b>peripherals</b>, are put into three groups:</p>
+<ul>
+<li><b>Human-readable:</b> for people, such as screens, keyboards and printers.</li>
+<li><b>Machine-readable:</b> for equipment, such as disks, tapes and sensors.</li>
+<li><b>Communication:</b> for remote devices, such as network cards and modems.</li>
+</ul>
+<figure><svg class="dia" viewBox="0 0 720 280" role="img" aria-label="Inside an external device: control logic, a data buffer and a transducer, with control, status and data signals from the I/O module">
+<rect class="box" x="20" y="50" width="130" height="180" rx="10"/>
+<text x="85" y="145.5" text-anchor="middle" class="b">I/O module</text>
+<rect class="fill" x="300" y="30" width="230" height="220" rx="10"/>
+<text x="415" y="20" text-anchor="middle" class="b">External device</text>
+<rect class="c0" x="325" y="50" width="180" height="48" rx="9.6"/>
+<text x="415" y="79.5" text-anchor="middle" class="b ong">Control logic</text>
+<rect class="c1" x="325" y="116" width="180" height="48" rx="9.6"/>
+<text x="415" y="145.5" text-anchor="middle" class="b ong">Buffer</text>
+<rect class="c2" x="325" y="182" width="180" height="48" rx="9.6"/>
+<text x="415" y="211.5" text-anchor="middle" class="b ong">Transducer</text>
+<path class="line" d="M156 74L318 74M309.3 81.2L318 74L309.3 66.8"/>
+<text x="225" y="62" text-anchor="middle" class="sm">control</text>
+<path class="line" d="M318 108L156 108M164.7 100.8L156 108L164.7 115.2"/>
+<text x="225" y="98" text-anchor="middle" class="sm">status</text>
+<path class="line" d="M156 154L318 154M309.3 161.2L318 154L309.3 146.8M164.7 146.8L156 154L164.7 161.2"/>
+<text x="225" y="144" text-anchor="middle" class="sm">data bits</text>
+<path class="thin" d="M415 100L415 114"/>
+<path class="thin" d="M415 166L415 180"/>
+<path class="line" d="M538 206L610 206M601.3 213.2L610 206L601.3 198.8M546.7 198.8L538 206L546.7 213.2"/>
+<use href="#person" x="624" y="160" width="76" height="76"/>
+<text x="662" y="254" text-anchor="middle" class="sm">outside world</text></svg>
+<figcaption>Every device has the same inside plan. The transducer changes electrical signals to another form, such as light, sound or movement.</figcaption></figure>
+<ul>
+<li><b>Keyboard:</b> each key press is changed to a code, such as ASCII, and sent to the I/O module.</li>
+<li><b>Monitor:</b> shows characters and images from a video memory.</li>
+<li><b>Printer:</b> inkjet (drops of ink) or laser (toner and heat). Old impact printers strike a ribbon.</li>
+<li><b>Mouse and touchscreen:</b> send position changes.</li>
+</ul>
+<check><q>A temperature sensor in a factory sends its readings to a computer. Which group is it in?</q><a>Machine-readable. It communicates with equipment, not directly with a person.</a></check>
+</topic>
+
+<topic title="How the CPU finds and serves a device" covers="Input output devices">
+<p class="lead">A postman needs a house address. The CPU also needs an address for each device.</p>
+<table><thead><tr><th></th><th>Memory-mapped I/O</th><th>Isolated I/O</th></tr></thead><tbody>
+<tr><th>Addresses</th><td>Devices use part of the memory address space</td><td>Devices have their own separate space</td></tr>
+<tr><th>Instructions</th><td>Normal load and store</td><td>Special ones, such as IN and OUT</td></tr>
+<tr><th>Good side</th><td>Many instructions and modes can be used</td><td>No memory addresses are lost</td></tr>
+<tr><th>Bad side</th><td>Uses some of the memory space</td><td>Only a few I/O instructions</td></tr></tbody></table>
+<p>When an interrupt comes, the CPU must learn <b>which device</b> sent it. There are four ways: a separate interrupt line for each device, <b>software poll</b> (ask every module in turn), <b>daisy chain</b> (a signal passes from module to module until the right one answers with its number, called a <b>vector</b>) and <b>bus arbitration</b> (the module must first win the bus).</p>
+<p>In DMA, the DMA module and the CPU share one bus. The DMA module takes the bus for one cycle to move one word, and the CPU waits for that cycle. This is <b>cycle stealing</b>. It is not an interrupt, because the CPU saves nothing. It only pauses.</p>
+<check><q>Why does cycle stealing slow the CPU only a little?</q><a>The CPU loses just one bus cycle per word, and it often works from cache, where it does not need the bus.</a></check>
+</topic>
+
+<recap>
+<li>CPI = total cycles / instruction count. Use share × CPI and add.</li>
+<li>T = instruction count × CPI / clock rate.</li>
+<li>MIPS = clock rate / (CPI × 10<sup>6</sup>). It cannot compare different instruction sets.</li>
+<li>A benchmark is a standard program for comparing computers.</li>
+<li>SPEC ratio = reference time / tested time. The final value is a geometric mean.</li>
+<li>Devices are human-readable, machine-readable or for communication.</li>
+<li>Memory-mapped I/O uses load and store. Isolated I/O uses special instructions.</li>
+<li>DMA steals bus cycles. The CPU pauses but is not interrupted.</li>
+</recap>
+
+<mcq><q>What does CPI mean?</q><a>The average number of clock cycles per instruction</a><a>The number of instructions per second</a><a>The number of cores per integrated circuit</a><a>The clock rate per instruction type</a><why>CPI = total clock cycles / instruction count.</why></mcq>
+<mcq><q>SPEC ratio is calculated as</q><a>reference time divided by tested time</a><a>tested time divided by reference time</a><a>instruction count divided by time</a><a>clock rate divided by CPI</a><why>A larger ratio then means a faster system.</why></mcq>
+<mcq><q>A CPU runs at 3 GHz with an average CPI of 1.5. What is its MIPS rate?</q><a>2000</a><a>4500</a><a>500</a><a>200</a><why>3,000,000,000 / (1.5 × 1,000,000) = 2000.</why></mcq>
+<mcq><q>What is the geometric mean of 2, 9 and 12?</q><a>6</a><a>7.67</a><a>9</a><a>12</a><why>2 × 9 × 12 = 216, and the third root of 216 is 6.</why></mcq>
+<mcq><q>Which I/O method uses normal load and store instructions for devices?</q><a>Memory-mapped I/O</a><a>Isolated I/O</a><a>Daisy chaining</a><a>Cycle stealing</a><why>The device registers are treated as memory addresses.</why></mcq>
+<mcq><q>In DMA cycle stealing, what happens to the CPU?</q><a>It pauses for one bus cycle</a><a>It saves its registers and runs a handler</a><a>It stops until the whole block is moved</a><a>It moves the word itself</a><why>The CPU waits for one bus cycle while the DMA module moves a word. No state is saved.</why></mcq>
+
+<short marks="3"><q>Why is MIPS not a good measure for comparing two different computers?</q><p>MIPS counts instructions, but instructions on different machines do different amounts of work. A RISC machine may need more instructions for the same program, so its MIPS can be higher while its time is not lower. MIPS also changes from program to program. Execution time is the correct measure.</p></short>
+<short marks="3"><q>A program has 40% ALU instructions (CPI 1), 40% memory instructions (CPI 3) and 20% branches (CPI 2). Find the CPI, and the MIPS at 1 GHz.</q><p>CPI = 0.4 × 1 + 0.4 × 3 + 0.2 × 2 = 0.4 + 1.2 + 0.4 = 2.0. MIPS = 1,000,000,000 / (2.0 × 1,000,000) = 500.</p></short>
+<short marks="3"><q>What is a benchmark? What makes a good one?</q><p>A benchmark is a standard program used to measure and compare the performance of computers. A good benchmark is written in a high-level language so that it can run on many machines, represents real work, can be measured easily and is widely distributed.</p></short>
+<short marks="3"><q>Differentiate between memory-mapped and isolated I/O.</q><p>In memory-mapped I/O, memory and devices share one address space, and normal load and store instructions work on devices. In isolated I/O, devices have a separate address space and need special instructions such as IN and OUT. The first is more flexible, and the second does not use up memory addresses.</p></short>
+<short marks="2"><q>Name the three groups of external devices, with an example of each.</q><p>Human-readable devices, such as a screen or printer. Machine-readable devices, such as a magnetic disk or sensor. Communication devices, such as a network card.</p></short>
+
+<long marks="10"><q>How is the performance of a computer measured? Explain CPI, MIPS, benchmarks and the SPEC method with an example.</q><plan>
+<li>Start with execution time as the final measure.</li>
+<li>Define CPI and solve one instruction mix.</li>
+<li>Give the MIPS formula and its weakness.</li>
+<li>Define benchmark, SPEC ratio and geometric mean, with a small example.</li>
+<li>Close with one line of advice.</li>
+</plan>
+<p>The true measure of performance is the execution time of real programs. T = instruction count × CPI / clock rate.</p>
+<p><b>CPI</b> is the average number of cycles per instruction. For 50% ALU (CPI 1), 30% load and store (CPI 3) and 20% branches (CPI 2), CPI = 0.5 + 0.9 + 0.4 = 1.8. With 100 million instructions at 2 GHz, T = 0.09 s.</p>
+<p><b>MIPS</b> = clock rate / (CPI × 10<sup>6</sup>) = 1111 here. It is easy to use, but it cannot compare machines with different instruction sets, because their instructions do different amounts of work.</p>
+<p>A <b>benchmark</b> is a standard program that represents real work. SPEC provides a well-known set of them. For each program, ratio = reference time / tested time. The results are joined with the geometric mean.</p>
+<table><thead><tr><th>Program</th><th>Reference time</th><th>Tested time</th><th>Ratio</th></tr></thead><tbody>
+<tr><th>1</th><td>100 s</td><td>50 s</td><td>2</td></tr>
+<tr><th>2</th><td>200 s</td><td>50 s</td><td>4</td></tr>
+<tr><th>3</th><td>400 s</td><td>50 s</td><td>8</td></tr></tbody></table>
+<p>Geometric mean = (2 × 4 × 8)<sup>1/3</sup> = 4. The tested system is 4 times faster than the reference. The geometric mean is used because the comparison does not change if another reference machine is chosen.</p>
+</long>
+
+<card><q>Clock rate</q><a>The number of clock cycles per second, in hertz.</a></card>
+<card><q>CPI</q><a>Average number of clock cycles per instruction.</a></card>
+<card><q>MIPS</q><a>Million instructions per second: clock rate / (CPI × 10<sup>6</sup>).</a></card>
+<card><q>MFLOPS</q><a>Million floating-point operations per second.</a></card>
+<card><q>Benchmark</q><a>A standard program used to compare computers.</a></card>
+<card><q>SPEC ratio</q><a>Reference time divided by the time on the tested system.</a></card>
+<card><q>Geometric mean</q><a>The n-th root of the product of n numbers.</a></card>
+<card><q>Transducer</q><a>The part of a device that changes electrical signals to another form of energy.</a></card>
+<card><q>Memory-mapped I/O</q><a>Devices use memory addresses and normal load and store instructions.</a></card>
+<card><q>Cycle stealing</q><a>The DMA module takes the bus for one cycle while the CPU waits.</a></card>

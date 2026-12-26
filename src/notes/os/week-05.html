@@ -1,0 +1,169 @@
+<title>Thread and multiprocessor scheduling</title>
+<bigidea>With threads and several CPUs, scheduling has more questions. Which thread competes with which, and on which CPU should it run?</bigidea>
+<before>In week 4 you scheduled processes on one CPU. In week 3 you met user threads and kernel threads. Now we join the two ideas and add more CPUs.</before>
+<goals><li>compare process-contention scope and system-contention scope</li><li>differentiate asymmetric and symmetric multiprocessing</li><li>explain processor affinity and load balancing</li><li>explain how a multicore CPU hides memory stalls</li></goals>
+
+<topic title="Two levels of thread scheduling" covers="Thread scheduling">
+<p class="lead">Imagine a university sports trial. First, each department chooses its own best player. Then the chosen players from all departments compete for the team. Threads are chosen in two rounds like this.</p>
+<p>The kernel gives the CPU only to <b>kernel threads</b>. A user thread must first be attached to a kernel thread. Many systems put a middle layer between them, the <b>lightweight process (LWP)</b>. To the thread library, an LWP looks like a virtual processor.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 318" role="img" aria-label="User threads compete for a lightweight process inside their own process, then kernel threads from the whole system compete for the CPU">
+<rect class="box" x="10" y="40" width="210" height="116" rx="10"/>
+<text x="115" y="30" text-anchor="middle" class="b">Process A</text>
+<circle class="c0" cx="50" cy="98" r="24"/><text x="50" y="103" text-anchor="middle" class="b ong">A1</text>
+<circle class="c0" cx="115" cy="98" r="24"/><text x="115" y="103" text-anchor="middle" class="b ong">A2</text>
+<circle class="c0" cx="180" cy="98" r="24"/><text x="180" y="103" text-anchor="middle" class="b ong">A3</text>
+<rect class="box" x="260" y="40" width="150" height="116" rx="10"/>
+<text x="335" y="30" text-anchor="middle" class="b">Process B</text>
+<circle class="c1" cx="300" cy="98" r="24"/><text x="300" y="103" text-anchor="middle" class="b ong">B1</text>
+<circle class="c1" cx="370" cy="98" r="24"/><text x="370" y="103" text-anchor="middle" class="b ong">B2</text>
+<rect class="fill" x="60" y="196" width="110" height="40" rx="10"/><text x="115" y="221" text-anchor="middle" class="b">LWP</text>
+<rect class="fill" x="280" y="196" width="110" height="40" rx="10"/><text x="335" y="221" text-anchor="middle" class="b">LWP</text>
+<path class="line" d="M115 158L115 193M122.8 185.2L115 193L107.2 185.2"/>
+<path class="line" d="M335 158L335 193M342.8 185.2L335 193L327.2 185.2"/>
+<text x="436" y="104" class="b">Round 1: PCS</text>
+<text x="436" y="126" class="sm">threads of one process compete</text>
+<text x="436" y="144" class="sm">for an LWP (thread library)</text>
+<path class="line" d="M115 238L115 280L410 280M402.2 272.2L410 280L402.2 287.8"/>
+<path class="line" d="M392 216L440 216L440 248M447.8 240.2L440 248L432.2 240.2"/>
+<use href="#chip" x="412" y="252" width="56" height="56"/>
+<text x="484" y="268" class="b">Round 2: SCS</text>
+<text x="484" y="290" class="sm">all kernel threads compete</text>
+<text x="484" y="308" class="sm">for the CPU (kernel)</text>
+</svg>
+<figcaption>Two rounds. A1, A2 and A3 compete only with each other. In the second round, threads of all processes compete for the CPU.</figcaption></figure>
+<table><thead><tr><th></th><th>Process-contention scope (PCS)</th><th>System-contention scope (SCS)</th></tr></thead><tbody>
+<tr><th>Who competes</th><td>Threads of the same process</td><td>All threads in the system</td></tr>
+<tr><th>For what</th><td>An available LWP</td><td>A CPU</td></tr>
+<tr><th>Who decides</th><td>The thread library</td><td>The kernel</td></tr>
+<tr><th>Used in models</th><td>Many-to-one, many-to-many</td><td>All. It is the only one in one-to-one</td></tr></tbody></table>
+<p>PCS usually works by priority. The programmer sets the priority, and the library runs the thread with the highest one.</p>
+<box type="exam"><p>On systems that support threads, the OS schedules <b>kernel-level threads</b>, not processes. In <b>process-contention scope</b> the thread library schedules user threads onto an available LWP. In <b>system-contention scope</b> the kernel decides which kernel thread runs on a CPU.</p></box>
+<box type="trick"><p><b>P</b>CS = <b>P</b>rivate competition, inside one process. <b>S</b>CS = the whole <b>S</b>ystem competes.</p></box>
+<check><q>Linux uses the one-to-one model. Which contention scope does it use?</q><a>Only SCS. Every user thread has its own kernel thread, so there is no first round.</a></check>
+</topic>
+
+<topic title="Contention scope in Pthreads">
+<p class="lead">The Pthreads library lets you ask for one of the two scopes when you create a thread.</p>
+<ul><li><code>PTHREAD_SCOPE_PROCESS</code> uses PCS scheduling.</li><li><code>PTHREAD_SCOPE_SYSTEM</code> uses SCS scheduling.</li></ul>
+<pre><code>pthread_attr_t attr;
+pthread_t tid;
+
+pthread_attr_init(&amp;attr);
+pthread_attr_setscope(&amp;attr, PTHREAD_SCOPE_SYSTEM);
+pthread_create(&amp;tid, &amp;attr, runner, NULL);
+pthread_join(tid, NULL);</code></pre>
+<p>Read it line by line. First, prepare the attributes with default values. Then set the scope. Then create the thread, which runs the function <code>runner</code>. The last line waits for it to end. Linux and macOS allow only <code>PTHREAD_SCOPE_SYSTEM</code>.</p>
+</topic>
+
+<topic title="Scheduling on several CPUs" covers="Multiple-processor scheduling">
+<p class="lead">A bank opens a second counter. Now there is a new question: does one manager send customers to the counters, or does each cashier call the next customer himself?</p>
+<p>Here we assume that all CPUs are the same, which is called a <b>homogeneous</b> system. There are two approaches.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 312" role="img" aria-label="Left, one master CPU schedules work for the others. Right, each CPU takes work from the queue itself">
+<text x="170" y="24" text-anchor="middle" class="b">Asymmetric</text>
+<use href="#chip" x="130" y="40" width="80" height="80"/><text x="170" y="140" text-anchor="middle" class="b">Master</text><text x="170" y="159" text-anchor="middle" class="sm">schedules, runs the OS</text>
+<path class="line" d="M135 170L98 212M109 211.3L98 212L97.3 201"/>
+<path class="line" d="M205 170L242 212M242.7 201L242 212L231 211.3"/>
+<use href="#chip" x="53" y="216" width="54" height="54"/><text x="80" y="290" text-anchor="middle" class="b">CPU 1</text>
+<use href="#chip" x="233" y="216" width="54" height="54"/><text x="260" y="290" text-anchor="middle" class="b">CPU 2</text>
+<path class="dash" d="M350 14L350 300"/>
+<text x="535" y="24" text-anchor="middle" class="b">Symmetric (SMP)</text>
+<text x="535" y="54" text-anchor="middle" class="sm">common ready queue</text>
+<rect class="c0" x="435" y="64" width="50" height="40" rx="4"/><text x="460" y="89" text-anchor="middle" class="b ong">P1</text>
+<rect class="c1" x="485" y="64" width="50" height="40" rx="4"/><text x="510" y="89" text-anchor="middle" class="b ong">P2</text>
+<rect class="c2" x="535" y="64" width="50" height="40" rx="4"/><text x="560" y="89" text-anchor="middle" class="b ong">P3</text>
+<rect class="c3" x="585" y="64" width="50" height="40" rx="4"/><text x="610" y="89" text-anchor="middle" class="b ong">P4</text>
+<path class="line" d="M440 212L480 110M469.9 114.4L480 110L484.4 120.1"/>
+<path class="line" d="M535 212L535 110M527.2 117.8L535 110L542.8 117.8"/>
+<path class="line" d="M630 212L590 110M585.6 120.1L590 110L600.1 114.4"/>
+<use href="#chip" x="403" y="216" width="54" height="54"/><text x="430" y="290" text-anchor="middle" class="b">CPU 0</text>
+<use href="#chip" x="508" y="216" width="54" height="54"/><text x="535" y="290" text-anchor="middle" class="b">CPU 1</text>
+<use href="#chip" x="613" y="216" width="54" height="54"/><text x="640" y="290" text-anchor="middle" class="b">CPU 2</text>
+</svg>
+<figcaption>Asymmetric: the master gives work to the others. Symmetric: each CPU has its own scheduler and takes work itself.</figcaption></figure>
+<ul><li><b>Asymmetric multiprocessing:</b> one CPU, the master, does all scheduling and I/O. The others run only user code. It is simple, because only one CPU touches the system data. But the master can become a <b>bottleneck</b>.</li><li><b>Symmetric multiprocessing (SMP):</b> each CPU schedules itself. The CPUs may share one ready queue, or each may have its own private queue. Almost all modern systems use SMP: Windows, Linux and macOS.</li></ul>
+<p>With one common queue, two CPUs must never pick the same process, so the queue needs a lock. With private queues there is no such problem, but one queue may become longer than another.</p>
+<h3>Worked example</h3>
+<p>Four processes are ready at time 0 with bursts P1 = 6, P2 = 4, P3 = 3, P4 = 3 ms. There are two CPUs with one common FCFS queue.</p>
+<figure><gantt unit="ms">P1 0-6 | P4 6-9</gantt><gantt unit="ms">P2 0-4 | P3 4-7 | idle 7-9</gantt><figcaption>Top is CPU 0 and below is CPU 1. CPU 1 is free first, at time 4, so it takes P3. CPU 0 takes P4 at time 6.</figcaption></figure>
+<p>Waiting times are 0, 0, 4 and 6, so the average is 10 / 4 = <b>2.5 ms</b>. On one CPU they would be 0, 6, 10 and 13, with an average of 7.25 ms.</p>
+<check><q>Why do two CPUs with a common ready queue need synchronization?</q><a>Without it, both CPUs could choose the same process, or a process could be lost from the queue.</a></check>
+</topic>
+
+<topic title="Processor affinity">
+<p class="lead">You study at one desk with your books open around you. If you must move to another desk, you lose time arranging everything again. A process feels the same about its CPU.</p>
+<p>While a process runs, its recent data fills the <b>cache</b> of that CPU. If the process moves to another CPU, the old cache is useless and the new one must be filled. So the OS tries to keep a process on the same CPU. This is called <b>processor affinity</b>.</p>
+<ul><li><b>Soft affinity:</b> the OS tries to keep the process on the same CPU, but does not promise it.</li><li><b>Hard affinity:</b> the process itself tells the OS, with a system call, on which CPUs it may run. Linux offers <code>sched_setaffinity()</code> for this.</li></ul>
+<p>Memory also matters. In a <b>NUMA</b> (non-uniform memory access) system, each CPU reaches its own memory faster than the memory of others. So a process should run on the CPU near its data.</p>
+</topic>
+
+<topic title="Load balancing">
+<p class="lead">In a store, one counter has ten people and the next has none. Someone should move. On an SMP system with private queues, <b>load balancing</b> does this.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 246" role="img" aria-label="A long queue at CPU 0 and an empty queue at CPU 1. A task moves by push or by pull migration">
+<text x="170" y="28" text-anchor="middle" class="sm">private queue of CPU 0</text>
+<rect class="c0" x="60" y="40" width="55" height="46" rx="4"/><text x="87.5" y="68" text-anchor="middle" class="b ong">P1</text>
+<rect class="c1" x="115" y="40" width="55" height="46" rx="4"/><text x="142.5" y="68" text-anchor="middle" class="b ong">P2</text>
+<rect class="c2" x="170" y="40" width="55" height="46" rx="4"/><text x="197.5" y="68" text-anchor="middle" class="b ong">P3</text>
+<rect class="c3" x="225" y="40" width="55" height="46" rx="4"/><text x="252.5" y="68" text-anchor="middle" class="b ong">P4</text>
+<text x="550" y="28" text-anchor="middle" class="sm">private queue of CPU 1</text>
+<rect class="box" x="440" y="40" width="220" height="46" rx="10"/><text x="550" y="68" text-anchor="middle" class="b">empty</text>
+<path class="line" d="M284 63L436 63M428.2 55.2L436 63L428.2 70.8"/>
+<text x="360" y="52" text-anchor="middle" class="sm">move P4</text>
+<use href="#chip" x="138" y="106" width="64" height="64"/><text x="170" y="190" text-anchor="middle" class="b">CPU 0</text><text x="170" y="209" text-anchor="middle" class="sm">very busy</text>
+<use href="#chip" x="518" y="106" width="64" height="64"/><text x="550" y="190" text-anchor="middle" class="b">CPU 1</text><text x="550" y="209" text-anchor="middle" class="sm">idle</text>
+<text x="360" y="124" text-anchor="middle" class="b">Push: a system task</text>
+<text x="360" y="144" text-anchor="middle" class="sm">sees the difference and moves work</text>
+<text x="360" y="184" text-anchor="middle" class="b">Pull: idle CPU 1</text>
+<text x="360" y="204" text-anchor="middle" class="sm">takes work from the busy CPU</text>
+</svg>
+<figcaption>Push and pull reach the same result. The difference is who starts the move.</figcaption></figure>
+<ul><li><b>Push migration:</b> a special task checks the load on each CPU regularly and moves (pushes) threads from busy CPUs to less busy ones.</li><li><b>Pull migration:</b> an idle CPU pulls a waiting thread from a busy CPU.</li></ul>
+<p>Many systems use both. With one common ready queue, load balancing is not needed, because an idle CPU simply takes the next process.</p>
+<box type="mistake"><p>Load balancing and affinity work <b>against</b> each other. Moving a process balances the load but loses its warm cache. So systems move a process only when the difference is large enough. Mention this in the exam.</p></box>
+</topic>
+
+<topic title="Multicore processors">
+<p class="lead">Today one chip holds several <b>cores</b>, and the OS sees each core as a separate CPU. But a fast core often has to wait for slow memory.</p>
+<p>When data is not in the cache, the core waits for main memory. This wait is a <b>memory stall</b>. To use this time, each core has two or more <b>hardware threads</b>. When one thread stalls, the core switches to the other.</p>
+<figure><gantt unit="cycles">T1 0-2 | idle 2-5 | T1 5-7 | idle 7-10</gantt><gantt unit="cycles">T1 0-2 | T2 2-4 | idle 4-5 | T1 5-7 | T2 7-9 | idle 9-10</gantt><figcaption>Top: one hardware thread, and the core works 4 of 10 cycles. Below: two hardware threads, and it works 8 of 10.</figcaption></figure>
+<table><thead><tr><th></th><th>Coarse-grained</th><th>Fine-grained (interleaved)</th></tr></thead><tbody>
+<tr><th>Switches</th><td>Only at a long delay, such as a memory stall</td><td>After every instruction cycle</td></tr>
+<tr><th>Cost of a switch</th><td>High, because the pipeline must be emptied</td><td>Small, because the hardware is built for it</td></tr></tbody></table>
+<p>So there are again two levels of scheduling. The OS chooses which software thread runs on each hardware thread. The core itself chooses which hardware thread runs next.</p>
+<box type="example"><p>A cook has two orders. While the first pot boils, he cuts vegetables for the second order. One cook, two orders, very little standing around. The boiling is the memory stall.</p></box>
+<check><q>A chip has 4 cores with 2 hardware threads each. How many logical CPUs does the OS see?</q><a>4 × 2 = 8 logical CPUs.</a></check>
+</topic>
+
+<recap><li>The kernel schedules kernel threads. User threads reach the CPU through them, often by an LWP.</li><li>PCS: threads of one process compete, and the thread library decides. SCS: all threads compete, and the kernel decides.</li><li>Asymmetric: one master CPU schedules. Symmetric (SMP): each CPU schedules itself.</li><li>Processor affinity keeps a process on the same CPU to use its cache. It is soft or hard.</li><li>Load balancing spreads work by push or pull migration, and it works against affinity.</li><li>Hardware threads let a core do other work during a memory stall.</li></recap>
+
+<mcq><q>Which threads does the operating system kernel schedule on the CPU?</q><a>Kernel-level threads</a><a>User-level threads</a><a>Library threads only</a><a>Threads of the parent process only</a><why>The kernel does not know about user-level threads. They must be mapped to kernel threads.</why></mcq>
+<mcq><q>In symmetric multiprocessing, who makes the scheduling decisions?</q><a>Each processor for itself</a><a>One master processor</a><a>The thread library</a><a>The user program</a><why>In SMP each CPU runs its own scheduler. One master is the asymmetric approach.</why></mcq>
+<mcq><q>Competition for the CPU among all threads in the system is called</q><a>system-contention scope</a><a>process-contention scope</a><a>processor affinity</a><a>load balancing</a><why>SCS covers the whole system. PCS covers only the threads of one process.</why></mcq>
+<mcq><q>Why does the OS try to keep a process on the same CPU?</q><a>Its data is already in that CPU's cache</a><a>Other CPUs cannot read its PCB</a><a>It would lose its place in memory</a><a>Its priority would be reset</a><why>Moving means the new CPU must fill its cache again, which takes time.</why></mcq>
+<mcq><q>An idle CPU takes a waiting thread from the queue of a busy CPU. This is</q><a>pull migration</a><a>push migration</a><a>hard affinity</a><a>asymmetric multiprocessing</a><why>The idle CPU starts the action, so it is a pull. In push, a separate task moves the work.</why></mcq>
+<mcq><q>A core switches to another hardware thread only when a memory stall occurs. This is</q><a>coarse-grained multithreading</a><a>fine-grained multithreading</a><a>process-contention scope</a><a>soft affinity</a><why>Fine-grained multithreading switches at every instruction cycle.</why></mcq>
+
+<short marks="4"><q>Differentiate between PCS and SCS.</q><p>In process-contention scope, threads of the same process compete for an available LWP, and the thread library chooses. It is used in the many-to-one and many-to-many models. In system-contention scope, all kernel threads in the system compete for a CPU, and the kernel chooses. Systems with the one-to-one model use only SCS.</p></short>
+<short marks="3"><q>Differentiate between asymmetric and symmetric multiprocessing.</q><p>In asymmetric multiprocessing, one master processor does all scheduling, I/O and system work, and the others run user code. It is simple but the master can become a bottleneck. In symmetric multiprocessing, every processor schedules itself from a common queue or its own private queue.</p></short>
+<short marks="3"><q>What is processor affinity? Explain its two forms.</q><p>Processor affinity means keeping a process on the CPU where it was running, because its data is in that cache. In soft affinity the OS tries to do this but gives no guarantee. In hard affinity the process specifies the CPUs on which it may run.</p></short>
+<short marks="3"><q>Explain push and pull migration.</q><p>Both are ways of load balancing on a system with private ready queues. In push migration, a task checks the load on each CPU regularly and moves threads from overloaded CPUs to less busy ones. In pull migration, an idle CPU takes a waiting thread from a busy CPU.</p></short>
+
+<long marks="10"><q>Explain multiple-processor scheduling. Discuss the approaches, processor affinity and load balancing.</q><plan><li>Say what changes when there is more than one CPU.</li><li>Compare asymmetric and symmetric multiprocessing.</li><li>Explain common and private ready queues.</li><li>Explain soft and hard affinity.</li><li>Explain push and pull migration, and the conflict with affinity.</li></plan>
+<p>When a system has several CPUs, load can be shared, but scheduling becomes harder. The scheduler decides not only which process runs, but also on which CPU.</p>
+<p><b>Approaches.</b> In asymmetric multiprocessing, one master processor handles all scheduling and I/O. It is simple because only one CPU uses the system data, but the master can be a bottleneck. In symmetric multiprocessing (SMP), each processor schedules itself. The ready processes can be in one common queue, which needs locking, or each CPU can have a private queue. Most modern systems use SMP.</p>
+<p><b>Processor affinity.</b> A running process fills the cache of its CPU. If it moves, that cache content is lost and the new cache must be filled. So the OS tries to keep it on the same CPU. In soft affinity this is attempted but not guaranteed. In hard affinity the process gives a set of CPUs on which it may run.</p>
+<p><b>Load balancing.</b> It keeps the work evenly spread over all CPUs. It is needed when each CPU has a private queue. In push migration a task checks the load and moves threads away from busy CPUs. In pull migration an idle CPU takes a waiting thread from a busy one. Many systems use both.</p>
+<p>Load balancing often removes the benefit of affinity, because moving a thread means losing its cache. So systems usually move threads only when the imbalance is large.</p></long>
+
+<card><q>Lightweight process (LWP)</q><a>A virtual processor between user threads and kernel threads.</a></card>
+<card><q>PCS</q><a>Threads of one process compete for an LWP. The library decides.</a></card>
+<card><q>SCS</q><a>All threads in the system compete for a CPU. The kernel decides.</a></card>
+<card><q>Asymmetric multiprocessing</q><a>One master CPU does all the scheduling.</a></card>
+<card><q>Symmetric multiprocessing</q><a>Every CPU schedules itself.</a></card>
+<card><q>Soft affinity</q><a>The OS tries to keep a process on one CPU, without a promise.</a></card>
+<card><q>Hard affinity</q><a>The process states the CPUs on which it may run.</a></card>
+<card><q>Push migration</q><a>A task moves threads from busy CPUs to less busy ones.</a></card>
+<card><q>Pull migration</q><a>An idle CPU takes a waiting thread from a busy CPU.</a></card>
+<card><q>Memory stall</q><a>Time a core waits because data must come from main memory.</a></card>

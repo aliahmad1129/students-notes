@@ -1,0 +1,253 @@
+<title>Superscalar processors in depth</title>
+<bigidea>A superscalar processor looks at many instructions at once, finds those that do not depend on each other, and runs them together, even out of order. The final result must still look as if they ran one by one.</bigidea>
+<before>Week 6 gave the simple picture: two pipelines, two instructions per cycle. Week 13 showed RAW, WAR and WAW hazards. This week shows how the hardware finds parallel instructions and removes the false hazards.</before>
+<goals>
+<li>compare superpipelined, superscalar and VLIW designs</li>
+<li>find true, anti and output dependencies in code</li>
+<li>rename registers to remove false dependencies</li>
+<li>explain the three instruction issue policies</li>
+<li>describe the path of an instruction from fetch to commit</li>
+</goals>
+
+<topic title="Superpipelined, superscalar and VLIW" covers="Superscalar processors">
+<p class="lead">A toll plaza can become faster in two ways: open more booths, or split the work so that a new car enters every few seconds. Processors use both.</p>
+<p>The <b>superpipelined</b> way divides each stage into smaller parts. A new instruction can start every half cycle. The <b>superscalar</b> way has more than one pipeline, so two or more instructions start in the same cycle.</p>
+<figure><svg class="dia" viewBox="0 0 720 250" role="img" aria-label="Six instructions in a 4-stage pipeline: scalar needs 9 cycles, superpipelined 6.5 cycles and superscalar 6 cycles">
+<text x="109" y="26" text-anchor="middle" class="b">Simple pipeline</text>
+<text x="340" y="26" text-anchor="middle" class="b">Superpipelined</text>
+<text x="580" y="26" text-anchor="middle" class="b">Superscalar</text>
+<rect class="c0" x="10" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="32" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="54" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="76" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="32" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="54" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="76" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="98" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="54" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="76" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="98" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="120" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="76" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="98" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="120" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="142" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="98" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="120" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="142" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="164" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="120" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="142" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="164" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="186" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="262" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="284" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="306" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="328" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="274" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="296" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="318" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="340" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="284" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="306" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="328" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="350" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="296" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="318" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="340" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="362" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="306" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="328" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="350" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="372" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="318" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="340" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="362" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="384" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="514" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="536" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="558" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="580" y="52" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="514" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="536" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="558" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="580" y="72" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="536" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="558" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="580" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="602" y="92" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="536" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="558" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="580" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="602" y="112" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="558" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="580" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="602" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="624" y="132" width="21" height="16" rx="3.2"/>
+<rect class="c0" x="558" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c1" x="580" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c2" x="602" y="152" width="21" height="16" rx="3.2"/>
+<rect class="c3" x="624" y="152" width="21" height="16" rx="3.2"/>
+<text x="109" y="200" text-anchor="middle" class="b">9 cycles</text>
+<text x="333" y="200" text-anchor="middle" class="b">6.5 cycles</text>
+<text x="580" y="200" text-anchor="middle" class="b">6 cycles</text>
+<text x="109" y="222" text-anchor="middle" class="sm">1 start per cycle</text>
+<text x="333" y="222" text-anchor="middle" class="sm">1 start per half cycle</text>
+<text x="580" y="222" text-anchor="middle" class="sm">2 starts per cycle</text></svg>
+<figcaption>Six instructions (rows) in a 4-stage pipeline. Both ideas save about the same time.</figcaption></figure>
+<p>Counting: simple = 4 + 5 = 9. Superpipelined = 4 + 5 × 0.5 = 6.5. Superscalar of degree 2 = 4 + 2 = 6, because three pairs start.</p>
+<p>A third design is <b>VLIW</b> (very long instruction word). Here the <b>compiler</b>, not the hardware, finds independent instructions and packs them into one long instruction. The hardware is simple, but the compiler must be very good.</p>
+<check><q>Who finds the parallel instructions in a superscalar processor, and who in VLIW?</q><a>In superscalar, the hardware finds them at run time. In VLIW, the compiler finds them before the program runs.</a></check>
+</topic>
+
+<topic title="Five limits to parallelism" covers="Instruction-level parallelism">
+<p class="lead">Ten workers do not finish ten times faster if one waits for the cement and two need the same ladder. Instructions have the same limits.</p>
+<table><thead><tr><th>Limit</th><th>Meaning</th></tr></thead><tbody>
+<tr><th>True data dependency</th><td>An instruction needs the result of an earlier one (RAW)</td></tr>
+<tr><th>Procedural dependency</th><td>Instructions after a branch must wait until the branch is decided</td></tr>
+<tr><th>Resource conflict</th><td>Two instructions need the same unit at the same time</td></tr>
+<tr><th>Output dependency</th><td>Two instructions write to the same register (WAW)</td></tr>
+<tr><th>Antidependency</th><td>A later instruction writes a register that an earlier one must still read (WAR)</td></tr></tbody></table>
+<p>The last two are <b>false dependencies</b>. No value passes between the instructions. They only happen to use the same register name.</p>
+<box type="example"><p>You borrow a friend's notebook to copy his notes. You must wait until he finishes writing. That is a true dependency. If two friends only want the same blank notebook for their own work, buying a second notebook solves it. That is a false dependency.</p></box>
+</topic>
+
+<topic title="Finding the dependencies in code" covers="Instruction-level parallelism">
+<p class="lead">Take each pair of instructions. Ask about each register: who writes it, and who reads it?</p>
+<pre><code>I1: R1 = R2 * R3
+I2: R4 = R1 + R5
+I3: R5 = R6 + 1
+I4: R1 = R7 - R8</code></pre>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="Dependencies: I1 to I2 true on R1, I2 to I3 anti on R5, I1 to I4 output on R1, I2 to I4 anti on R1">
+<rect class="c0" x="40" y="100" width="120" height="60" rx="10"/>
+<text x="100" y="125" text-anchor="middle" class="b ong">I1</text>
+<text x="100" y="146" text-anchor="middle" class="sm ong">writes R1</text>
+<rect class="c0" x="230" y="100" width="120" height="60" rx="10"/>
+<text x="290" y="125" text-anchor="middle" class="b ong">I2</text>
+<text x="290" y="146" text-anchor="middle" class="sm ong">reads R1, R5</text>
+<rect class="c0" x="420" y="100" width="120" height="60" rx="10"/>
+<text x="480" y="125" text-anchor="middle" class="b ong">I3</text>
+<text x="480" y="146" text-anchor="middle" class="sm ong">writes R5</text>
+<rect class="c0" x="590" y="100" width="120" height="60" rx="10"/>
+<text x="650" y="125" text-anchor="middle" class="b ong">I4</text>
+<text x="650" y="146" text-anchor="middle" class="sm ong">writes R1</text>
+<path class="line bad" d="M164 130L224 130M215.3 137.2L224 130L215.3 122.8"/>
+<text x="194" y="90" text-anchor="middle" class="b">true</text>
+<path class="dash" d="M354 130L414 130"/>
+<path class="thin" d="M405.3 137.2L414 130L405.3 122.8"/>
+<text x="384" y="90" text-anchor="middle" class="b">anti</text>
+<path class="dash" d="M100 96L100 48L660 48L660 94"/>
+<path class="thin" d="M652.8 85.3L660 94L667.2 85.3"/>
+<text x="380" y="36" text-anchor="middle" class="b">output (R1)</text>
+<path class="dash" d="M290 164L290 212L640 212L640 166"/>
+<path class="thin" d="M647.2 174.7L640 166L632.8 174.7"/>
+<text x="465" y="234" text-anchor="middle" class="b">anti (R1)</text></svg>
+<figcaption>The solid red arrow is the only true dependency. The dashed ones are false and can be removed.</figcaption></figure>
+<ul>
+<li><b>I1 and I2:</b> I2 reads R1, which I1 writes. True dependency (RAW).</li>
+<li><b>I2 and I3:</b> I2 reads R5, and I3 writes R5 later. Antidependency (WAR).</li>
+<li><b>I1 and I4:</b> both write R1. Output dependency (WAW).</li>
+<li><b>I2 and I4:</b> I2 reads R1, and I4 writes R1 later. Antidependency (WAR).</li>
+</ul>
+<box type="trick"><p>Look at the order of the two letters in time. <b>W then R</b> is true. <b>R then W</b> is anti (the reverse). <b>W then W</b> is output (two outputs).</p></box>
+<check><q>X: R2 = R1 + 1, then Y: R1 = R3 + 1. Which dependency is there?</q><a>X reads R1 and Y writes it later, so it is an antidependency (WAR).</a></check>
+</topic>
+
+<topic title="Register renaming" covers="Superscalar processors">
+<p class="lead">Two students in one class are both called Ali. The teacher writes "Ali A" and "Ali B", and the confusion ends. The CPU does the same with registers.</p>
+<p><b>Register renaming</b> gives a new physical register each time an instruction writes a register. The CPU has more physical registers than the program can see. Later reads use the newest name.</p>
+<pre><code>Before                 After renaming
+I1: R1 = R2 * R3       R1a = R2 * R3
+I2: R4 = R1 + R5       R4a = R1a + R5
+I3: R5 = R6 + 1        R5a = R6 + 1
+I4: R1 = R7 - R8       R1b = R7 - R8</code></pre>
+<p>Now I3 writes R5a, so it cannot disturb the old R5 that I2 reads. I4 writes R1b, so it has no conflict with R1a. Only the true dependency from I1 to I2 is left.</p>
+<box type="exam"><p><b>Register renaming</b> is a technique in which the hardware allocates a new register for each register write. It removes <b>output dependencies and antidependencies</b>. True data dependencies remain.</p></box>
+<box type="mistake"><p>Renaming does <b>not</b> remove a true dependency. I2 really needs the value from I1, and a new name cannot create a value that is not calculated yet.</p></box>
+</topic>
+
+<topic title="Issue policies" covers="Superscalar processors">
+<p class="lead"><b>Issue</b> means sending an instruction to an execution unit. The rule for the order of issue is the <b>instruction issue policy</b>.</p>
+<table><thead><tr><th>Policy</th><th>Rule</th><th>Comment</th></tr></thead><tbody>
+<tr><th>In-order issue, in-order completion</th><td>Start and finish in program order</td><td>Simple, but many stalls</td></tr>
+<tr><th>In-order issue, out-of-order completion</th><td>Start in order, but short ones may finish first</td><td>Must watch output dependencies</td></tr>
+<tr><th>Out-of-order issue, out-of-order completion</th><td>Any ready instruction may start</td><td>Fastest, needs an instruction window</td></tr></tbody></table>
+<p>In out-of-order issue, decoded instructions wait in a buffer called the <b>instruction window</b>. An instruction leaves when its operands are ready and a unit is free. So one waiting instruction does not block the others.</p>
+<h3>Our four instructions on the clock</h3>
+<p>Let the multiply I1 take 3 cycles and the others 1 cycle. The CPU can issue 2 instructions per cycle and has enough units.</p>
+<figure>
+<table class="cells"><thead><tr><th>Cycle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
+<tr><th>In order: I1</th><td class="a">run</td><td class="a">run</td><td class="a">run</td><td></td><td></td></tr>
+<tr><th>I2</th><td class="x">wait</td><td class="x">wait</td><td class="x">wait</td><td class="b">run</td><td></td></tr>
+<tr><th>I3</th><td class="x">wait</td><td class="x">wait</td><td class="x">wait</td><td class="x">wait</td><td class="c">run</td></tr>
+<tr><th>I4</th><td class="x">wait</td><td class="x">wait</td><td class="x">wait</td><td class="x">wait</td><td class="d">run</td></tr>
+<tr><th>Out of order: I1</th><td class="a">run</td><td class="a">run</td><td class="a">run</td><td></td><td></td></tr>
+<tr><th>I2</th><td class="x">wait</td><td class="x">wait</td><td class="x">wait</td><td class="b">run</td><td></td></tr>
+<tr><th>I3</th><td class="c">run</td><td></td><td></td><td></td><td></td></tr>
+<tr><th>I4</th><td></td><td class="d">run</td><td></td><td></td><td></td></tr></tbody></table>
+<figcaption>Top: in order, no renaming, 5 cycles. Bottom: out of order with renaming, 4 cycles. I3 and I4 use the cycles in which I2 waits.</figcaption></figure>
+<p>In the top half, I3 and I4 wait for I2 because of the antidependencies. In the bottom half, only I2 waits. No method can finish before cycle 4, because the true dependency needs 3 + 1 cycles.</p>
+<check><q>Why is out-of-order issue of little use without register renaming?</q><a>The false dependencies (WAR and WAW) would still make many instructions wait. Renaming removes them, so more instructions are ready.</a></check>
+</topic>
+
+<topic title="The path of an instruction" covers="Superscalar processors">
+<p class="lead">Think of an airport. Passengers check in by order, then wait in a lounge. Flights leave as soon as they are ready. But the arrival list is printed in proper order.</p>
+<figure><ol class="flow"><li><b>Fetch</b><span>several at once, with branch prediction</span></li><li><b>Decode, rename</b><span>find and remove false dependencies</span></li><li><b>Window</b><span>wait until operands are ready</span></li><li><b>Execute</b><span>many units, any order</span></li><li><b>Commit</b><span>results made final in program order</span></li></ol>
+<figcaption>In order at the start, out of order in the middle, in order again at the end.</figcaption></figure>
+<p>The last step is called <b>commit</b> or <b>retire</b>. Results are first kept in a temporary place, often a <b>reorder buffer</b>. They become permanent only in program order. This is important for two reasons. If a branch was predicted wrongly, the wrong results are thrown away. If an error or interrupt happens, the state of the program is still correct.</p>
+<p>A superscalar processor therefore needs: multiple fetch with branch prediction, logic to find dependencies, renaming, many execution units, and logic to commit in the right order. Typical chips today can issue several instructions per cycle, but real programs reach less because of dependencies, branches and cache misses.</p>
+<check><q>Instructions finish out of order. Why does the user not see a wrong result?</q><a>Results are committed in program order, so the visible state is the same as in sequential execution.</a></check>
+</topic>
+
+<recap>
+<li>Superpipelined: smaller stages. Superscalar: more pipelines. VLIW: the compiler packs instructions.</li>
+<li>Five limits: true data, procedural, resource, output and anti dependencies.</li>
+<li>W then R is true. R then W is anti. W then W is output.</li>
+<li>Register renaming removes anti and output dependencies, but not true ones.</li>
+<li>Issue policies: in-order/in-order, in-order/out-of-order, out-of-order/out-of-order.</li>
+<li>The instruction window holds decoded instructions until they are ready.</li>
+<li>Results are committed in program order.</li>
+</recap>
+
+<mcq><q>Which dependency cannot be removed by register renaming?</q><a>True data dependency</a><a>Antidependency</a><a>Output dependency</a><a>Write after write</a><why>In a true dependency a real value must pass from one instruction to the other.</why></mcq>
+<mcq><q>I1: R3 = R1 + R2. I2: R3 = R4 + R5. Which dependency exists?</q><a>Output dependency</a><a>True data dependency</a><a>Antidependency</a><a>Procedural dependency</a><why>Both instructions write R3, so it is write after write.</why></mcq>
+<mcq><q>In a VLIW processor, who finds the independent instructions?</q><a>The compiler</a><a>The control unit</a><a>The instruction window</a><a>The operating system</a><why>The compiler packs them into one long instruction word before the program runs.</why></mcq>
+<mcq><q>Where do decoded instructions wait in an out-of-order processor?</q><a>Instruction window</a><a>Program counter</a><a>Branch history table</a><a>Control memory</a><why>They stay in the window until operands and an execution unit are available.</why></mcq>
+<mcq><q>A superscalar CPU of degree 2 has 4 stages. How many cycles do 10 independent instructions need?</q><a>8</a><a>13</a><a>9</a><a>5</a><why>There are 5 pairs. The first pair needs 4 cycles and each other pair adds one: 4 + 4 = 8.</why></mcq>
+<mcq><q>What does the commit step guarantee?</q><a>Results become final in program order</a><a>Instructions are fetched in program order</a><a>All branches are predicted correctly</a><a>Every instruction takes one cycle</a><why>Execution may be out of order, but the visible result stays the same as sequential execution.</why></mcq>
+
+<short marks="3"><q>Differentiate between superscalar and superpipelined processors.</q><p>A superscalar processor has several pipelines and starts more than one instruction in each cycle. A superpipelined processor has one pipeline whose stages are divided into smaller parts, so a new instruction starts in every part of a cycle. The first copies hardware, and the second uses a faster internal clock.</p></short>
+<short marks="5"><q>Explain the five limitations of instruction-level parallelism.</q><p>(1) True data dependency: an instruction needs the result of an earlier one. (2) Procedural dependency: instructions after a branch wait for its result. (3) Resource conflict: two instructions need the same unit. (4) Output dependency: two instructions write the same register. (5) Antidependency: a later instruction writes a register that an earlier one still has to read.</p></short>
+<short marks="3"><q>What is register renaming? Which dependencies does it remove?</q><p>The hardware assigns a new physical register each time a register is written. Different values with the same register name then live in different places. It removes output dependencies (WAW) and antidependencies (WAR), but not true data dependencies (RAW).</p></short>
+<short marks="3"><q>What is the difference between in-order and out-of-order issue?</q><p>In in-order issue, instructions are sent to the execution units in program order, so one blocked instruction stops all later ones. In out-of-order issue, decoded instructions wait in an instruction window, and any instruction with ready operands can start.</p></short>
+<short marks="2"><q>What does commit (retire) mean?</q><p>It is the last step, in which results are made permanent in program order. Results of wrongly predicted instructions are thrown away.</p></short>
+
+<long marks="10"><q>For the code I1: R1 = R2 * R3, I2: R4 = R1 + R5, I3: R5 = R6 + 1, I4: R1 = R7 - R8, find all dependencies, apply register renaming, and explain how out-of-order issue makes it faster.</q><plan>
+<li>Define true, output and anti dependency.</li>
+<li>Put the dependencies in a table with the register.</li>
+<li>Rewrite the code with new register names.</li>
+<li>State the assumptions, then compare 5 cycles with 4 cycles.</li>
+<li>Mention the window and in-order commit.</li>
+</plan>
+<p>A true dependency means that a value passes from one instruction to another (RAW). An antidependency is a write after a read (WAR). An output dependency is a write after a write (WAW).</p>
+<table><thead><tr><th>Pair</th><th>Register</th><th>Type</th></tr></thead><tbody>
+<tr><th>I1 and I2</th><td>R1</td><td>True (RAW)</td></tr>
+<tr><th>I2 and I3</th><td>R5</td><td>Anti (WAR)</td></tr>
+<tr><th>I2 and I4</th><td>R1</td><td>Anti (WAR)</td></tr>
+<tr><th>I1 and I4</th><td>R1</td><td>Output (WAW)</td></tr></tbody></table>
+<p>After renaming: R1a = R2 * R3. R4a = R1a + R5. R5a = R6 + 1. R1b = R7 - R8. Only the true dependency from I1 to I2 remains.</p>
+<p>Assume that I1 takes 3 cycles, the others take 1 cycle, and two instructions can be issued per cycle. In order without renaming: I1 runs in cycles 1 to 3, I2 in cycle 4, I3 and I4 in cycle 5. Total 5 cycles.</p>
+<p>Out of order with renaming: I1 and I3 start in cycle 1, I4 runs in cycle 2, and I2 runs in cycle 4. Total 4 cycles. The true dependency sets this limit.</p>
+<p>The decoded instructions wait in the instruction window until their operands are ready. The results are committed in program order, so the program sees the same result as in sequential execution.</p>
+</long>
+
+<card><q>Superpipelined</q><a>Pipeline stages divided into smaller parts, so instructions start more often.</a></card>
+<card><q>VLIW</q><a>The compiler packs independent instructions into one very long instruction.</a></card>
+<card><q>True data dependency</q><a>An instruction needs the result of an earlier one (RAW).</a></card>
+<card><q>Antidependency</q><a>A later instruction writes a register that an earlier one reads (WAR).</a></card>
+<card><q>Output dependency</q><a>Two instructions write the same register (WAW).</a></card>
+<card><q>Procedural dependency</q><a>Instructions after a branch must wait for its result.</a></card>
+<card><q>Register renaming</q><a>A new physical register for each write. It removes WAR and WAW.</a></card>
+<card><q>Instruction window</q><a>The buffer where decoded instructions wait until they are ready.</a></card>
+<card><q>Issue policy</q><a>The rule for the order in which instructions go to execution units.</a></card>
+<card><q>Commit</q><a>Making results permanent in program order.</a></card>

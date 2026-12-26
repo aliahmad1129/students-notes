@@ -1,0 +1,136 @@
+<title>Transformations, viewing and animation</title>
+<bigidea>To move, turn or resize a shape, you multiply its corner points by a small table of numbers called a matrix. Everything that moves on a screen works this way.</bigidea>
+<before>In week 14 the geometry stage "transformed the vertices". This week shows the actual arithmetic. If you can multiply and add, you can do it.</before>
+<goals><li>name the coordinate systems in the correct order</li><li>write the matrices for translation, rotation and scaling</li><li>calculate transformed points and combine transformations</li><li>explain why order matters</li><li>map a window to a viewport and describe keyframe animation</li></goals>
+
+<topic title="Coordinate systems" covers="Coordinate systems">
+<p class="lead">Your chair has a position in your room, your room has a position in the house, and the house has a position in the city. The same point has a different address in each.</p>
+<p>A <b>coordinate system</b> has an origin and axes, so each point gets numbers. In graphics a point travels through several systems:</p>
+<figure><ol class="flow"><li><b>Model</b><span>the object's own origin</span></li><li><b>World</b><span>all objects together</span></li><li><b>View</b><span>seen from the camera</span></li><li><b>Normalized</b><span>projected, usually -1 to 1</span></li><li><b>Screen</b><span>pixels</span></li></ol><figcaption>One point, five addresses. A matrix or a simple formula takes you from each box to the next.</figcaption></figure>
+<p>Why start with model coordinates? You design one chair once, around its own origin. Then you place 40 copies in a classroom by giving each a different position. Placing an object in the world is called the <b>modelling transformation</b>.</p>
+<box type="mistake"><p>In mathematics y goes up. In many screen and window systems the origin is at the <b>top left</b> and y goes <b>down</b>. Check this first, or your picture will be upside down.</p></box>
+<check><q>Two identical trees stand at different places in a game. Which coordinates are the same for both, model or world?</q><a>Model coordinates. Only their world positions differ.</a></check>
+</topic>
+
+<topic title="Translation, rotation and scaling" covers="Translation, rotation, scaling">
+<p class="lead">Slide a book across the table: translation. Turn it: rotation. Enlarge it on a copier: scaling. These three make most of computer graphics.</p>
+<ul><li><b>Translation</b> adds a fixed amount: x' = x + tx, y' = y + ty</li><li><b>Scaling</b> multiplies: x' = sx * x, y' = sy * y</li><li><b>Rotation</b> by angle a, counterclockwise around the origin: x' = x cos a - y sin a, y' = x sin a + y cos a</li></ul>
+<p>Scaling and rotation multiply, but translation adds. To treat all three in the same way, we write a point (x, y) with an extra 1: (x, y, 1). These are <b>homogeneous coordinates</b>. Now every transformation is one 3 x 3 matrix:</p>
+<pre><code>Translation        Scaling           Rotation
+| 1  0  tx |       | sx  0  0 |      | cos a  -sin a  0 |
+| 0  1  ty |       |  0 sy  0 |      | sin a   cos a  0 |
+| 0  0  1  |       |  0  0  1 |      |   0       0    1 |</code></pre>
+<figure><svg class="dia" viewBox="0 0 720 266" role="img" aria-label="A triangle translated by 3 and 2, scaled by 2, and rotated by 90 degrees"><path class="thin" opacity=".28" d="M24 206V38M48 206V38M72 206V38M96 206V38M120 206V38M144 206V38M168 206V38M192 206V38M24 206H192M24 182H192M24 158H192M24 134H192M24 110H192M24 86H192M24 62H192M24 38H192"/><path class="thin" d="M24 206H192M24 206V38"/><polygon class="fill" points="120,134 168,134 144,86"/><path class="thin" stroke-width="2.5" d="M48 182L96 182L72 134z"/><circle class="solid" cx="96" cy="182" r="4"/><circle class="solid" cx="168" cy="134" r="4"/><text x="102" y="196" text-anchor="start" class="b">B</text><text x="175" y="139" text-anchor="start" class="b">B'</text><text x="108.0" y="22" text-anchor="middle" class="b">Translate</text><text x="108.0" y="234" text-anchor="middle" class="sm">by (3, 2)</text><text x="108.0" y="255" text-anchor="middle" class="sm">B (3, 1) to (6, 3)</text><path class="thin" opacity=".28" d="M268 206V38M292 206V38M316 206V38M340 206V38M364 206V38M388 206V38M412 206V38M436 206V38M268 206H436M268 182H436M268 158H436M268 134H436M268 110H436M268 86H436M268 62H436M268 38H436"/><path class="thin" d="M268 206H436M268 206V38"/><polygon class="fill" points="316,158 412,158 364,62"/><path class="thin" stroke-width="2.5" d="M292 182L340 182L316 134z"/><circle class="solid" cx="340" cy="182" r="4"/><circle class="solid" cx="412" cy="158" r="4"/><text x="346" y="196" text-anchor="start" class="b">B</text><text x="419" y="163" text-anchor="start" class="b">B'</text><text x="352.0" y="22" text-anchor="middle" class="b">Scale</text><text x="352.0" y="234" text-anchor="middle" class="sm">by 2 about the origin</text><text x="352.0" y="255" text-anchor="middle" class="sm">B (3, 1) to (6, 2)</text><path class="thin" opacity=".28" d="M508 206V38M532 206V38M556 206V38M580 206V38M604 206V38M628 206V38M652 206V38M676 206V38M700 206V38M508 206H700M508 182H700M508 158H700M508 134H700M508 110H700M508 86H700M508 62H700M508 38H700"/><path class="thin" d="M508 206H700M604 206V38"/><polygon class="fill" points="580,182 580,134 532,158"/><path class="thin" stroke-width="2.5" d="M628 182L676 182L652 134z"/><circle class="solid" cx="676" cy="182" r="4"/><circle class="solid" cx="580" cy="134" r="4"/><text x="682" y="196" text-anchor="start" class="b">B</text><text x="586" y="126" text-anchor="start" class="b">B'</text><text x="604.0" y="22" text-anchor="middle" class="b">Rotate</text><text x="604.0" y="234" text-anchor="middle" class="sm">90 degrees about the origin</text><text x="604.0" y="255" text-anchor="middle" class="sm">B (3, 1) to (-1, 3)</text></svg><figcaption>The outlined triangle is the original. The filled one is the result. Follow corner B in each picture.</figcaption></figure>
+<h3>Worked examples</h3>
+<pre><code>Translate (2, 3) by tx = 4, ty = 2
+| 1 0 4 |   | 2 |   | 1*2 + 0*3 + 4*1 |   | 6 |
+| 0 1 2 | x | 3 | = | 0*2 + 1*3 + 2*1 | = | 5 |   gives (6, 5)
+| 0 0 1 |   | 1 |   | 1               |   | 1 |
+
+Scale (2, 3) by sx = 2, sy = 3:   (2*2, 3*3) = (4, 9)
+
+Rotate (4, 2) by 90 degrees (cos 90 = 0, sin 90 = 1):
+x' = 4*0 - 2*1 = -2     y' = 4*1 + 2*0 = 4   gives (-2, 4)</code></pre>
+<box type="trick"><p>Counterclockwise 90 degrees: <b>swap the numbers, then change the sign of the first</b>. (4, 2) becomes (2, 4), then (-2, 4). In the rotation matrix the minus sign is at the <b>top right</b>.</p></box>
+<check><q>Rotate the point (3, 1) by 90 degrees counterclockwise around the origin.</q><a>Swap: (1, 3). Change the first sign: (-1, 3).</a></check>
+</topic>
+
+<topic title="Combining transformations: order matters">
+<p class="lead">Put on socks, then shoes. Now try shoes, then socks. Same two actions, very different result.</p>
+<p>To do several transformations, multiply their matrices into one <b>composite matrix</b>. We write points as columns, so the matrix <b>next to the point</b> acts first. T x R x P means: rotate first, then translate. Read from right to left.</p>
+<p>Take P = (2, 1), a rotation of 90 degrees and a translation of 5 along x:</p>
+<figure><svg class="dia" viewBox="0 0 720 254" role="img" aria-label="Point 2,1 ends at 4,2 when rotated then translated, and at minus 1,7 when translated then rotated"><path class="thin" opacity=".28" d="M60 222V46M82 222V46M104 222V46M126 222V46M148 222V46M170 222V46M192 222V46M214 222V46M236 222V46M258 222V46M280 222V46M60 222H280M60 200H280M60 178H280M60 156H280M60 134H280M60 112H280M60 90H280M60 68H280M60 46H280"/><path class="thin" d="M60 222H280M104 222V46"/><path class="line" d="M136.6 196.2L93.4 181.8M101.9 179.0L93.4 181.8M98.5 189.2L93.4 181.8"/><path class="line" d="M94.0 178.0L180.0 178.0M172.8 183.4L180.0 178.0M172.8 172.6L180.0 178.0"/><circle class="box" cx="148" cy="200" r="6"/><circle class="fill" cx="82" cy="178" r="6"/><circle class="solid" cx="192" cy="178" r="7"/><text x="148" y="241" text-anchor="middle" class="sm">P (2, 1)</text><text x="72" y="183" text-anchor="end" class="sm">(-1, 2)</text><text x="203" y="183" text-anchor="start" class="b">(4, 2)</text><text x="170" y="22" text-anchor="middle" class="b">Rotate, then translate</text><path class="thin" opacity=".28" d="M420 222V46M442 222V46M464 222V46M486 222V46M508 222V46M530 222V46M552 222V46M574 222V46M596 222V46M618 222V46M640 222V46M420 222H640M420 200H640M420 178H640M420 156H640M420 134H640M420 112H640M420 90H640M420 68H640M420 46H640"/><path class="thin" d="M420 222H640M464 222V46"/><path class="line" d="M520.0 200.0L606.0 200.0M598.8 205.4L606.0 200.0M598.8 194.6L606.0 200.0"/><path class="line" d="M608.4 192.8L451.6 75.2M460.6 75.2L451.6 75.2M454.1 83.8L451.6 75.2"/><circle class="box" cx="508" cy="200" r="6"/><circle class="fill" cx="618" cy="200" r="6"/><circle class="solid" cx="442" cy="68" r="7"/><text x="508" y="241" text-anchor="middle" class="sm">P (2, 1)</text><text x="618" y="241" text-anchor="middle" class="sm">(7, 1)</text><text x="430" y="73" text-anchor="end" class="b">(-1, 7)</text><text x="530" y="22" text-anchor="middle" class="b">Translate, then rotate</text></svg><figcaption>Same point, same two steps, different order. The results are (4, 2) and (-1, 7).</figcaption></figure>
+<pre><code>T x R = | 0 -1  5 |        R x T = | 0 -1  0 |
+        | 1  0  0 |                | 1  0  5 |
+        | 0  0  1 |                | 0  0  1 |
+(2,1) goes to (4, 2)       (2,1) goes to (-1, 7)</code></pre>
+<h3>Rotating around any point</h3>
+<p>The rotation matrix turns only around the origin. To turn around another point (px, py), called the <b>pivot</b>, use three steps: move the pivot to the origin, rotate, move back. So M = T(px, py) x R(a) x T(-px, -py).</p>
+<p>Example: rotate (3, 1) by 90 degrees around (1, 1). Move: (2, 0). Rotate: (0, 2). Move back: <b>(1, 3)</b>. Scaling around a fixed point uses the same three steps.</p>
+<box type="exam"><p>Matrix multiplication is <b>not commutative</b>, so the order of transformations matters. With column vectors, the rightmost matrix is applied first. Rotation about a pivot: <b>translate to origin, rotate, translate back</b>.</p></box>
+<check><q>A square is centred at (5, 5). You scale it by 2 around the origin. Where is its centre now?</q><a>At (10, 10). To keep it in place, scale around its own centre with the three steps.</a></check>
+</topic>
+
+<topic title="Affine transformations" covers="Affine transformations">
+<p class="lead">Print a photo on a sheet of rubber, then pull it evenly. Straight lines stay straight, and parallel lines stay parallel.</p>
+<p>An <b>affine transformation</b> is any transformation of the form x' = a x + b y + c, y' = d x + e y + f. In a matrix, the last row is 0 0 1. Translation, rotation, scaling, <b>reflection</b> (a mirror image) and <b>shear</b> (a slant, like italic letters) are all affine, and so is any combination of them.</p>
+<table><thead><tr><th>Transformation</th><th>Effect on (x, y)</th><th>Keeps lengths?</th></tr></thead><tbody><tr><th>Translation, rotation</th><td>Moves or turns</td><td>Yes. Called rigid-body</td></tr><tr><th>Reflection in the x-axis</th><td>(x, -y)</td><td>Yes, but it is mirrored</td></tr><tr><th>Scaling</th><td>(sx x, sy y)</td><td>No</td></tr><tr><th>Shear along x</th><td>(x + k y, y)</td><td>No</td></tr></tbody></table>
+<p>Affine transformations always keep straight lines, parallel lines, and the ratio of lengths along a line. A midpoint stays a midpoint. They may change lengths and angles. Shear example with k = 2: (1, 1) becomes (1 + 2, 1) = (3, 1).</p>
+<check><q>Is perspective projection an affine transformation?</q><a>No. In perspective, parallel lines may meet, and affine transformations always keep them parallel.</a></check>
+</topic>
+
+<topic title="Viewing and projection" covers="Viewing and projection">
+<p class="lead">You look at a field through a window frame, and you paint what you see on a small card. The frame chooses the part. The card decides where and how big it appears.</p>
+<p>In 2D, the <b>window</b> is the part of the world you want to show. The <b>viewport</b> is the area of the screen where it appears. Parts outside the window are removed by <b>clipping</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 268" role="img" aria-label="A window in world coordinates is mapped to a viewport on the screen">
+<rect class="fill" x="70" y="30" width="180" height="180"/><circle class="solid" cx="160" cy="174" r="6"/><text x="160" y="158" text-anchor="middle" class="sm">(5, 2)</text><text x="160" y="20" text-anchor="middle" class="b">Window (world)</text><text x="66" y="232" text-anchor="middle" class="sm">(0, 0)</text><text x="250" y="232" text-anchor="middle" class="sm">10</text><text x="58" y="36" text-anchor="end" class="sm">10</text>
+<path class="line" d="M276 120h92M360 112l8 8-8 8"/><text x="322" y="104" text-anchor="middle" class="sm">map</text>
+<rect class="box" x="400" y="30" width="290" height="180" rx="4"/><rect class="fill" x="460" y="58" width="116" height="116"/><circle class="solid" cx="518" cy="151" r="6"/><text x="518" y="135" text-anchor="middle" class="sm">(200, 90)</text><text x="545" y="20" text-anchor="middle" class="b">Viewport (on the screen)</text><text x="460" y="194" text-anchor="middle" class="sm">(100, 50)</text><text x="584" y="54" class="sm">(300, 250)</text></svg><figcaption>The point keeps its relative place: half way across and one fifth of the way up, in both squares.</figcaption></figure>
+<pre><code>sx = (xvmax - xvmin) / (xwmax - xwmin) = (300 - 100) / 10 = 20
+sy = (yvmax - yvmin) / (ywmax - ywmin) = (250 - 50)  / 10 = 20
+xv = xvmin + (xw - xwmin) * sx = 100 + 5 * 20 = 200
+yv = yvmin + (yw - ywmin) * sy = 50  + 2 * 20 = 90</code></pre>
+<p>If sx and sy are different, the picture is stretched. In 3D the steps are: place objects (modelling), look from the camera (viewing), project, clip, and map to the viewport. The projection is orthographic or perspective, as in week 14.</p>
+</topic>
+
+<topic title="Basic animation concepts" covers="Basic animation concepts">
+<p class="lead">Draw a stick man in the corner of 30 pages, slightly different each time, and flip the pages. He walks. That is all animation is.</p>
+<p><b>Animation</b> shows still pictures, called <b>frames</b>, so quickly that the eye sees movement. Films use 24 frames per second (fps). Games aim for 30, 60 or more.</p>
+<p>In <b>keyframe animation</b> the artist sets only the important poses. The computer fills in the frames between them. This is <b>in-betweening</b> or <b>tweening</b>, and its simplest form is <b>linear interpolation</b>:</p>
+<pre><code>x(t) = (1 - t) * x0 + t * x1        t goes from 0 to 1
+
+x0 = 10, x1 = 50, t = 0.25:   0.75*10 + 0.25*50 = 20</code></pre>
+<figure><svg class="dia" viewBox="0 0 720 156" role="img" aria-label="Two keyframes at x 10 and x 50 with three computed frames between them">
+<path class="thin" d="M60 60h600"/><circle class="solid" cx="80" cy="60" r="20"/><circle class="fill" cx="220" cy="60" r="20"/><circle class="fill" cx="360" cy="60" r="20"/><circle class="fill" cx="500" cy="60" r="20"/><circle class="solid" cx="640" cy="60" r="20"/>
+<text x="80" y="26" text-anchor="middle" class="b">Keyframe</text><text x="640" y="26" text-anchor="middle" class="b">Keyframe</text><text x="360" y="26" text-anchor="middle" class="b">In-between frames</text>
+<text x="80" y="110" text-anchor="middle">x = 10</text><text x="220" y="110" text-anchor="middle">x = 20</text><text x="360" y="110" text-anchor="middle">x = 30</text><text x="500" y="110" text-anchor="middle">x = 40</text><text x="640" y="110" text-anchor="middle">x = 50</text><text x="80" y="136" text-anchor="middle" class="sm">t = 0</text><text x="220" y="136" text-anchor="middle" class="sm">t = 0.25</text><text x="360" y="136" text-anchor="middle" class="sm">t = 0.5</text><text x="500" y="136" text-anchor="middle" class="sm">t = 0.75</text><text x="640" y="136" text-anchor="middle" class="sm">t = 1</text></svg><figcaption>The artist makes the two solid balls. The computer makes the three between them.</figcaption></figure>
+<p>Real things do not move at constant speed. <b>Easing</b> starts and stops slowly, so motion looks natural. Other methods are <b>motion capture</b> (record a real person), <b>physics simulation</b>, <b>morphing</b> (one shape becomes another), and <b>kinematics</b>. In forward kinematics you set the joint angles and get the hand position. In inverse kinematics you set the hand position and the computer finds the angles.</p>
+<box type="example"><p>When a fan starts slowly, runs, and then slowly stops, that is ease-in and ease-out. A fan that jumps to full speed in one instant would look like a mistake.</p></box>
+</topic>
+
+<recap><li>Order of coordinates: model, world, view, normalized, screen.</li><li>Homogeneous coordinates add a 1, so translation is also a matrix.</li><li>Rotation: x' = x cos a - y sin a, y' = x sin a + y cos a.</li><li>Order matters. The matrix next to the point acts first.</li><li>Pivot rotation: move to origin, rotate, move back.</li><li>Affine transformations keep lines straight and parallel.</li><li>The window is what you see. The viewport is where it appears.</li><li>Keyframes are set by the artist, and in-betweens by the computer.</li></recap>
+
+<mcq><q>Why do we use homogeneous coordinates in 2D graphics?</q><a>So that translation can also be written as a matrix multiplication</a><a>So that points use less memory in the frame buffer</a><a>So that rotation no longer needs sine and cosine</a><a>So that the order of transformations does not matter</a><why>With 2 x 2 matrices translation is impossible. With 3 x 3 all transformations have one form.</why></mcq>
+<mcq><q>The point (5, 2) is translated by tx = -3, ty = 4. The result is</q><a>(2, 6)</a><a>(8, 6)</a><a>(2, -2)</a><a>(-15, 8)</a><why>5 + (-3) = 2 and 2 + 4 = 6.</why></mcq>
+<mcq><q>Rotating (0, 3) by 90 degrees counterclockwise around the origin gives</q><a>(-3, 0)</a><a>(3, 0)</a><a>(0, -3)</a><a>(-3, 3)</a><why>x' = 0 x 0 - 3 x 1 = -3 and y' = 0 x 1 + 3 x 0 = 0.</why></mcq>
+<mcq><q>With column vectors, what does the product S x R x P do to point P?</q><a>Rotates first, then scales</a><a>Scales first, then rotates</a><a>Scales and rotates at the same moment</a><a>Rotates only, because S cancels out</a><why>The matrix nearest to the point, R, is applied first.</why></mcq>
+<mcq><q>Which property do all affine transformations keep?</q><a>Parallel lines stay parallel</a><a>Lengths stay the same</a><a>Angles stay the same</a><a>Areas stay the same</a><why>Scaling and shear change lengths and angles, but never the parallelism of lines.</why></mcq>
+<mcq><q>An artist sets a ball at x = 0 and x = 80. With linear interpolation, where is it at t = 0.75?</q><a>60</a><a>20</a><a>40</a><a>75</a><why>0.25 x 0 + 0.75 x 80 = 60.</why></mcq>
+
+<short marks="3"><q>Write the 3 x 3 matrices for 2D translation, scaling and rotation.</q><pre><code>Translation     Scaling        Rotation
+| 1 0 tx |      | sx 0  0 |    | cos a  -sin a  0 |
+| 0 1 ty |      | 0  sy 0 |    | sin a   cos a  0 |
+| 0 0 1  |      | 0  0  1 |    |   0       0    1 |</code></pre><p>They act on the column (x, y, 1). Rotation is counterclockwise around the origin for a positive angle a.</p></short>
+<short marks="4"><q>A triangle has corners A(1, 1), B(3, 1) and C(2, 3). Scale it by 2 about the origin, then translate it by (1, 0). Give the new corners.</q><p>Scaling by 2: A(2, 2), B(6, 2), C(4, 6). Translation by (1, 0): <b>A(3, 2), B(7, 2), C(5, 6)</b>.</p></short>
+<short marks="3"><q>Differentiate between window and viewport.</q><p>A window is a rectangle in world coordinates that selects what part of the scene is shown. A viewport is a rectangle in screen coordinates that says where on the display it appears. The window-to-viewport mapping keeps the relative position of each point.</p></short>
+<short marks="3"><q>What is an affine transformation? List three examples.</q><p>An affine transformation maps points with x' = a x + b y + c and y' = d x + e y + f. It keeps straight lines straight and parallel lines parallel. Examples: translation, rotation, scaling. Reflection and shear are also affine.</p></short>
+<short marks="3"><q>Explain keyframes and in-betweening.</q><p>Keyframes are the important positions or poses that an animator sets at certain times. In-betweening is the automatic calculation of the frames between two keyframes, usually by interpolation: x(t) = (1 - t) x0 + t x1, with t from 0 to 1.</p></short>
+
+<long marks="10"><q>Explain how to rotate a point about an arbitrary pivot. Rotate the point (3, 2) by 90 degrees counterclockwise about (1, 1) using a composite matrix, and show why the order of the matrices matters.</q><plan><li>Say why the basic rotation is not enough.</li><li>Give the three steps and M = T(p) R T(-p).</li><li>Multiply the matrices, then apply M to the point.</li><li>Check with the step-by-step method.</li><li>Show a different result if the order changes.</li></plan>
+<p>The basic rotation matrix turns points around the origin. For another pivot (1, 1) we (1) translate the pivot to the origin, (2) rotate, (3) translate back. With column vectors:</p>
+<pre><code>M = T(1,1) x R(90) x T(-1,-1)
+
+R(90) x T(-1,-1):
+| 0 -1 0 |   | 1 0 -1 |   | 0 -1  1 |
+| 1  0 0 | x | 0 1 -1 | = | 1  0 -1 |
+| 0  0 1 |   | 0 0  1 |   | 0  0  1 |
+
+T(1,1) x result:
+| 1 0 1 |   | 0 -1  1 |   | 0 -1  2 |
+| 0 1 1 | x | 1  0 -1 | = | 1  0  0 | = M
+| 0 0 1 |   | 0  0  1 |   | 0  0  1 |
+
+M x (3, 2, 1):  x' = 0*3 - 1*2 + 2 = 0
+                y' = 1*3 + 0*2 + 0 = 3</code></pre>
+<p>The answer is <b>(0, 3)</b>. Check step by step: (3, 2) moves to (2, 1), rotates to (-1, 2), and moves back to (0, 3).</p><p><b>Order matters</b> because matrix multiplication is not commutative. If we only rotate (3, 2) around the origin we get (-2, 3), which is a different point. Another example: P = (2, 1), rotation of 90 degrees and translation (5, 0). Rotate then translate gives (4, 2). Translate then rotate gives (-1, 7).</p></long>
+
+<card><q>Homogeneous coordinates</q><a>Writing (x, y) as (x, y, 1), so every transformation is a 3 x 3 matrix.</a></card>
+<card><q>Translation</q><a>x' = x + tx, y' = y + ty.</a></card>
+<card><q>Scaling</q><a>x' = sx x, y' = sy y, about the origin.</a></card>
+<card><q>Rotation (counterclockwise)</q><a>x' = x cos a - y sin a, y' = x sin a + y cos a.</a></card>
+<card><q>Composite matrix</q><a>One matrix that is the product of several transformations.</a></card>
+<card><q>Rotation about a pivot</q><a>T(p) x R(a) x T(-p): to the origin, rotate, back.</a></card>
+<card><q>Affine transformation</q><a>Keeps straight and parallel lines. Includes translation, rotation, scaling, reflection, shear.</a></card>
+<card><q>Window vs viewport</q><a>The part of the world shown, versus the screen area where it appears.</a></card>
+<card><q>Keyframe</q><a>An important pose set by the animator.</a></card>
+<card><q>Tweening</q><a>Computing the frames between two keyframes.</a></card>

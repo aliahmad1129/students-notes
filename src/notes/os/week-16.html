@@ -1,0 +1,161 @@
+<title>Swap space and system protection</title>
+<bigidea>Swap space is the part of the disk that helps the memory. Protection is the set of rules that decides which process may use which object, and how.</bigidea>
+<before>In week 10 processes were swapped to the disk, and in week 11 single pages moved there. Now we ask where exactly they go. Then we start the last big question of the course: who is allowed to do what?</before>
+<goals><li>explain where swap space can be placed and compare the choices</li><li>state the goals and principles of protection</li><li>explain a protection domain</li><li>draw an access matrix and explain how it is implemented</li></goals>
+
+<topic title="What swap space is" covers="Swap space management">
+<p class="lead">Your desk is full, so you keep some books in a box under it. The box is slower to reach but gives you more room. <b>Swap space</b> is this box, and the desk is main memory.</p>
+<p><b>Swap space</b> is an area on the disk that virtual memory uses as an extension of main memory. Systems use it in two ways. Some keep whole processes in it, with code and data. Most systems today keep only the <b>pages</b> that were moved out of memory.</p>
+<p>The aim of swap-space management is the <b>best throughput</b> for the virtual memory system. Speed matters here more than saving disk space.</p>
+<p><b>How much is needed?</b> It depends on the size of memory, on how much virtual memory is used, and on how. It is safer to have too much than too little. If swap space runs out, the system may have to end processes or may crash. Too much only wastes some disk space.</p>
+<box type="mistake"><p>Swap space does not make memory faster, and it is not the same as RAM. It is part of the slow disk. If a system uses it all the time, that is a sign of too little memory, and you get thrashing (week 12).</p></box>
+</topic>
+
+<topic title="Where to put swap space">
+<p class="lead">There are two places: in a normal file, or in its own part of the disk.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 236" role="img" aria-label="Left, swap space is a large file inside the file system. Right, swap space is a separate raw partition">
+<text x="170" y="24" text-anchor="middle" class="b">Swap file</text>
+<use href="#disk" x="13" y="70" width="66" height="66"/>
+<rect class="box" x="90" y="44" width="240" height="116" rx="10"/>
+<text x="210" y="66" text-anchor="middle" class="sm">normal file system</text>
+<use href="#document" x="112" y="78" width="44" height="44"/>
+<use href="#folder" x="178" y="78" width="44" height="44"/>
+<rect class="c1" x="244" y="82" width="72" height="36" rx="4"/><text x="280" y="105" text-anchor="middle" class="b ong">swap</text>
+<text x="152" y="140" text-anchor="middle" class="sm">files</text>
+<text x="280" y="140" text-anchor="middle" class="sm">a big file</text>
+<text x="190" y="192" text-anchor="middle" class="sm">easy to add or make larger</text>
+<text x="190" y="212" text-anchor="middle" class="sm">slower: directory and block search</text>
+<path class="dash" d="M356 14L356 222"/>
+<text x="545" y="24" text-anchor="middle" class="b">Raw partition</text>
+<use href="#disk" x="377" y="70" width="66" height="66"/>
+<rect class="box" x="454" y="44" width="130" height="116" rx="10"/>
+<text x="519" y="66" text-anchor="middle" class="sm">file system</text>
+<use href="#document" x="472" y="80" width="44" height="44"/>
+<use href="#folder" x="524" y="80" width="44" height="44"/>
+<rect class="c1" x="594" y="44" width="110" height="116" rx="4"/><text x="649" y="97" text-anchor="middle" class="b ong">swap</text><text x="649" y="117" text-anchor="middle" class="sm ong">no file system</text>
+<text x="560" y="192" text-anchor="middle" class="sm">fast: special swap manager</text>
+<text x="560" y="212" text-anchor="middle" class="sm">size is fixed when the disk is divided</text>
+</svg>
+<figcaption>A swap file is flexible. A raw partition is fast, because it does not go through directories and the file system.</figcaption></figure>
+<p>A raw partition uses a special <b>swap-space storage manager</b>. It is built for speed, not for saving space. Some internal fragmentation is acceptable, because data stays in swap space only for a short time. Some systems, such as Linux, allow both kinds. Windows uses a page file.</p>
+<h3>How the space is managed</h3>
+<p>Swap space is divided into <b>page slots</b> of 4 KB. The kernel keeps a <b>swap map</b>, with one counter for each slot:</p>
+<table class="cells"><thead><tr><th>Slot</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><td>Counter</td><td class="a">1</td><td>0</td><td class="b">3</td><td>0</td><td class="a">1</td></tr></tbody></table>
+<p>0 means that the slot is <b>free</b>. A higher number says how many processes use that page. So slot 2 holds a page shared by three processes. This is how Linux does it.</p>
+<p>Modern systems do not copy program code to swap space, because it can be read again from the program file. Swap space is used only for <b>anonymous memory</b>, which has no file behind it, such as the stack and the heap.</p>
+<check><q>A page of program code must leave memory and was not changed. Must it be written to swap space?</q><a>No. The OS can simply drop it and read it again from the program file on the disk.</a></check>
+</topic>
+
+<topic title="Goals and principles of protection" covers="System protection">
+<p class="lead">In a university, a student can read his marks, a teacher can write them, and a visitor can do neither. An OS needs the same kind of rules for its files, memory and devices.</p>
+<box type="exam"><p><b>Protection</b> is the mechanism that controls which programs, processes and users can access the resources of a computer system, and in what way. Its goal is that each object is used correctly, and only by processes that have permission.</p></box>
+<p>Protection deals with dangers from <b>inside</b>, such as a program with an error. Security (week 17) also deals with attackers from <b>outside</b>.</p>
+<p>Two ideas guide the design:</p>
+<ul><li><b>Principle of least privilege:</b> give each program and user only the rights needed for the task, and no more. If something goes wrong, the damage is small.</li><li><b>Policy and mechanism are separate:</b> <b>policy</b> says <b>what</b> will be done (students cannot change marks). <b>Mechanism</b> says <b>how</b> it is done (permission bits). Then you can change a policy without changing the system.</li></ul>
+<box type="example"><p>A parcel rider gets only the key of the main gate, not the key of your room. That is least privilege. If he loses the key, your room is still safe.</p></box>
+</topic>
+
+<topic title="Protection domains">
+<p class="lead">You have different rights at home, at university and at work. The place decides what you may do. For a process, this "place" is called a <b>domain</b>.</p>
+<p>The things to protect are <b>objects</b>. They can be hardware (CPU, memory, printer) or software (files, programs, semaphores). An <b>access right</b> is the permission to do an operation on an object. A <b>domain</b> is a set of access rights, each written as &lt;object, set of rights&gt;.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 250" role="img" aria-label="Three domains. D1 is alone, and D2 and D3 overlap, so they share the right to print on O4">
+<ellipse class="fill" cx="130" cy="122" rx="118" ry="88"/><ellipse class="fill" cx="414" cy="122" rx="150" ry="88"/><path class="line" d="M428 122a138 88 0 1 0 276 0a138 88 0 1 0 -276 0"/>
+<text x="130" y="26" text-anchor="middle" class="b">D1</text>
+<text x="370" y="26" text-anchor="middle" class="b">D2</text>
+<text x="590" y="26" text-anchor="middle" class="b">D3</text>
+<text x="130" y="104" text-anchor="middle" class="sm">&lt;O3, {read, write}&gt;</text>
+<text x="130" y="130" text-anchor="middle" class="sm">&lt;O1, {read, write}&gt;</text>
+<text x="130" y="156" text-anchor="middle" class="sm">&lt;O2, {execute}&gt;</text>
+<text x="346" y="126" text-anchor="middle" class="sm">&lt;O2, {write}&gt;</text>
+<text x="496" y="116" text-anchor="middle" class="sm">&lt;O4,</text>
+<text x="496" y="136" text-anchor="middle" class="sm">{print}&gt;</text>
+<text x="632" y="126" text-anchor="middle" class="sm">&lt;O1, {execute}&gt;</text>
+<text x="496" y="236" text-anchor="middle" class="sm">both domains may print on O4</text>
+<path class="thin" d="M496 220L496 146M488.2 153.8L496 146L503.8 153.8"/>
+</svg>
+<figcaption>Three domains. The right to print on O4 is in both D2 and D3, so a process in either one can print.</figcaption></figure>
+<p>A domain can be a user, a process or a procedure. A process may change from one domain to another. This is <b>domain switching</b>. For example, a UNIX program with the <b>setuid</b> bit runs with the rights of the owner of the file.</p>
+<check><q>In the picture, a process runs in D1. Can it write to O1? Can it write to O2?</q><a>It can write to O1. It cannot write to O2, because D1 has only the execute right for O2.</a></check>
+</topic>
+
+<topic title="The access matrix">
+<p class="lead">All these rights fit in one table. Rows are domains, columns are objects, and each cell shows what is allowed.</p>
+<table class="cells"><thead><tr><th></th><th>File F1</th><th>File F2</th><th>Printer</th><th>D1</th><th>D2</th></tr></thead><tbody>
+<tr><td><b>D1</b></td><td class="a">read</td><td></td><td></td><td></td><td class="b">switch</td></tr>
+<tr><td><b>D2</b></td><td></td><td class="a">read</td><td class="a">print</td><td></td><td></td></tr>
+<tr><td><b>D3</b></td><td class="a">owner, read, write</td><td class="a">read*</td><td></td><td class="b">control</td><td></td></tr></tbody></table>
+<p>A process in D1 can read F1. It can also switch to D2 and then print. An empty cell means no access.</p>
+<p>The rights themselves may change. Special rights control this:</p>
+<ul><li><b>copy (*):</b> the holder can give the right to other domains in the same column.</li><li><b>owner:</b> the holder can add and remove any right in that column.</li><li><b>control:</b> the holder can remove rights from the row of that domain. Here D3 can remove rights from row D1.</li><li><b>switch:</b> a process can move to that domain.</li></ul>
+<box type="trick"><p><b>R</b>ows are <b>R</b>oles (who). <b>C</b>olumns are the <b>C</b>ontents (what). Owner and copy work on a column. Control works on a row.</p></box>
+</topic>
+
+<topic title="Implementing the access matrix">
+<p class="lead">A real matrix would have thousands of rows and columns, and almost all cells would be empty. So the OS does not store it as a table. It stores only the useful part.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 236" role="img" aria-label="The same matrix read by column gives an access list for each object. Read by row it gives a capability list for each domain">
+<rect class="box" x="270" y="60" width="180" height="100" rx="0"/>
+<path class="thin" d="M330 60L330 160"/>
+<path class="thin" d="M390 60L390 160"/>
+<path class="thin" d="M270 93L450 93"/>
+<path class="thin" d="M270 126L450 126"/>
+<text x="360" y="26" text-anchor="middle" class="b">Access matrix</text>
+<text x="360" y="48" text-anchor="middle" class="sm">objects</text>
+<text x="260" y="80" text-anchor="end" class="sm">domains</text>
+<rect class="c0" x="331" y="61" width="58" height="98" rx="4"/>
+<rect class="c1" x="271" y="94" width="178" height="31" rx="4"/>
+<path class="line" d="M266 110L196 110M203.8 117.8L196 110L203.8 102.2"/>
+<text x="100" y="92" text-anchor="middle" class="b">Capability list</text>
+<text x="100" y="115" text-anchor="middle" class="sm">one row, kept for a domain</text>
+<text x="100" y="135" text-anchor="middle" class="sm">"What may I use?"</text>
+<path class="line" d="M360 164L360 192L482 192M474.2 184.2L482 192L474.2 199.8"/>
+<text x="604" y="178" text-anchor="middle" class="b">Access list (ACL)</text>
+<text x="604" y="201" text-anchor="middle" class="sm">one column, kept with an object</text>
+<text x="604" y="221" text-anchor="middle" class="sm">"Who may use me?"</text>
+</svg>
+<figcaption>One matrix, two ways to cut it. A column becomes an access list, and a row becomes a capability list.</figcaption></figure>
+<table><thead><tr><th>Method</th><th>How it stores the rights</th><th>Note</th></tr></thead><tbody>
+<tr><th>Global table</th><td>Triples &lt;domain, object, rights&gt;</td><td>Simple, but the table is very large</td></tr>
+<tr><th>Access list</th><td>Per object: which domains have which rights</td><td>Easy to remove a right (revoke)</td></tr>
+<tr><th>Capability list</th><td>Per domain: which objects and rights</td><td>Fast to check, hard to revoke</td></tr>
+<tr><th>Lock-key</th><td>Objects have locks, domains have keys</td><td>Access if a key fits a lock</td></tr></tbody></table>
+<p>A short form of an access list is used in UNIX. Each file has three groups, <b>owner, group</b> and <b>others</b>, and three rights: <b>r</b> = 4, <b>w</b> = 2, <b>x</b> = 1. So <code>rwxr-xr--</code> is 7, 5, 4, and you write <code>chmod 754 file</code>.</p>
+<check><q>What does permission 640 mean for a file?</q><a>6 = 4 + 2: the owner can read and write. 4: the group can read. 0: others can do nothing.</a></check>
+</topic>
+
+<recap><li>Swap space is disk space used as an extension of main memory. Its goal is speed.</li><li>It can be a file (flexible, slower) or a raw partition (fast, fixed size).</li><li>In a swap map, 0 means a free slot. A higher number is the count of users.</li><li>Protection controls the access of processes and users to resources.</li><li>Least privilege: give only the rights that are needed.</li><li>Policy is what, mechanism is how.</li><li>Access matrix: rows are domains, columns are objects.</li><li>Column = access list. Row = capability list.</li></recap>
+
+<mcq><q>What is the main aim of swap-space management?</q><a>The best throughput for virtual memory</a><a>The smallest use of disk space</a><a>The protection of user files</a><a>The fastest start of the computer</a><why>Swap space is used by paging, so its speed is more important than saving space.</why></mcq>
+<mcq><q>Why is a raw partition usually faster than a swap file?</q><a>It does not go through the file system</a><a>It is stored in main memory</a><a>It uses a larger page size</a><a>It is always on another disk</a><why>No directory search and no file-system structures are needed.</why></mcq>
+<mcq><q>In a swap map, a counter with value 0 means that the page slot is</q><a>free</a><a>shared</a><a>damaged</a><a>locked</a><why>The counter shows how many processes use the page in that slot.</why></mcq>
+<mcq><q>"Give a program only the rights it needs for its task." This is the principle of</q><a>least privilege</a><a>separation of policy</a><a>domain switching</a><a>access revocation</a><why>With few rights, an error or an attack can do only little damage.</why></mcq>
+<mcq><q>One column of the access matrix, stored with its object, is called</q><a>an access list</a><a>a capability list</a><a>a global table</a><a>a lock-key pair</a><why>A column shows which domains can use one object. A row is a capability list.</why></mcq>
+<mcq><q>Which UNIX permission number gives rwx to the owner, r-x to the group and nothing to others?</q><a>750</a><a>754</a><a>650</a><a>570</a><why>rwx = 4 + 2 + 1 = 7, r-x = 4 + 1 = 5, and nothing = 0.</why></mcq>
+
+<short marks="3"><q>What is swap space? Compare its two possible locations.</q><p>Swap space is disk space that virtual memory uses as an extension of main memory. It can be a large file in the normal file system. This is easy to create and enlarge, but slower. Or it can be a separate raw partition, managed by a special swap manager. This is faster, but its size is fixed.</p></short>
+<short marks="3"><q>What is the principle of least privilege? Give an example.</q><p>It says that programs, users and systems should get only the privileges they need to perform their tasks. For example, a program that only prints files should have the right to read them, but not to change or delete them. Then an error in it cannot damage the files.</p></short>
+<short marks="2"><q>Differentiate between policy and mechanism.</q><p>A policy decides what will be done, for example "students cannot change marks". A mechanism decides how it is done, for example permission bits on the file. They are kept separate so that a policy can change without changing the mechanism.</p></short>
+<short marks="3"><q>Differentiate between an access list and a capability list.</q><p>An access list belongs to an object and shows which domains can use it with which rights. It is a column of the access matrix. A capability list belongs to a domain and shows which objects it can use with which rights. It is a row of the access matrix. Rights are easier to revoke with access lists.</p></short>
+
+<long marks="10"><q>Explain protection in operating systems. Describe the protection domain and the access matrix, and explain the ways to implement the access matrix.</q><plan><li>Define protection and its goal. Mention least privilege.</li><li>Define object, access right and domain.</li><li>Draw a small access matrix and explain one cell.</li><li>Explain switch, copy, owner and control.</li><li>Explain the four implementations and compare access lists with capabilities.</li></plan>
+<p>Protection is a mechanism that controls the access of programs, processes and users to the resources of a system. It should follow the principle of least privilege: each one gets only the rights it needs.</p>
+<p><b>Domain.</b> The resources are objects, such as files, memory and printers. An access right is the ability to perform an operation on an object. A domain is a set of access rights in the form &lt;object, rights-set&gt;. A process runs in a domain, and it may switch to another one if this is allowed.</p>
+<p><b>Access matrix.</b> Rows are domains, columns are objects, and entry (i, j) contains the operations that a process in domain Di can perform on object Oj.</p>
+<table class="cells"><thead><tr><th></th><th>File F1</th><th>File F2</th><th>Printer</th></tr></thead><tbody><tr><td>D1</td><td>read</td><td></td><td>print</td></tr><tr><td>D2</td><td>owner, write</td><td>read*</td><td></td></tr></tbody></table>
+<p>Special rights control changes in the matrix. Copy (*) gives a right to another domain in the same column. Owner adds and removes rights in a column. Control removes rights in a row. Switch allows a process to change its domain.</p>
+<p><b>Implementation.</b> The matrix is large and mostly empty, so it is stored in another form:</p>
+<ul><li><b>Global table:</b> a list of triples &lt;domain, object, rights&gt;. It is simple but too large to keep in memory.</li><li><b>Access list for objects:</b> each column is stored with its object. It is easy to revoke rights, but each access needs a search of the list.</li><li><b>Capability list for domains:</b> each row is stored with its domain. Checking is fast, but revocation is difficult.</li><li><b>Lock-key:</b> each object has a list of bit patterns called locks, and each domain has a list called keys. Access is allowed if a key matches a lock.</li></ul>
+<p>Most systems combine access lists and capabilities. In UNIX, opening a file checks its access list, and the returned file descriptor then works like a capability.</p></long>
+
+<card><q>Swap space</q><a>Disk space used by virtual memory as an extension of main memory.</a></card>
+<card><q>Swap map</q><a>An array of counters, one for each page slot. 0 means free.</a></card>
+<card><q>Anonymous memory</q><a>Memory without a file behind it, such as the stack and the heap.</a></card>
+<card><q>Protection</q><a>Controlling the access of processes and users to resources.</a></card>
+<card><q>Principle of least privilege</q><a>Give only the rights that are needed for the task.</a></card>
+<card><q>Domain</q><a>A set of access rights: &lt;object, rights-set&gt; pairs.</a></card>
+<card><q>Access matrix</q><a>Rows are domains, columns are objects, cells are rights.</a></card>
+<card><q>Access list (ACL)</q><a>A column of the matrix, kept with the object.</a></card>
+<card><q>Capability list</q><a>A row of the matrix, kept for the domain.</a></card>
+<card><q>chmod 754</q><a>rwx for the owner, r-x for the group, r-- for others.</a></card>

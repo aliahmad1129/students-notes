@@ -1,0 +1,186 @@
+<title>Intents and notifications</title>
+<bigidea>An intent is a message that asks for something to be done. With it your app can open another screen or use an app that is already on the phone. A notification is a message to the user when your app is not on the screen.</bigidea>
+<before>In week 3 you learned that an app is made of activities, services, receivers and providers. Now you learn how these parts are started and how one app uses another.</before>
+<goals><li>tell explicit and implicit intents apart</li><li>open the dialler, browser and map with an intent</li><li>send data to an activity and get a result back</li><li>explain intent filters</li><li>show a notification with a channel and the needed permission</li></goals>
+
+<topic title="What an intent is">
+<p class="lead">You want a parcel delivered. You write a note with what to do and where, and give it to a courier. You do not walk there yourself. In Android the note is an intent and the courier is the system.</p>
+<p>An <b>intent</b> is a message object that describes an action to be performed. One component gives it to the Android system, and the system starts the right component.</p>
+<p>An intent can start an activity with <code>startActivity()</code>, start a service with <code>startService()</code>, or send a broadcast with <code>sendBroadcast()</code>.</p>
+<table><thead><tr><th>Part of an intent</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><th>Component</th><td>The exact class to start</td><td><code>ResultActivity.class</code></td></tr>
+<tr><th>Action</th><td>What to do</td><td><code>ACTION_VIEW</code></td></tr>
+<tr><th>Data</th><td>The item to work on, as a URI</td><td><code>tel:1122</code></td></tr>
+<tr><th>Category</th><td>Extra detail about the kind of component</td><td><code>CATEGORY_LAUNCHER</code></td></tr>
+<tr><th>Extras</th><td>Added values as key and value</td><td>roll number</td></tr></tbody></table>
+</topic>
+
+<topic title="Explicit and implicit intents">
+<p class="lead">"Give this to Ali in room 12" names the person. "Give this to any plumber" names only the job. Intents have the same two kinds.</p>
+<p>An <b>explicit intent</b> names the class to start. You use it inside your own app.</p>
+<pre><code>Intent i = new Intent(this, ResultActivity.class);
+startActivity(i);</code></pre>
+<p>An <b>implicit intent</b> names only the action and often some data. The system looks for apps that can do it. If there are several, the user chooses.</p>
+<pre><code>Intent i = new Intent(Intent.ACTION_VIEW,
+    Uri.parse("https://www.example.com"));
+startActivity(i);</code></pre>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="An explicit intent goes straight to one activity, an implicit intent goes to Android which finds matching apps">
+<text x="10" y="24" class="b">Explicit</text>
+<rect class="c0" x="10" y="38" width="150" height="50" rx="10"/><text x="85" y="68" text-anchor="middle" class="ong">MainActivity</text>
+<path class="line" d="M166 63h360m-8-7 8 7-8 7"/><text x="346" y="50" text-anchor="middle" class="sm">start ResultActivity</text>
+<rect class="c0" x="534" y="38" width="176" height="50" rx="10"/><text x="622" y="68" text-anchor="middle" class="ong">ResultActivity</text>
+<path class="dash" d="M10 116h700"/>
+<text x="10" y="146" class="b">Implicit</text>
+<rect class="c0" x="10" y="186" width="150" height="50" rx="10"/><text x="85" y="216" text-anchor="middle" class="ong">MainActivity</text>
+<path class="line" d="M166 211h124m-8-7 8 7-8 7"/><text x="228" y="198" text-anchor="middle" class="sm">view a page</text>
+<rect class="solid" x="298" y="176" width="150" height="70" rx="12"/><text x="373" y="206" text-anchor="middle" class="b onsolid">Android</text><text x="373" y="230" text-anchor="middle" class="onsolid">who can view?</text>
+<path class="line" d="M454 204 526 170m-10.500-3 10.500 3-4 10M454 218l72 32m-4-10 4 10-10.500 3"/>
+<rect class="c1" x="534" y="142" width="176" height="50" rx="10"/><text x="622" y="172" text-anchor="middle" class="ong">Browser A</text><rect class="c1" x="534" y="230" width="176" height="50" rx="10"/><text x="622" y="260" text-anchor="middle" class="ong">Browser B</text></svg><figcaption>An explicit intent already knows its target. An implicit intent lets Android find apps that match.</figcaption></figure>
+<box type="exam"><p>An <b>intent</b> is a messaging object used to request an action from another app component. An <b>explicit intent</b> names the target component by its class and is mostly used within one app. An <b>implicit intent</b> declares a general action, and the system finds a component of any app that can handle it.</p></box>
+<box type="trick"><p><b>Ex</b>plicit = <b>ex</b>act class. <b>Im</b>plicit = "<b>I</b> don't <b>m</b>ind who does it".</p></box>
+<check><q>Your app has a "Share" button that may open WhatsApp, Gmail or any other app. Which kind of intent is it?</q><a>Implicit. You name the action (ACTION_SEND) and not a class. The system shows the apps that can handle it.</a></check>
+</topic>
+
+<topic title="Calling built-in applications" covers="Calling built-in applications using intents">
+<p class="lead">Why build a dialler, a browser or a map when the phone already has them? An implicit intent borrows them.</p>
+<table><thead><tr><th>Task</th><th>Action</th><th>Data</th></tr></thead><tbody>
+<tr><th>Open a web page</th><td><code>ACTION_VIEW</code></td><td><code>https://www.example.com</code></td></tr>
+<tr><th>Show a place on a map</th><td><code>ACTION_VIEW</code></td><td><code>geo:31.5204,74.3587</code></td></tr>
+<tr><th>Open the dialler with a number</th><td><code>ACTION_DIAL</code></td><td><code>tel:1122</code></td></tr>
+<tr><th>Write an SMS</th><td><code>ACTION_SENDTO</code></td><td><code>smsto:03001234567</code></td></tr>
+<tr><th>Share text</th><td><code>ACTION_SEND</code></td><td>type <code>text/plain</code> and an extra</td></tr></tbody></table>
+<pre><code>Intent call = new Intent(Intent.ACTION_DIAL,
+    Uri.parse("tel:1122"));
+try {
+  startActivity(call);
+} catch (ActivityNotFoundException e) {
+  Toast.makeText(this, "No dialler found",
+      Toast.LENGTH_SHORT).show();
+}</code></pre>
+<p>If no app can handle the intent, <code>startActivity()</code> throws an exception, so the code catches it.</p>
+<box type="mistake"><p><code>ACTION_DIAL</code> only opens the dialler with the number, so it needs no permission. <code>ACTION_CALL</code> starts the call at once and needs the <code>CALL_PHONE</code> permission. Do not mix them up.</p></box>
+</topic>
+
+<topic title="Sending data and getting a result">
+<p class="lead">When you send someone to a shop, you give a list, and you expect something back. Activities can do both.</p>
+<p><b>Sending:</b> put values into the intent as <b>extras</b>. Read them in the second activity with the same key.</p>
+<pre><code>// first activity
+i.putExtra("roll", 42);
+
+// second activity, in onCreate()
+int roll = getIntent().getIntExtra("roll", 0);</code></pre>
+<p>The number 0 is the default value. You get it if the key is missing.</p>
+<p><b>Getting a result:</b> the first activity registers a <b>launcher</b> with a method to run when the answer comes. The second activity calls <code>setResult()</code> and then <code>finish()</code>.</p>
+<pre><code>// first activity, as a field
+ActivityResultLauncher&lt;Intent&gt; picker =
+    registerForActivityResult(
+      new ActivityResultContracts.StartActivityForResult(),
+      result -&gt; {
+        if (result.getResultCode() == RESULT_OK)
+          show(result.getData().getStringExtra("city"));
+      });
+
+// start it
+picker.launch(new Intent(this, CityActivity.class));
+
+// second activity
+Intent back = new Intent().putExtra("city", "Multan");
+setResult(RESULT_OK, back);
+finish();</code></pre>
+<p>Older books use <code>startActivityForResult()</code> with <code>onActivityResult()</code>. The idea is the same, but these methods are now deprecated.</p>
+</topic>
+
+<topic title="Intent filters">
+<p class="lead">How does Android know that a browser can open a web page? The browser said so in its manifest. That statement is an intent filter.</p>
+<p>An <b>intent filter</b> lists the implicit intents that a component accepts. It has three tests, and the intent must pass all of them: <b>action</b>, <b>category</b> and <b>data</b>.</p>
+<pre><code>&lt;activity android:name=".PageActivity"
+          android:exported="true"&gt;
+  &lt;intent-filter&gt;
+    &lt;action android:name="android.intent.action.VIEW" /&gt;
+    &lt;category
+      android:name="android.intent.category.DEFAULT" /&gt;
+    &lt;category
+      android:name="android.intent.category.BROWSABLE" /&gt;
+    &lt;data android:scheme="https"
+          android:host="www.example.com" /&gt;
+  &lt;/intent-filter&gt;
+&lt;/activity&gt;</code></pre>
+<p>The category <code>DEFAULT</code> is needed because <code>startActivity()</code> adds it to every implicit intent. The attribute <code>exported="true"</code> allows other apps to start the activity. From Android 12 you must write it for every component that has a filter.</p>
+<check><q>With the filter above, will the activity be offered for http://www.example.com?</q><a>No. The action and category match, but the data test fails: the filter accepts only the scheme https.</a></check>
+</topic>
+
+<topic title="Displaying notifications" covers="Displaying notifications">
+<p class="lead">You are in class and the university app is closed. The result comes out. The app cannot show a screen, but it can leave a short note at the top of the phone.</p>
+<p>A <b>notification</b> is a message that appears outside the app's own interface, in the status bar and the notification drawer.</p>
+<figure><svg class="dia" viewBox="0 0 720 250" role="img" aria-label="A notification card with labels for small icon, app name, time, title, text and action button">
+<rect class="box" x="190" y="60" width="350" height="164" rx="16"/><use href="#bell" x="206" y="72" width="34" height="34"/>
+<text x="250" y="96" class="sm">My University</text><text x="522" y="96" text-anchor="end" class="sm">now</text>
+<text x="210" y="138" class="b">Result announced</text><text x="210" y="166">Tap to see your marks</text><text x="210" y="204" class="b">OPEN</text>
+<text x="130" y="96" text-anchor="end" class="sm">small icon</text><text x="130" y="138" text-anchor="end" class="sm">title</text><text x="130" y="166" text-anchor="end" class="sm">text</text><text x="130" y="204" text-anchor="end" class="sm">action button</text>
+<path class="thin" d="M138 91h60M138 133h62M138 161h62M138 199h62"/>
+<text x="296" y="28" text-anchor="middle" class="sm">app name</text><path class="thin" d="M296 36v42"/><text x="600" y="96" class="sm">time</text><path class="thin" d="M592 91h-60"/></svg><figcaption>The parts of a notification. Your code sets the icon, title, text and actions. The system adds the app name and the time.</figcaption></figure>
+<p>Two rules came with newer versions:</p>
+<ul><li><b>Android 8.0 (API 26) and later:</b> each notification must belong to a <b>notification channel</b>, a named group such as "Results" or "Fees". The user can silence one channel and keep the others.</li><li><b>Android 13 (API 33) and later:</b> the app needs the <b>POST_NOTIFICATIONS</b> permission. It must be in the manifest, and the user must agree while the app runs. New apps have notifications off until then.</li></ul>
+<figure><ol class="flow"><li><b>Channel</b><span>create it once, with a name and an importance</span></li><li><b>Permission</b><span>ask on Android 13 and later</span></li><li><b>PendingIntent</b><span>what a tap will open</span></li><li><b>Build</b><span>icon, title, text</span></li><li><b>notify()</b><span>show it with an ID</span></li></ol><figcaption>Five steps to a notification. Without the channel, nothing appears on Android 8.0 and later.</figcaption></figure>
+<pre><code>NotificationChannel ch = new NotificationChannel(
+    "results", "Results",
+    NotificationManager.IMPORTANCE_DEFAULT);
+getSystemService(NotificationManager.class)
+    .createNotificationChannel(ch);
+
+PendingIntent tap = PendingIntent.getActivity(this, 0,
+    new Intent(this, ResultActivity.class),
+    PendingIntent.FLAG_IMMUTABLE);
+
+Notification n = new NotificationCompat.Builder(
+        this, "results")
+    .setSmallIcon(R.drawable.ic_bell)
+    .setContentTitle("Result announced")
+    .setContentText("Tap to see your marks")
+    .setContentIntent(tap)
+    .setAutoCancel(true)
+    .build();
+NotificationManagerCompat.from(this).notify(1, n);</code></pre>
+<p>A <b>PendingIntent</b> is an intent that you give to someone else, here the system, to use later in the name of your app. <code>setAutoCancel(true)</code> removes the note after a tap. If you call <code>notify()</code> again with the same ID 1, the old note is updated and not doubled.</p>
+<p>The <b>importance</b> of the channel decides how loud it is. <code>IMPORTANCE_HIGH</code> makes a sound and drops down over the screen, <code>DEFAULT</code> makes a sound, and <code>LOW</code> stays silent. A <b>Toast</b> is different: it is a small text that shows for a few seconds and then is gone. The user cannot tap it or find it later.</p>
+<box type="example"><p>A food app keeps two channels, "Order status" and "Offers". You are tired of offers, so you switch that channel off. You still hear when the rider reaches your gate.</p></box>
+<check><q>A notification works on Android 7 but never appears on Android 10. What did the developer probably forget?</q><a>The notification channel. It is needed from Android 8.0. The permission is not the cause, because it starts with Android 13.</a></check>
+</topic>
+
+<recap><li>An intent is a message that asks the system to start a component.</li><li>Explicit intents name a class. Implicit intents name an action.</li><li>ACTION_VIEW opens pages and maps, ACTION_DIAL opens the dialler, ACTION_SEND shares.</li><li>Extras carry data. An activity result launcher receives data back.</li><li>An intent filter in the manifest lists what a component accepts: action, category, data.</li><li>Android 8.0 and later need a notification channel.</li><li>Android 13 and later need the POST_NOTIFICATIONS permission.</li><li>A PendingIntent lets the system run your intent later.</li></recap>
+
+<mcq><q>Which intent names the exact class to start?</q><a>Explicit intent</a><a>Implicit intent</a><a>Pending intent</a><a>Broadcast intent</a><why>Explicit intents name the target component. They are mostly used inside one app.</why></mcq>
+<mcq><q>Which action opens the dialler without calling and without a permission?</q><a>ACTION_DIAL</a><a>ACTION_CALL</a><a>ACTION_SEND</a><a>ACTION_PICK</a><why>ACTION_DIAL only fills in the number. ACTION_CALL starts the call and needs CALL_PHONE.</why></mcq>
+<mcq><q>Where is an intent filter for an activity normally written?</q><a>AndroidManifest.xml</a><a>strings.xml</a><a>activity_main.xml</a><a>build.gradle</a><why>The system reads the manifest to learn what each component can handle.</why></mcq>
+<mcq><q>Since which version must every notification have a channel?</q><a>Android 8.0</a><a>Android 5.0</a><a>Android 11</a><a>Android 13</a><why>Channels came with API level 26. Android 13 added the notification permission.</why></mcq>
+<mcq><q>What happens if notify() is called twice with the same ID?</q><a>The first notification is updated</a><a>Two notifications are shown</a><a>The app stops with an error</a><a>The channel is deleted</a><why>The ID identifies the notification, so the second call replaces its content.</why></mcq>
+<mcq><q>An intent carries roll = 42, but the second activity reads getIntExtra("rollNo", 0). What value does it get?</q><a>0</a><a>42</a><a>null</a><a>-1</a><why>The key does not match, so the default value 0 is returned.</why></mcq>
+
+<short marks="3"><q>Differentiate between explicit and implicit intents with one example of each.</q><p>An explicit intent names the target class, for example <code>new Intent(this, ResultActivity.class)</code>, and is used inside one app. An implicit intent names only an action and data, for example <code>ACTION_VIEW</code> with a web address. The system finds an app that can handle it.</p></short>
+<short marks="3"><q>What is an intent filter? Name its three main elements.</q><p>An intent filter is a declaration in the manifest that says which implicit intents a component can accept. Its elements are action (what is to be done), category (the kind of component) and data (the type or URI). An intent must pass all three tests to match.</p></short>
+<short marks="3"><q>What is a notification channel and why was it added?</q><p>A notification channel is a named group of notifications in an app, with its own importance and sound. It is required from Android 8.0. It gives the user control, because one kind of notification can be switched off while others stay on.</p></short>
+<short marks="2"><q>What is a PendingIntent?</q><p>A PendingIntent is an intent handed to another app or to the system, which may run it later with your app's permissions. A notification uses it to open an activity when the user taps.</p></short>
+<short marks="3"><q>Write code to open a web page from an activity.</q><p>The code creates an implicit intent with the action VIEW and the address as data, then starts it:</p><pre><code>Intent i = new Intent(Intent.ACTION_VIEW,
+    Uri.parse("https://www.example.com"));
+startActivity(i);</code></pre></short>
+
+<long marks="10"><q>What are intents? Explain their types and show how an app can call built-in applications and receive data back from another activity.</q><plan><li>Define intent and list what it can start.</li><li>Explain explicit and implicit, with code and a small comparison.</li><li>Give a table of actions for built-in apps.</li><li>Explain extras and the activity result launcher.</li><li>Mention the intent filter in one or two lines.</li></plan>
+<p>An intent is a message object that requests an action from an app component. It can start an activity, start a service or deliver a broadcast.</p>
+<table><thead><tr><th></th><th>Explicit</th><th>Implicit</th></tr></thead><tbody><tr><th>Names</th><td>The class</td><td>The action and data</td></tr><tr><th>Used for</th><td>Screens of the same app</td><td>Work done by any app</td></tr><tr><th>Who finds the target</th><td>The developer</td><td>The system, by intent filters</td></tr></tbody></table>
+<pre><code>startActivity(new Intent(this, ResultActivity.class));
+
+startActivity(new Intent(Intent.ACTION_DIAL,
+    Uri.parse("tel:1122")));</code></pre>
+<p><b>Built-in applications.</b> ACTION_VIEW with a web address opens the browser, and with a <code>geo:</code> address it opens a map. ACTION_DIAL opens the dialler. ACTION_SENDTO with <code>smsto:</code> opens the SMS app. The code should catch ActivityNotFoundException, because the phone may have no suitable app.</p>
+<p><b>Data to and from an activity.</b> Values are added with <code>putExtra()</code> and read with <code>getIntent()</code>. To receive an answer, the first activity registers a launcher by <code>registerForActivityResult()</code> and starts the second one with <code>launch()</code>. The second calls <code>setResult(RESULT_OK, intent)</code> and <code>finish()</code>. The registered method then gets the result.</p>
+<p>An app can accept implicit intents by declaring an intent filter with action, category and data in its manifest.</p></long>
+
+<card><q>Intent</q><a>A message object that asks for an action from an app component.</a></card>
+<card><q>Explicit intent</q><a>An intent that names the exact class to start.</a></card>
+<card><q>Implicit intent</q><a>An intent that names an action, so that the system finds a matching app.</a></card>
+<card><q>Extras</q><a>Key and value pairs carried by an intent.</a></card>
+<card><q>Intent filter</q><a>A manifest entry that lists the intents a component accepts.</a></card>
+<card><q>ACTION_DIAL and ACTION_CALL</q><a>DIAL only opens the dialler. CALL starts the call and needs a permission.</a></card>
+<card><q>Notification channel</q><a>A named group of notifications, required from Android 8.0.</a></card>
+<card><q>POST_NOTIFICATIONS</q><a>The run-time permission to show notifications, from Android 13.</a></card>
+<card><q>PendingIntent</q><a>An intent given to the system to run later for your app.</a></card>

@@ -1,0 +1,147 @@
+<title>Screen layouts and orientation</title>
+<bigidea>A screen is a tree of views inside view groups. If you describe sizes and positions in a flexible way, one design can serve many screens, and the user's work survives when the phone is turned.</bigidea>
+<before>In week 3 you called setContentView() to show a layout file. This week you open that file. You also learn why the activity lifecycle runs again when the phone rotates.</before>
+<goals><li>explain views, view groups and the view tree</li><li>convert dp to pixels and choose between dp, sp and px</li><li>compare the four common layouts</li><li>give a separate layout for landscape</li><li>keep data safe during rotation in two ways</li></goals>
+
+<topic title="Views and view groups" covers="Components of a screen">
+<p class="lead">Look at a page of a school bag shop: a big box contains smaller boxes, and the small boxes contain pictures, names and prices. An Android screen is made of boxes in boxes in the same way.</p>
+<p>A <b>view</b> is one visible object on the screen, such as a text, a button or an image. A <b>view group</b> is an invisible container that holds other views and decides where they go. A <b>layout</b> is a view group made for arranging, such as LinearLayout.</p>
+<figure><ul class="tree"><li><b>LinearLayout</b> (view group, root)<ul><li><b>ImageView</b> (logo)</li><li><b>LinearLayout</b> (view group, one row)<ul><li><b>TextView</b> (Roll number)</li><li><b>EditText</b> (user types here)</li></ul></li><li><b>Button</b> (Log in)</li></ul></li></ul><figcaption>The view tree of a login screen. Only view groups can have children.</figcaption></figure>
+<p>In Java terms, <code>View</code> is the parent class of all of them. <code>ViewGroup</code> is a subclass of <code>View</code>. This is why a view group can stand inside another view group.</p>
+<p>Every view needs a width and a height. Two special values are used most:</p>
+<ul><li><code>wrap_content</code>: just large enough for the content.</li><li><code>match_parent</code>: as large as the parent allows.</li></ul>
+<p>Do not confuse <b>padding</b> and <b>margin</b>. Padding is space inside the view, between its border and its content. Margin is space outside it, between the view and its neighbours.</p>
+<box type="exam"><p>A <b>View</b> is the basic building block of the user interface. It occupies a rectangular area, draws itself and handles events. A <b>ViewGroup</b> is a special view that contains other views and defines their layout. Together they form a tree called the view hierarchy.</p></box>
+</topic>
+
+<topic title="dp, sp and px">
+<p class="lead">Two phones have the same size, but one has twice as many dots on each line. A button of 100 dots would look half as wide on the sharper phone. So Android gives you a unit that does not depend on dots.</p>
+<ul><li><b>px</b>: one real dot, or pixel, of the screen.</li><li><b>dp</b>: density-independent pixel. One dp is one pixel on a screen with 160 dots per inch (dpi). Use it for sizes and spaces.</li><li><b>sp</b>: scale-independent pixel. It is like dp but also follows the text size that the user chose. Use it for text only.</li></ul>
+<p>The formula is:</p>
+<figure><ol class="flow"><li><b>Find the scale</b><span>dpi divided by 160</span></li><li><b>Multiply</b><span>px = dp x scale</span></li></ol><figcaption>To go back from pixels to dp, divide by the scale.</figcaption></figure>
+<h3>Worked example: a button 100 dp wide</h3>
+<table class="cells"><thead><tr><th>Screen</th><th>dpi</th><th>Scale</th><th>Pixels</th><th>Real width</th></tr></thead><tbody><tr><td>mdpi</td><td>160</td><td>1</td><td class="a">100 px</td><td>0.625 inch</td></tr><tr><td>hdpi</td><td>240</td><td>1.5</td><td class="b">150 px</td><td>0.625 inch</td></tr><tr><td>xhdpi</td><td>320</td><td>2</td><td class="c">200 px</td><td>0.625 inch</td></tr><tr><td>xxhdpi</td><td>480</td><td>3</td><td class="d">300 px</td><td>0.625 inch</td></tr></tbody></table>
+<p>The number of pixels changes, but the real width stays the same. Check one row: 300 px / 480 dpi = 0.625 inch.</p>
+<box type="mistake"><p>Never give text a size in dp or px. Some people set larger text in the phone settings because they cannot see well. Only sp respects their choice.</p></box>
+<check><q>An image is 48 dp wide. How many pixels is that on a 420 dpi phone?</q><a>Scale = 420 / 160 = 2.625. Then 48 x 2.625 = 126 px.</a></check>
+</topic>
+
+<topic title="Four common layouts">
+<p class="lead">You can arrange chairs in a line, place each chair next to another one, or stack them. Each layout is one such rule.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Small screens showing linear, relative, constraint and frame layouts">
+<rect class="box" x="20" y="40" width="140" height="190" rx="12"/><rect class="box" x="200" y="40" width="140" height="190" rx="12"/><rect class="box" x="380" y="40" width="140" height="190" rx="12"/><rect class="box" x="560" y="40" width="140" height="190" rx="12"/>
+<text x="90" y="24" text-anchor="middle" class="b">Linear</text><text x="270" y="24" text-anchor="middle" class="b">Relative</text><text x="450" y="24" text-anchor="middle" class="b">Constraint</text><text x="630" y="24" text-anchor="middle" class="b">Frame</text>
+<rect class="c0" x="34" y="54" width="112" height="48" rx="6"/><text x="90" y="83" text-anchor="middle" class="ong">1</text><rect class="c1" x="34" y="110" width="112" height="48" rx="6"/><text x="90" y="139" text-anchor="middle" class="ong">2</text><rect class="c2" x="34" y="166" width="112" height="48" rx="6"/><text x="90" y="195" text-anchor="middle" class="ong">3</text>
+<rect class="c0" x="214" y="54" width="50" height="50" rx="6"/><text x="239" y="84" text-anchor="middle" class="ong">A</text><rect class="c1" x="272" y="54" width="54" height="50" rx="6"/><text x="299" y="84" text-anchor="middle" class="ong">B</text><rect class="c2" x="214" y="112" width="50" height="50" rx="6"/><text x="239" y="142" text-anchor="middle" class="ong">C</text>
+<rect class="c0" x="416" y="64" width="68" height="44" rx="6"/><text x="450" y="91" text-anchor="middle" class="ong">A</text><rect class="c1" x="416" y="152" width="68" height="44" rx="6"/><text x="450" y="179" text-anchor="middle" class="ong">B</text>
+<path class="thin" d="M380 86h34M486 86h34M450 40v22M450 110v40M380 174h34M486 174h34M450 198v32"/>
+<rect class="c0" x="574" y="54" width="112" height="162" rx="6"/><text x="630" y="84" text-anchor="middle" class="ong">photo</text><rect class="solid" x="590" y="170" width="80" height="34" rx="6"/><text x="630" y="193" text-anchor="middle" class="onsolid">play</text>
+<text x="90" y="256" text-anchor="middle" class="sm">one after another</text><text x="270" y="256" text-anchor="middle" class="sm">B is right of A,</text><text x="270" y="276" text-anchor="middle" class="sm">C is below A</text><text x="450" y="256" text-anchor="middle" class="sm">tied to edges and</text><text x="450" y="276" text-anchor="middle" class="sm">to other views</text><text x="630" y="256" text-anchor="middle" class="sm">stacked, the last</text><text x="630" y="276" text-anchor="middle" class="sm">one is on top</text></svg><figcaption>Each layout answers the question "where does the next view go?" in its own way.</figcaption></figure>
+<table><thead><tr><th>Layout</th><th>Rule</th><th>Good for</th></tr></thead><tbody>
+<tr><th>LinearLayout</th><td>One row or one column, by <code>orientation</code></td><td>Simple forms</td></tr>
+<tr><th>RelativeLayout</th><td>Place by relation, such as <code>layout_below</code></td><td>Older apps, small screens</td></tr>
+<tr><th>ConstraintLayout</th><td>Each view is tied to edges or other views on both axes</td><td>Complex screens with a flat tree</td></tr>
+<tr><th>FrameLayout</th><td>Views stacked in one area</td><td>One child, overlays, fragment container</td></tr></tbody></table>
+<p>LinearLayout has one more tool, <b>weight</b>. It shares the free space between the children.</p>
+<pre><code>&lt;LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"&gt;
+  &lt;Button android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:text="@string/cancel" /&gt;
+  &lt;Button android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="2"
+          android:text="@string/ok" /&gt;
+&lt;/LinearLayout&gt;</code></pre>
+<p>If the row is 360 dp wide, the weights add up to 3. The first button gets 1/3, which is 120 dp. The second gets 2/3, which is 240 dp.</p>
+<p>Many layouts inside each other make a deep tree, and drawing it takes longer. ConstraintLayout avoids this, because one level is usually enough. New projects in Android Studio with views use it.</p>
+<check><q>Three buttons in a horizontal LinearLayout have width 0dp and weights 1, 1 and 2. The row is 400 dp wide. How wide is each button?</q><a>The total weight is 4, so one share is 100 dp. The widths are 100, 100 and 200 dp.</a></check>
+</topic>
+
+<topic title="Adapting to orientation" covers="Adapting to display orientation">
+<p class="lead">Turn a phone on its side. Now there is much width and little height. A long column of fields no longer fits, but two columns would.</p>
+<p>There are two ways to adapt:</p>
+<ul><li><b>Anchoring:</b> tie the views to the edges, so that one layout works in both positions. ConstraintLayout and <code>match_parent</code> help here.</li><li><b>Separate layout:</b> make a second XML file with the same name in another folder.</li></ul>
+<table><thead><tr><th>Folder</th><th>Used when</th></tr></thead><tbody><tr><th><code>res/layout/</code></th><td>Default, for all other cases</td></tr><tr><th><code>res/layout-land/</code></th><td>The device is in landscape</td></tr><tr><th><code>res/layout-sw600dp/</code></th><td>The smaller side is at least 600 dp, as on most tablets</td></tr><tr><th><code>res/values-ur/</code></th><td>The language is Urdu</td></tr></tbody></table>
+<p>The added word, such as <code>-land</code>, is a <b>resource qualifier</b>. Your Java code does not change. It asks for <code>R.layout.activity_main</code>, and the system picks the right folder.</p>
+<box type="example"><p>A calculator app shows simple keys in portrait. When you turn the phone, it shows a scientific keypad. There are two XML files named <code>activity_main.xml</code>, one in <code>layout</code> and one in <code>layout-land</code>.</p></box>
+</topic>
+
+<topic title="Keeping data when the screen turns" covers="Managing changes to screen orientation">
+<p class="lead">You are at 7 points in a quiz. You turn the phone, and the score is 0. Many beginners meet this bug. The reason is the lifecycle.</p>
+<p>Orientation is a part of the <b>configuration</b>, like language and font size. When the configuration changes, Android destroys the activity and creates a new one, so that it can load the right resources. Normal variables of the old object are lost.</p>
+<figure><svg class="dia" viewBox="0 0 720 270" role="img" aria-label="The old activity puts the score into a Bundle, and the new activity reads it after rotation">
+<text x="100" y="22" text-anchor="middle" class="b">Old activity</text><rect class="box" x="50" y="38" width="100" height="164" rx="14"/><rect class="c0" x="60" y="56" width="80" height="128" rx="6"/><text x="100" y="116" text-anchor="middle" class="ong">score</text><text x="100" y="140" text-anchor="middle" class="b ong">7</text>
+<text x="100" y="228" text-anchor="middle" class="sm">onPause, onStop,</text><text x="100" y="248" text-anchor="middle" class="sm">onDestroy</text>
+<path class="line" d="M160 120h130m-8-7 8 7-8 7"/><text x="225" y="106" text-anchor="middle" class="sm">putInt</text>
+<use href="#folder" x="308" y="76" width="88" height="88"/><text x="352" y="56" text-anchor="middle" class="b">Bundle</text><text x="352" y="188" text-anchor="middle" class="sm">score = 7</text><text x="352" y="228" text-anchor="middle" class="sm">onSaveInstanceState</text>
+<path class="line" d="M410 120h100m-8-7 8 7-8 7"/><text x="460" y="106" text-anchor="middle" class="sm">getInt</text>
+<text x="612" y="22" text-anchor="middle" class="b">New activity</text><rect class="box" x="522" y="68" width="180" height="104" rx="14"/><rect class="c2" x="538" y="78" width="148" height="84" rx="6"/><text x="612" y="116" text-anchor="middle" class="ong">score</text><text x="612" y="140" text-anchor="middle" class="b ong">7</text>
+<text x="612" y="228" text-anchor="middle" class="sm">onCreate, onStart,</text><text x="612" y="248" text-anchor="middle" class="sm">onResume</text></svg><figcaption>The activity object dies, but the Bundle is kept by the system and handed to the new object.</figcaption></figure>
+<h3>Way 1: onSaveInstanceState</h3>
+<pre><code>@Override
+protected void onSaveInstanceState(@NonNull Bundle out) {
+  super.onSaveInstanceState(out);
+  out.putInt("score", score);
+}
+// in onCreate(Bundle savedInstanceState)
+if (savedInstanceState != null)
+  score = savedInstanceState.getInt("score");</code></pre>
+<p>The first launch gives a <code>null</code> Bundle, so the check is needed. A text box that has an ID saves its own text, so you do not need code for that.</p>
+<h3>Way 2: ViewModel</h3>
+<p>A <b>ViewModel</b> is an object that holds data for a screen and lives longer than one activity object. After rotation, the new activity receives the same ViewModel.</p>
+<pre><code>public class QuizViewModel extends ViewModel {
+  int score = 0;
+}
+// in onCreate()
+QuizViewModel vm =
+    new ViewModelProvider(this).get(QuizViewModel.class);</code></pre>
+<table><thead><tr><th></th><th>Bundle</th><th>ViewModel</th></tr></thead><tbody><tr><th>Survives rotation</th><td>Yes</td><td>Yes</td></tr><tr><th>Survives if the system kills the app</th><td>Yes</td><td>No</td></tr><tr><th>Size of data</th><td>Small, simple values</td><td>Large objects and lists</td></tr><tr><th>Survives when the user presses Back to finish</th><td>No</td><td>No</td></tr></tbody></table>
+<p>You can also fix the orientation in the manifest with <code>android:screenOrientation="portrait"</code>. This is simple, but it takes away the user's choice. Apps that target Android 16 are not allowed to lock it on large screens.</p>
+<box type="trick"><p><b>Bundle</b> is a small bag you carry even when you move house: it survives everything except a real goodbye. <b>ViewModel</b> is a big cupboard in the same house: it survives a rotation but not the end of the house (the process).</p></box>
+<check><q>A quiz keeps a list of 200 loaded questions and the current question number. Where should each one be kept?</q><a>The list in a ViewModel, because it is large and can be loaded again. The current number in the saved Bundle, because it is small and must survive even if the system kills the app.</a></check>
+</topic>
+
+<recap><li>A view is one visible object. A view group holds and arranges views.</li><li>px = dp x (dpi / 160). Use dp for sizes and sp for text.</li><li>LinearLayout: a line. RelativeLayout: by relation. ConstraintLayout: tied on both axes. FrameLayout: stacked.</li><li>layout_weight shares the free space in a LinearLayout.</li><li>Put a landscape layout in res/layout-land with the same file name.</li><li>Rotation destroys the activity and creates a new one.</li><li>Keep small values in onSaveInstanceState and larger data in a ViewModel.</li></recap>
+
+<mcq><q>Which unit should be used for text size?</q><a>sp</a><a>dp</a><a>px</a><a>in</a><why>sp follows the text size that the user has chosen in the settings.</why></mcq>
+<mcq><q>Which layout places its children in a single row or column?</q><a>LinearLayout</a><a>FrameLayout</a><a>RelativeLayout</a><a>ConstraintLayout</a><why>Its orientation attribute is horizontal or vertical.</why></mcq>
+<mcq><q>How many pixels are 60 dp on a 320 dpi screen?</q><a>120</a><a>30</a><a>60</a><a>180</a><why>Scale = 320 / 160 = 2, and 60 x 2 = 120.</why></mcq>
+<mcq><q>Where do you put a layout that is used only in landscape?</q><a>res/layout-land/</a><a>res/layout/land/</a><a>res/land-layout/</a><a>res/values-land/</a><why>The qualifier is added to the folder name with a hyphen. Subfolders are not allowed.</why></mcq>
+<mcq><q>What happens to an activity by default when the phone is rotated?</q><a>It is destroyed and created again</a><a>It is only paused and resumed</a><a>It is moved to the background</a><a>It is redrawn by the same object</a><why>Android loads new resources by making a new activity object.</why></mcq>
+<mcq><q>Data must survive rotation and also a kill by the system. Which is suitable for a small number?</q><a>onSaveInstanceState with a Bundle</a><a>A ViewModel field</a><a>A normal activity variable</a><a>A local variable in onCreate</a><why>The system keeps the Bundle outside the app's process. A plain ViewModel field dies with the process.</why></mcq>
+
+<short marks="2"><q>What is the difference between a View and a ViewGroup?</q><p>A View is one visible object, such as a button or text. A ViewGroup is an invisible container that holds other views and decides their positions, such as LinearLayout.</p></short>
+<short marks="3"><q>Define dp, sp and px. Convert 80 dp to pixels on a 240 dpi screen.</q><p>px is one real screen dot. dp is a density-independent unit equal to one pixel at 160 dpi. sp is like dp but also follows the user's text size. Scale = 240 / 160 = 1.5, so 80 dp = 80 x 1.5 = 120 px.</p></short>
+<short marks="3"><q>Differentiate between RelativeLayout and ConstraintLayout.</q><p>Both place views in relation to the parent or to other views. RelativeLayout uses simple rules such as layout_below. ConstraintLayout ties each view on both axes and also supports bias, chains and percentages. It can build a complex screen with one flat level, which draws faster than nested layouts.</p></short>
+<short marks="3"><q>How can an app give a different layout for landscape?</q><p>Create a second layout file with the same name in the folder <code>res/layout-land/</code>. When the device turns, the activity is recreated and the system chooses the file from that folder. The Java code does not change.</p></short>
+<short marks="3"><q>What is a ViewModel? How is it better than onSaveInstanceState?</q><p>A ViewModel is an object that holds screen data and survives configuration changes such as rotation. It can keep large objects and lists, while the saved Bundle is only for small simple values. However, a ViewModel is lost if the system kills the app, so small important values still go into the Bundle.</p></short>
+
+<long marks="10"><q>What happens when the screen orientation changes? Explain how an app adapts its layout and keeps its data.</q><plan><li>Say that orientation is a configuration change and list the callbacks.</li><li>Layout: anchoring, and layout-land with folders.</li><li>Data: onSaveInstanceState with code.</li><li>Data: ViewModel with code.</li><li>Compare the two in a small table.</li></plan>
+<p>Orientation is part of the device configuration. When it changes, Android by default destroys the activity and creates a new one, so that it can load suitable resources. The order is onPause, onStop, onDestroy, and then onCreate, onStart, onResume of the new object.</p>
+<p><b>Adapting the layout.</b> In the first method, views are anchored to the edges, for example with ConstraintLayout, so that one file fits both positions. In the second method, a separate file with the same name is put in <code>res/layout-land/</code>, and the system picks it in landscape.</p>
+<p><b>Keeping data.</b> Variables of the old activity are lost. Small values are saved in a Bundle:</p>
+<pre><code>protected void onSaveInstanceState(Bundle out) {
+  super.onSaveInstanceState(out);
+  out.putInt("score", score);
+}
+// in onCreate
+if (savedInstanceState != null)
+  score = savedInstanceState.getInt("score");</code></pre>
+<p>Larger data is kept in a ViewModel. The new activity gets the same object by <code>new ViewModelProvider(this).get(QuizViewModel.class)</code>.</p>
+<table><thead><tr><th></th><th>Bundle</th><th>ViewModel</th></tr></thead><tbody><tr><th>Data</th><td>Small values</td><td>Objects and lists</td></tr><tr><th>Survives rotation</th><td>Yes</td><td>Yes</td></tr><tr><th>Survives a system kill</th><td>Yes</td><td>No</td></tr></tbody></table>
+<p>A good app uses both: the ViewModel for loaded data and the Bundle for small state such as the current position.</p></long>
+
+<card><q>View</q><a>One visible object on the screen, such as a button.</a></card>
+<card><q>ViewGroup</q><a>A container that holds views and sets their positions.</a></card>
+<card><q>dp to px</q><a>px = dp x (dpi / 160).</a></card>
+<card><q>sp</q><a>A unit like dp that also follows the user's text size. Used for text.</a></card>
+<card><q>Padding and margin</q><a>Padding is space inside a view. Margin is space outside it.</a></card>
+<card><q>layout_weight</q><a>Shares free space among the children of a LinearLayout.</a></card>
+<card><q>ConstraintLayout</q><a>A layout that ties each view to edges or other views on both axes.</a></card>
+<card><q>Resource qualifier</q><a>A word added to a resource folder name, such as -land.</a></card>
+<card><q>onSaveInstanceState</q><a>Callback that stores small values in a Bundle before the activity is destroyed.</a></card>
+<card><q>ViewModel</q><a>An object that holds screen data and survives rotation.</a></card>

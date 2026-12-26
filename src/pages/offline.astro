@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import { subjects, url } from '../lib/notes.js';
+---
+<Base title="You are offline" description="This page is not saved on this device." noindex page="404">
+  <main id="main" class="nf"><h1>You are offline.</h1><p class="big">This page is not saved on this device. Pages you opened before still work. To save a whole subject, open it when you have internet and press "Save for offline".</p><ul>{subjects.map((s) => <li><a href={url(`${s.slug}/`)}>{s.name}</a></li>)}</ul></main>
+</Base>

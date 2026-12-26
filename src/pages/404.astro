@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import { subjects, url } from '../lib/notes.js';
+---
+<Base title="Page not found" description="This page does not exist." noindex page="404">
+  <main id="main" class="nf"><h1>This stop is not on the road.</h1><p class="big">The page may have moved. Pick a subject, or search with the box at the top.</p><ul>{subjects.map((s) => <li><a href={url(`${s.slug}/`)}>{s.name}</a></li>)}</ul></main>
+</Base>

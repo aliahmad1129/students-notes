@@ -1,0 +1,13 @@
+---
+import Subject from '../../layouts/Subject.astro';
+import Icon from '../../components/Icon.astro';
+import { subjects, getCheat, url } from '../../lib/notes.js';
+export const getStaticPaths = () => subjects.map((s) => ({ params: { subject: s.slug }, props: { s } }));
+const { s } = Astro.props;
+---
+<Subject subject={s} title={`${s.name} cheat sheet`} description={`All of ${s.name} on one page, for the night before the exam.`} page="sheet">
+  <div class="wide">
+    <div class="head-row"><div><h1>Cheat sheet</h1><p class="big">The whole subject on one page, for the night before the exam.</p></div><a class="btn alt" href={url('pdfs/all-cheat-sheets.pdf')} data-astro-prefetch="false"><Icon name="file" />All six as PDF</a></div>
+    <div class="cs" set:html={getCheat(s.key)} />
+  </div>
+</Subject>

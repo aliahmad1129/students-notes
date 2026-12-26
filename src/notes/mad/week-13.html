@@ -1,0 +1,167 @@
+<title>Accessing and creating web services</title>
+<bigidea>A web service lets many different apps share one source of data. You must know its two main styles, REST and SOAP, how a simple service is created on a server, and how an Android app calls it.</bigidea>
+<before>In week 12 you downloaded JSON from an address with HttpURLConnection. Someone had to build the program behind that address. This week you see both sides.</before>
+<goals><li>explain the idea of REST with resources and methods</li><li>describe a SOAP message and WSDL</li><li>compare REST and SOAP</li><li>outline how a simple web service is created</li><li>explain how Retrofit calls a service from Android</li></goals>
+
+<topic title="Why apps need web services">
+<p class="lead">A bank has a website, an Android app, an iPhone app and machines for cash. All must show the same balance. They cannot each keep their own copy. They ask one service.</p>
+<p>A <b>web service</b> is a program on a server that offers functions or data to other programs over the network. The side that offers it is the <b>provider</b>. The side that calls it is the <b>consumer</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="An Android app, an iPhone app and a website use the same web service, which reads one database">
+<use href="#phone" x="30" y="10" width="60" height="60"/><text x="60" y="88" text-anchor="middle" class="sm">Android app</text>
+<use href="#phone" x="30" y="106" width="60" height="60"/><text x="60" y="184" text-anchor="middle" class="sm">iPhone app</text>
+<use href="#browser" x="30" y="202" width="60" height="60"/><text x="60" y="280" text-anchor="middle" class="sm">website</text>
+<path class="line" d="M104 44 282 118m-10.500-0.500 10.500 0.500-6-9M104 136h178m-8-7 8 7-8 7M104 230l178-76m-6 9 6-9-10.500 0.500"/><text x="190" y="126" text-anchor="middle" class="sm">HTTP</text>
+<use href="#server" x="300" y="88" width="96" height="96"/><text x="348" y="208" text-anchor="middle" class="b">Web service</text><text x="348" y="230" text-anchor="middle" class="sm">checks and answers</text>
+<path class="line" d="M412 122h130m-8-7 8 7-8 7M542 150H412m8-7-8 7 8 7"/><text x="477" y="108" text-anchor="middle" class="sm">SQL</text><text x="477" y="176" text-anchor="middle" class="sm">rows</text>
+<use href="#database" x="560" y="88" width="96" height="96"/><text x="608" y="208" text-anchor="middle" class="b">Database</text></svg><figcaption>The apps never touch the database. Only the service does, so the rules are checked in one place.</figcaption></figure>
+<p>The apps may be written in different languages. They understand each other because the messages are plain text in a standard form, JSON or XML. This is called <b>interoperability</b>.</p>
+<box type="mistake"><p>Do not connect an Android app directly to a MySQL server on the internet. The password would lie inside the app, and anyone can unpack an APK and read it. Always put a web service in between.</p></box>
+</topic>
+
+<topic title="REST: resources and methods">
+<p class="lead">In a library every book has a shelf number, and there are only a few things you can do: read it, add it, replace it, remove it. REST uses the same idea for data.</p>
+<p><b>REST</b> means Representational State Transfer. It is a style of design, not a protocol. Each thing is a <b>resource</b> with its own address (URL). You act on it with the normal HTTP methods.</p>
+<table><thead><tr><th>Request</th><th>Meaning</th><th>Database action</th><th>Usual answer</th></tr></thead><tbody>
+<tr><th><code>GET /students</code></th><td>List all students</td><td>Read</td><td>200</td></tr>
+<tr><th><code>GET /students/42</code></th><td>Read student 42</td><td>Read</td><td>200 or 404</td></tr>
+<tr><th><code>POST /students</code></th><td>Add a student</td><td>Create</td><td>201 Created</td></tr>
+<tr><th><code>PUT /students/42</code></th><td>Replace student 42</td><td>Update</td><td>200</td></tr>
+<tr><th><code>DELETE /students/42</code></th><td>Remove student 42</td><td>Delete</td><td>204 No Content</td></tr></tbody></table>
+<p>Look at the addresses. They hold nouns, such as <code>students</code>, and no verbs. The verb is the HTTP method.</p>
+<p>REST is <b>stateless</b>. The server does not remember earlier requests. So each request must carry everything needed, for example a token that proves who you are. In return, any server of a large group can answer it.</p>
+<box type="trick"><p>Learn <b>CRUD</b> with its methods as one line: <b>C</b>reate POST, <b>R</b>ead GET, <b>U</b>pdate PUT, <b>D</b>elete DELETE. Then every REST table writes itself.</p></box>
+<check><q>Which request removes course 7 from a REST service: GET /deleteCourse?id=7 or DELETE /courses/7?</q><a>DELETE /courses/7. The address names the resource, and the method gives the action.</a></check>
+</topic>
+
+<topic title="SOAP: a strict envelope">
+<p class="lead">A REST call is like a postcard. A SOAP call is like an official letter: a set form, an envelope, and rules that both sides have signed.</p>
+<p><b>SOAP</b> (Simple Object Access Protocol) is a protocol that sends messages in XML. Every message has the same frame:</p>
+<pre><code>&lt;soap:Envelope xmlns:soap=
+    "http://schemas.xmlsoap.org/soap/envelope/"&gt;
+  &lt;soap:Header&gt; ... login data ... &lt;/soap:Header&gt;
+  &lt;soap:Body&gt;
+    &lt;GetStudent xmlns="http://example.edu/"&gt;
+      &lt;roll&gt;42&lt;/roll&gt;
+    &lt;/GetStudent&gt;
+  &lt;/soap:Body&gt;
+&lt;/soap:Envelope&gt;</code></pre>
+<figure><ol class="layers"><li><b>Envelope</b><span>marks the XML as a SOAP message</span></li><li><b>Header</b><span>optional: security, transaction data</span></li><li><b>Body</b><span>the call or its answer</span></li><li><b>Fault</b><span>inside the body, only when there is an error</span></li></ol><figcaption>The parts of a SOAP message. The body is always there, the header may be missing.</figcaption></figure>
+<p>A SOAP service is described by a <b>WSDL</b> file (Web Services Description Language). It lists the operations, their parameters and the address. Tools can read it and generate the client code.</p>
+<table><thead><tr><th></th><th>REST</th><th>SOAP</th></tr></thead><tbody>
+<tr><th>Kind</th><td>Style of design</td><td>Protocol with strict rules</td></tr>
+<tr><th>Format</th><td>Usually JSON, others possible</td><td>XML only</td></tr>
+<tr><th>Carried by</th><td>HTTP</td><td>HTTP, SMTP and others</td></tr>
+<tr><th>Description</th><td>Optional, such as OpenAPI</td><td>WSDL</td></tr>
+<tr><th>Size and speed</th><td>Small, fast, can be cached</td><td>Larger, slower</td></tr>
+<tr><th>Fits</th><td>Mobile apps, public services</td><td>Older bank and company systems</td></tr></tbody></table>
+<box type="exam"><p><b>REST</b> is an architectural style in which resources are identified by URLs and handled with standard HTTP methods, usually exchanging JSON. <b>SOAP</b> is an XML-based protocol with an envelope, header and body, whose interface is described by WSDL. REST is lighter and is preferred for mobile apps.</p></box>
+</topic>
+
+<topic title="Creating a simple web service" covers="Creating web services">
+<p class="lead">Opening a small counter needs four decisions: what you offer, how people ask for it, what you do inside, and where the counter stands.</p>
+<figure><ol class="flow"><li><b>Resources</b><span>decide the data: students</span></li><li><b>Contract</b><span>fix URLs, methods and JSON</span></li><li><b>Code</b><span>write one method for each request</span></li><li><b>Test</b><span>call it from a browser or Postman</span></li><li><b>Deploy</b><span>put it on a server with HTTPS</span></li></ol><figcaption>The steps are the same in every language. Only the third one depends on your tools.</figcaption></figure>
+<p>You can use PHP, Node.js, Python, C# or Java on the server. Here is a small REST service in Java with the Spring Boot framework:</p>
+<pre><code>record Student(int roll, String name) { }
+
+@RestController
+public class StudentService {
+  private final Map&lt;Integer, Student&gt; data =
+      new ConcurrentHashMap&lt;&gt;();
+
+  @GetMapping("/students/{roll}")
+  public ResponseEntity&lt;Student&gt; one(
+      @PathVariable int roll) {
+    Student s = data.get(roll);
+    return s == null ? ResponseEntity.notFound().build()
+                     : ResponseEntity.ok(s);
+  }
+
+  @PostMapping("/students")
+  public ResponseEntity&lt;Student&gt; add(
+      @RequestBody Student s) {
+    data.put(s.roll(), s);
+    return ResponseEntity.status(201).body(s);
+  }
+}</code></pre>
+<ul><li>The annotation <code>@GetMapping</code> joins a URL and a method to your Java method.</li><li><code>@PathVariable</code> takes the number out of the address. <code>@RequestBody</code> turns the received JSON into an object.</li><li>The returned object is turned into JSON for you.</li><li>If the student does not exist, the answer is 404.</li></ul>
+<p>The map keeps data only while the program runs. A real service would use a database here. It would also check the login and every value it receives, because anyone can send a request, not only your app.</p>
+<box type="note"><p>Older Android books create the service with ASP.NET in Visual Studio: an <code>.asmx</code> file with methods marked <code>[WebMethod]</code>. This makes a SOAP service with a WSDL. The idea is the same: a marked method can be called over the network.</p></box>
+<check><q>With the service above, what does GET /students/99 return if only student 42 was added?</q><a>Status 404 Not Found, because data.get(99) gives null.</a></check>
+</topic>
+
+<topic title="Accessing the service from Android" covers="Accessing web services">
+<p class="lead">In week 12 you did everything by hand: open, read, parse, change threads. A library can do these four jobs. You only say what you want.</p>
+<p><b>Retrofit</b> is a widely used library for REST services. You write a Java interface that describes the service. Retrofit writes the code behind it.</p>
+<pre><code>public interface StudentApi {
+  @GET("students/{roll}")
+  Call&lt;Student&gt; getStudent(@Path("roll") int roll);
+
+  @POST("students")
+  Call&lt;Student&gt; addStudent(@Body Student s);
+}</code></pre>
+<pre><code>Retrofit r = new Retrofit.Builder()
+    .baseUrl("https://api.example.edu/")
+    .addConverterFactory(GsonConverterFactory.create())
+    .build();
+StudentApi api = r.create(StudentApi.class);
+
+api.getStudent(42).enqueue(new Callback&lt;Student&gt;() {
+  @Override public void onResponse(Call&lt;Student&gt; c,
+                                   Response&lt;Student&gt; res) {
+    if (res.isSuccessful()) label.setText(res.body().name);
+    else label.setText("Error " + res.code());
+  }
+  @Override public void onFailure(Call&lt;Student&gt; c,
+                                  Throwable t) {
+    label.setText("No connection");
+  }
+});</code></pre>
+<p>Read it in three steps. The <b>interface</b> names the requests. The <b>builder</b> gives the address and a converter from JSON to Java objects. <code>Student</code> is a plain class with the fields <code>roll</code> and <code>name</code>. The method <b>enqueue()</b> runs the call in the background and brings the answer back to the main thread.</p>
+<p>There are two kinds of trouble. <code>onFailure()</code> means that no answer came, for example with no signal. An answer such as 404 is still an answer, so it arrives in <code>onResponse()</code>, and you must check <code>isSuccessful()</code>.</p>
+<box type="example"><p>A university app shows a student's record. The phone sends the login token with the request over HTTPS. The service checks the token, reads the database and returns only this student's data. The app has no database password at all.</p></box>
+<p>For a SOAP service, the app sends the XML envelope with POST and reads the XML answer. A library such as ksoap2 can build the envelope.</p>
+<check><q>The phone is online, but the student does not exist. Which callback of Retrofit runs?</q><a>onResponse(), with isSuccessful() false and code 404. onFailure() runs only when no answer came or the answer could not be read.</a></check>
+</topic>
+
+<recap><li>A web service gives data to many kinds of apps in a standard text form.</li><li>REST: resources with URLs, handled by HTTP methods, stateless, mostly JSON.</li><li>Create POST, Read GET, Update PUT, Delete DELETE.</li><li>SOAP: XML envelope with header and body, described by WSDL.</li><li>To create a service: choose resources, fix the contract, code, test, deploy.</li><li>An app must never hold the database password. The service stands in between.</li><li>Retrofit needs an interface, a builder and enqueue().</li></recap>
+
+<mcq><q>Which format does every SOAP message use?</q><a>XML</a><a>JSON</a><a>HTML</a><a>CSV</a><why>SOAP is an XML-based protocol. REST services often use JSON.</why></mcq>
+<mcq><q>Which HTTP method creates a new resource in the usual REST design?</q><a>POST</a><a>GET</a><a>DELETE</a><a>HEAD</a><why>POST sends new data. The server usually answers 201 Created.</why></mcq>
+<mcq><q>What is WSDL used for?</q><a>To describe the operations of a SOAP service</a><a>To store the data of a REST service</a><a>To encrypt messages between two servers</a><a>To convert JSON into Java objects</a><why>WSDL lists the operations, parameters and address, so tools can generate client code.</why></mcq>
+<mcq><q>What does "stateless" mean in REST?</q><a>The server does not remember earlier requests</a><a>The server has no database</a><a>The client cannot store any data</a><a>The address of a resource changes each time</a><why>Each request carries everything the server needs, such as a login token.</why></mcq>
+<mcq><q>Which URL follows REST naming best for reading course 7?</q><a>GET /courses/7</a><a>GET /getCourse?id=7</a><a>POST /readCourse/7</a><a>GET /course/read/7</a><why>The address holds only the resource. The method GET already says "read".</why></mcq>
+<mcq><q>In Retrofit, a call returns status 500. Which method receives it?</q><a>onResponse(), with isSuccessful() false</a><a>onFailure(), with an exception</a><a>onCreate(), with a Bundle</a><a>enqueue(), as a return value</a><why>The server did answer, so it counts as a response. onFailure is for missing or unreadable answers.</why></mcq>
+
+<short marks="3"><q>What is a web service? Why do mobile apps use them?</q><p>A web service is a program on a server that offers data or functions to other programs over the network with standard protocols. Mobile apps use them to share one source of data with other apps, to keep the database safe, and to leave heavy work to the server.</p></short>
+<short marks="4"><q>Differentiate between REST and SOAP. Give four points.</q><ul><li>REST is a design style. SOAP is a strict protocol.</li><li>REST usually uses JSON. SOAP uses only XML.</li><li>REST uses HTTP methods on URLs. SOAP sends an envelope to one address.</li><li>REST messages are small and suit mobile apps. SOAP is heavier and is described by WSDL, which suits older company systems.</li></ul></short>
+<short marks="3"><q>Name the parts of a SOAP message.</q><p>The Envelope is the root and marks the XML as a SOAP message. The optional Header holds extra data such as security. The Body holds the call or the answer. If there is an error, a Fault element appears inside the Body.</p></short>
+<short marks="3"><q>Match the CRUD operations with HTTP methods and give one example URL.</q><p>Create uses POST, Read uses GET, Update uses PUT and Delete uses DELETE. For example, <code>DELETE /students/42</code> removes student 42, and <code>POST /students</code> adds a new one.</p></short>
+<short marks="3"><q>What does Retrofit do in an Android app?</q><p>Retrofit is a library that turns a Java interface into a client for a REST service. It builds the request, runs it in the background, converts the JSON into Java objects and returns the result on the main thread through onResponse() or onFailure().</p></short>
+
+<long marks="10"><q>Explain how a simple REST web service is created and how an Android application uses it.</q><plan><li>Define web service and REST in two lines.</li><li>Design: resource, URLs, methods, JSON.</li><li>Show one server method and explain it.</li><li>Client: Retrofit interface, builder, enqueue.</li><li>Mention errors and security.</li></plan>
+<p>A web service is a server program that other programs call over the network. In the REST style, each resource has a URL and is handled with HTTP methods.</p>
+<p><b>1. Design.</b> The resource is a student. <code>GET /students/42</code> reads one, and <code>POST /students</code> adds one. The data is JSON, such as <code>{ "roll": 42, "name": "Sana" }</code>.</p>
+<p><b>2. Server.</b> Any server language can be used. In Java with Spring Boot:</p>
+<pre><code>@GetMapping("/students/{roll}")
+public ResponseEntity&lt;Student&gt; one(@PathVariable int roll) {
+  Student s = data.get(roll);
+  return s == null ? ResponseEntity.notFound().build()
+                   : ResponseEntity.ok(s);
+}</code></pre>
+<p>The annotation connects the URL with the method. The object is returned as JSON with status 200, or status 404 if it does not exist. The service is tested with a browser or Postman and then deployed on a server with HTTPS.</p>
+<p><b>3. Android client.</b> The app needs the INTERNET permission. With Retrofit, an interface describes the call:</p>
+<pre><code>@GET("students/{roll}")
+Call&lt;Student&gt; getStudent(@Path("roll") int roll);</code></pre>
+<p>A Retrofit object is built with the base URL and a JSON converter. <code>api.getStudent(42).enqueue(callback)</code> runs in the background. The result arrives in <code>onResponse()</code> on the main thread, where the name is shown.</p>
+<p><b>4. Errors and security.</b> The app checks <code>isSuccessful()</code> for codes such as 404 and uses <code>onFailure()</code> for a lost connection. HTTPS protects the data, a token identifies the user, and the database password stays on the server.</p></long>
+
+<card><q>REST</q><a>A design style: resources with URLs, handled by HTTP methods.</a></card>
+<card><q>SOAP</q><a>An XML protocol whose messages have an envelope, header and body.</a></card>
+<card><q>WSDL</q><a>An XML file that describes a SOAP service.</a></card>
+<card><q>CRUD in HTTP</q><a>Create POST, Read GET, Update PUT, Delete DELETE.</a></card>
+<card><q>Stateless</q><a>The server does not remember earlier requests.</a></card>
+<card><q>Resource</q><a>A thing with its own URL, such as /students/42.</a></card>
+<card><q>201 and 204</q><a>201 Created. 204 done, with no content to return.</a></card>
+<card><q>Retrofit</q><a>An Android library that turns a Java interface into a REST client.</a></card>
+<card><q>enqueue()</q><a>Runs a Retrofit call in the background and calls back on the main thread.</a></card>
+<card><q>Interoperability</q><a>Programs in different languages can work together.</a></card>

@@ -1,0 +1,157 @@
+<title>Scripting, search engines and SEO</title>
+<bigidea>A search engine is a set of programs that visit pages, build a huge index and put the best answers first. SEO means making your pages easy for these programs to find and understand.</bigidea>
+<before>In weeks 14 and 15 you wrote small scripts for the browser. This week you write a complete little program, and then use the same ideas to see how a search engine works.</before>
+<goals><li>say what makes a language a scripting language</li><li>write a small, correct program with loops, conditions and functions</li><li>explain crawling, indexing and ranking</li><li>build an inverted index by hand and answer a query with it</li><li>improve a page with on-page and off-page SEO</li></goals>
+
+<topic title="What is a scripting language?" covers="Programming in a scripting language">
+<p class="lead">A film script tells ready actors what to do. A scripting language tells ready programs, such as a browser or a web server, what to do.</p>
+<p>A <b>scripting language</b> is a high-level language whose code is normally run directly by an <b>interpreter</b>, inside another program or on its own. You do not make an executable file first. JavaScript, PHP, Python, Perl and Ruby are common on the Web.</p>
+<table><thead><tr><th></th><th>Scripting language</th><th>Compiled language</th></tr></thead><tbody>
+<tr><th>Running</th><td>Source is run directly</td><td>Source is compiled first, then run</td></tr>
+<tr><th>Types</th><td>Usually dynamic</td><td>Usually static</td></tr>
+<tr><th>Writing</th><td>Short code, quick to change</td><td>More code, more checks early</td></tr>
+<tr><th>Speed of program</th><td>Usually slower</td><td>Usually faster</td></tr>
+<tr><th>Examples</th><td>JavaScript, PHP, Python</td><td>C, C++</td></tr></tbody></table>
+<p>The line is not sharp. Modern JavaScript engines compile the hot parts of a script while it runs. This is called <b>just-in-time (JIT) compilation</b>.</p>
+</topic>
+
+<topic title="A small complete program">
+<p class="lead">The best way to learn a script is to follow one line by line. This one reads marks, gives grades and counts how many students passed.</p>
+<pre><code>function grade(marks) {
+  if (marks &gt;= 80) return "A";
+  if (marks &gt;= 65) return "B";
+  if (marks &gt;= 50) return "C";
+  return "F";
+}
+
+const results = { Ali: 82, Sana: 67, Omar: 41 };
+let passed = 0;
+
+for (const name in results) {
+  const g = grade(results[name]);
+  if (g !== "F") passed++;
+  console.log(name + ": " + g);
+}
+console.log("Passed: " + passed);</code></pre>
+<p>The output is:</p>
+<pre><code>Ali: A
+Sana: B
+Omar: F
+Passed: 2</code></pre>
+<ul><li><code>grade</code> returns at the first condition that is true. So 82 stops at the first line.</li><li><code>results</code> is an object. Its names are students and its values are marks.</li><li><code>for...in</code> takes each name in turn, and <code>results[name]</code> reads the mark.</li><li><code>passed++</code> adds one, but only if the grade is not F.</li></ul>
+<box type="mistake"><p>The order of the conditions matters. If you test <code>marks &gt;= 50</code> first, then 82 also passes this test and gets C. Test the highest limit first.</p></box>
+<check><q>What does the program print for Omar if his marks are 50?</q><a>Omar: C, because 50 >= 50 is true. The last line then says Passed: 3.</a></check>
+</topic>
+
+<topic title="How a search engine works" covers="Search technologies">
+<p class="lead">To find a topic in a thick book, you do not read every page. You use the index at the back. A search engine makes such an index for the Web.</p>
+<figure><svg class="dia" viewBox="0 0 720 248" role="img" aria-label="Crawler collects pages from the Web, the indexer builds the index, and the ranker answers the user's query from the index">
+<use href="#globe" x="22" y="14" width="76" height="76"/><text x="60" y="108" text-anchor="middle" class="b">The Web</text><path class="line" d="M106 52H188M180 44l8 8-8 8"/><use href="#document" x="198" y="14" width="76" height="76"/><text x="236" y="108" text-anchor="middle" class="b">Crawler</text><text x="236" y="128" text-anchor="middle" class="sm">copies pages</text><path class="line" d="M284 52H366M358 44l8 8-8 8"/><use href="#gear" x="376" y="14" width="76" height="76"/><text x="414" y="108" text-anchor="middle" class="b">Indexer</text><text x="414" y="128" text-anchor="middle" class="sm">lists the words</text><path class="line" d="M462 52H544M536 44l8 8-8 8"/><use href="#database" x="558" y="14" width="76" height="76"/><text x="596" y="108" text-anchor="middle" class="b">Index</text>
+<use href="#person" x="201" y="148" width="70" height="70"/><text x="236" y="236" text-anchor="middle" class="b">User</text><rect class="solid" x="366" y="156" width="150" height="58" rx="10"/><text x="441" y="181" text-anchor="middle" class="b onsolid">Ranker</text><text x="441" y="201" text-anchor="middle" class="onsolid">sorts the answers</text><path class="line" d="M284 185L358 185M350.0 193.0L358.0 185.0L350.0 177.0M292.0 177.0L284.0 185.0L292.0 193.0"/><path class="line" d="M596 122L524 174M525.8 162.8L524.0 174.0L535.2 175.8"/>
+<text x="321" y="172" text-anchor="middle" class="sm">query</text></svg><figcaption>The upper row works all the time, before you search. Your query uses only the ready index, so the answer comes in a moment.</figcaption></figure>
+<ol><li><b>Crawling.</b> A program called a <b>crawler</b> or spider starts with some known pages, downloads them and follows their links to new pages.</li><li><b>Indexing.</b> The text, title and links of each page are studied and stored in an index.</li><li><b>Ranking.</b> For a query, the engine finds matching pages and sorts them by how useful they seem.</li></ol>
+<p>A site can guide the crawler with a text file at its root, called <b>robots.txt</b>:</p>
+<pre><code>User-agent: *
+Disallow: /admin/
+Sitemap: https://www.example.com/sitemap.xml</code></pre>
+<p>The star means all crawlers. They are asked not to visit /admin/. The <b>sitemap</b> is an XML file that lists the pages of the site. robots.txt is only a polite request. It does not protect secret pages, and everyone can read it.</p>
+<check><q>When you type a query, does the search engine visit websites at that moment?</q><a>No. It looks in the index that was built earlier. That is why a new page may be missing for some days.</a></check>
+</topic>
+
+<topic title="The inverted index">
+<p class="lead">A normal list says "page 1 contains these words". A search needs the opposite: "this word is on these pages".</p>
+<p>A list from words to documents is called an <b>inverted index</b>. Take three tiny documents:</p>
+<figure><svg class="dia" viewBox="0 0 720 268" role="img" aria-label="Three documents on the left and the inverted index with words and document numbers on the right">
+<text x="130" y="22" text-anchor="middle" class="b">Documents</text><text x="536" y="22" text-anchor="middle" class="b">Inverted index</text>
+<rect class="box" x="10" y="40" width="246" height="56" rx="10"/><text x="133" y="64" text-anchor="middle" class="b">D1</text><text x="133" y="84" text-anchor="middle" class="sm">web server sends pages</text><rect class="box" x="10" y="114" width="246" height="56" rx="10"/><text x="133" y="138" text-anchor="middle" class="b">D2</text><text x="133" y="158" text-anchor="middle" class="sm">web search finds pages</text><rect class="box" x="10" y="188" width="246" height="56" rx="10"/><text x="133" y="212" text-anchor="middle" class="b">D3</text><text x="133" y="232" text-anchor="middle" class="sm">search engine ranks web pages</text>
+<path class="line" d="M268 142H334M326 134l8 8-8 8"/>
+<rect class="fill" x="350" y="40" width="110" height="38" rx="10"/><text x="405" y="64" text-anchor="middle" class="b">web</text><rect class="c0" x="474" y="40" width="54" height="38" rx="10"/><text x="501" y="64" text-anchor="middle" class="b ong">D1</text><rect class="c1" x="536" y="40" width="54" height="38" rx="10"/><text x="563" y="64" text-anchor="middle" class="b ong">D2</text><rect class="c2" x="598" y="40" width="54" height="38" rx="10"/><text x="625" y="64" text-anchor="middle" class="b ong">D3</text>
+<rect class="fill" x="350" y="86" width="110" height="38" rx="10"/><text x="405" y="110" text-anchor="middle" class="b">search</text><rect class="c1" x="474" y="86" width="54" height="38" rx="10"/><text x="501" y="110" text-anchor="middle" class="b ong">D2</text><rect class="c2" x="536" y="86" width="54" height="38" rx="10"/><text x="563" y="110" text-anchor="middle" class="b ong">D3</text>
+<rect class="fill" x="350" y="132" width="110" height="38" rx="10"/><text x="405" y="156" text-anchor="middle" class="b">engine</text><rect class="c2" x="474" y="132" width="54" height="38" rx="10"/><text x="501" y="156" text-anchor="middle" class="b ong">D3</text>
+<rect class="fill" x="350" y="178" width="110" height="38" rx="10"/><text x="405" y="202" text-anchor="middle" class="b">server</text><rect class="c0" x="474" y="178" width="54" height="38" rx="10"/><text x="501" y="202" text-anchor="middle" class="b ong">D1</text>
+<text x="350" y="244" class="sm">and so on for every other word</text></svg><figcaption>The index turns the table around. One look at the word gives all documents that contain it.</figcaption></figure>
+<p>Now the query <b>search engine</b>. Take the two lists: search is in {D2, D3} and engine is in {D3}. For an AND query, keep only the documents in <b>both</b> lists. The answer is <b>D3</b>. A program for this is short:</p>
+<pre><code>const docs = {
+  D1: "web server sends pages",
+  D2: "web search finds pages",
+  D3: "search engine ranks web pages"
+};
+const index = {};
+for (const id in docs) {
+  for (const word of docs[id].split(" ")) {
+    if (!index[word]) index[word] = [];
+    if (!index[word].includes(id)) index[word].push(id);
+  }
+}
+function both(a, b) {
+  return index[a].filter(id =&gt; index[b].includes(id));
+}
+console.log(index["search"]);          // [ 'D2', 'D3' ]
+console.log(both("search", "engine")); // [ 'D3' ]</code></pre>
+<p>Real engines first change words to small letters, remove very common words such as "the" (<b>stop words</b>), and reduce words to their root, so that "searching" also finds "search". This last step is called <b>stemming</b>.</p>
+<check><q>Which documents answer the query "server search" with AND?</q><a>None. server is only in D1, and search is in D2 and D3. The two lists share no document.</a></check>
+</topic>
+
+<topic title="Ranking">
+<p class="lead">If a thousand pages match, the user looks at only a few. The order decides everything.</p>
+<p>Two old ideas are still worth knowing for the exam:</p>
+<ul><li><b>TF-IDF.</b> A word counts more if it appears often in this page (<b>term frequency</b>) and is rare in all other pages (<b>inverse document frequency</b>). In our example, web is in every document, so it tells us little. The word engine is in only one, so it tells us much.</li><li><b>PageRank.</b> A link is a vote. A page is important if important pages link to it. This idea was the start of Google.</li></ul>
+<p>Modern engines join hundreds of signs, such as the meaning of the query, freshness, speed and use on phones. The exact formulas are secret.</p>
+<box type="example"><p>A new student asks which teacher is good. One friend's advice helps a little. If many senior students, whom others also trust, name the same teacher, that counts more. PageRank treats links in the same way.</p></box>
+</topic>
+
+<topic title="Search Engine Optimization (SEO)" covers="Search Engine Optimization">
+<p class="lead">You wrote excellent notes, but nobody can find them, because the file is called "untitled7". SEO is giving your pages good names, a clear order and a good reputation.</p>
+<p><b>SEO</b> is the work of improving a site so that it appears higher in the normal, unpaid results. It has two sides:</p>
+<table><thead><tr><th>On-page (on your site)</th><th>Off-page (outside your site)</th></tr></thead><tbody>
+<tr><td>Useful, original content</td><td>Links from trusted sites</td></tr>
+<tr><td>Clear title, headings and description</td><td>People share and mention the page</td></tr>
+<tr><td>Good URLs and internal links</td><td>Correct entries in maps and directories</td></tr>
+<tr><td>Speed, HTTPS, works on phones</td><td>Good name in reviews and forums</td></tr></tbody></table>
+<p>These tags matter most:</p>
+<pre><code>&lt;head&gt;
+  &lt;title&gt;CSS Grid Tutorial for Beginners&lt;/title&gt;
+  &lt;meta name="description" content="Learn CSS grid by example."&gt;
+  &lt;meta name="viewport" content="width=device-width"&gt;
+  &lt;link rel="canonical" href="https://www.example.com/css-grid"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;CSS Grid Tutorial&lt;/h1&gt;
+  &lt;img src="grid.png" alt="Page layout with three grid columns"&gt;
+&lt;/body&gt;</code></pre>
+<ul><li>&lt;title&gt; is usually the blue link in the results.</li><li>The <b>description</b> may be shown below it. It does not raise the rank directly, but it makes people click.</li><li>The <b>canonical</b> link names the main address if the same page has several URLs.</li><li>The <b>alt</b> text tells what a picture shows.</li></ul>
+<p>The old <code>meta keywords</code> tag was misused so much that major engines now ignore it.</p>
+<box type="trick"><p>On-page and off-page: <b>on</b> means you can edit it yourself. <b>Off</b> means <b>o</b>ther people decide.</p></box>
+<p>Honest methods are called <b>white hat</b>. Tricks such as hidden text, repeating a word many times (<b>keyword stuffing</b>) or buying links are <b>black hat</b>. The engine can push such a site down or remove it.</p>
+<box type="exam"><p><b>Search Engine Optimization (SEO)</b> is the process of improving the quality and visibility of a website in unpaid search results. <b>On-page SEO</b> improves content, tags, structure and speed. <b>Off-page SEO</b> builds reputation, mainly through links from other sites.</p></box>
+<check><q>A friend writes "cheap mobile" 200 times in white letters on a white background. What is this called, and is it wise?</q><a>It is keyword stuffing with hidden text, a black hat method. It is not wise, because the site may be removed from the results.</a></check>
+</topic>
+
+<recap><li>A scripting language is run by an interpreter, usually has dynamic types and is quick to write.</li><li>In a chain of if tests, check the strictest condition first.</li><li>Search engine steps: crawl, index, rank.</li><li>robots.txt guides crawlers but does not protect secrets.</li><li>An inverted index maps each word to the documents that contain it. AND keeps the common documents.</li><li>TF-IDF values rare words. PageRank treats links as votes.</li><li>On-page SEO is on your own site. Off-page SEO is reputation from others.</li></recap>
+
+<mcq><q>What is the correct order of the work of a search engine?</q><a>Crawl, index, rank</a><a>Index, crawl, rank</a><a>Rank, crawl, index</a><a>Crawl, rank, index</a><why>Pages must be collected first, then stored in an index, and then sorted for a query.</why></mcq>
+<mcq><q>What does an inverted index map?</q><a>Each word to the documents that contain it</a><a>Each document to the user who wrote it</a><a>Each domain name to its IP address</a><a>Each page to the date of its last change</a><why>It is like the index at the back of a book: from word to page.</why></mcq>
+<mcq><q>Which is an example of off-page SEO?</q><a>A link from a trusted website to your page</a><a>A clear title element on your page</a><a>Alt text for the pictures on your page</a><a>A faster loading time for your page</a><why>Off-page means outside your own site. The other three are changes on the page itself.</why></mcq>
+<mcq><q>What is the purpose of robots.txt?</q><a>To tell crawlers which paths they should not visit</a><a>To protect private pages with a user password</a><a>To give each page a higher place in the results</a><a>To store the inverted index of a small website</a><why>It is a request to crawlers. It gives no real protection.</why></mcq>
+<mcq><q>In an index, web = {1, 2, 4} and script = {2, 3, 4}. Which documents answer the query web AND script?</q><a>2 and 4</a><a>1 and 3</a><a>1, 2, 3 and 4</a><a>only 2</a><why>AND keeps the documents that are in both lists.</why></mcq>
+<mcq><q>Why does TF-IDF give a low value to the word "the"?</q><a>It is found in almost every document</a><a>It has only three letters in it</a><a>It is always at the start of a sentence</a><a>It cannot be stored in an index</a><why>A word that is everywhere does not help to tell one page from another.</why></mcq>
+
+<short marks="3"><q>What is a scripting language? Give three features and two examples.</q><p>A scripting language is a high-level language whose code is run directly by an interpreter, often inside another program. Features: no separate compile step, usually dynamic types, and short code that is quick to change. Examples are JavaScript, which runs in browsers, and PHP, which runs on web servers.</p></short>
+<short marks="3"><q>Explain crawling, indexing and ranking.</q><p>Crawling: a program downloads pages and follows their links to find new ones. Indexing: the words and other information of each page are stored in an index. Ranking: when a user sends a query, the engine finds matching pages in the index and sorts them by usefulness.</p></short>
+<short marks="4"><q>Build an inverted index for D1 = "learn web design" and D2 = "learn java", and answer the query learn AND web.</q><p>The index is: learn = {D1, D2}, web = {D1}, design = {D1}, java = {D2}. For the query, take the lists of learn and web and keep the documents that are in both: {D1, D2} and {D1} give D1. So the answer is D1.</p></short>
+<short marks="3"><q>Differentiate between on-page and off-page SEO.</q><p>On-page SEO is work on your own site: good content, titles, headings, alt text, clean URLs, speed and mobile support. Off-page SEO is work outside the site, mainly getting links and mentions from trusted sites. You control on-page factors directly, but off-page factors depend on other people.</p></short>
+<short marks="2"><q>What is keyword stuffing and why is it harmful?</q><p>Keyword stuffing means repeating a search word many times in an unnatural way, sometimes as hidden text, to get a higher rank. It is a black hat method. Search engines can lower the rank of the site or remove it, and readers find the page hard to read.</p></short>
+
+<long marks="10"><q>Explain the working of a search engine with a diagram. How can a website owner improve the position of a page in search results?</q><plan><li>Draw the flow: crawl, index, rank.</li><li>Explain each stage in two or three lines, with a small inverted index.</li><li>Define SEO.</li><li>List on-page and off-page measures and warn about black hat methods.</li></plan>
+<p>A search engine is a system that collects web pages, stores information about them and returns the most useful pages for a query.</p><figure><ol class="flow"><li><b>Crawl</b><span>follow links and copy pages</span></li><li><b>Index</b><span>store word to page lists</span></li><li><b>Rank</b><span>match the query and sort</span></li><li><b>Results</b><span>show title, link and description</span></li></ol><figcaption>The stages of a search engine. The first two are done before the user asks.</figcaption></figure><p><b>Crawling:</b> a crawler starts with known pages and follows links. The file robots.txt tells it which paths to leave out, and a sitemap helps it find pages.</p><p><b>Indexing:</b> the engine makes an inverted index, which maps each word to its pages. For example, search = {D2, D3} and engine = {D3}. The query "search engine" gives the common page, D3.</p><p><b>Ranking:</b> matching pages are sorted. Signs include how often and how rarely the words appear (TF-IDF), links from important pages (PageRank), freshness and speed.</p><p><b>SEO</b> means improving a site so that it appears higher in unpaid results.</p><ul><li><b>On-page:</b> write useful content, use a clear title and one main heading, add a description and alt text, use short URLs and internal links, and make the page fast and good on phones.</li><li><b>Off-page:</b> get links and mentions from trusted sites and keep a good reputation.</li></ul><p>Hidden text, keyword stuffing and bought links are black hat methods. They can lead to removal from the results.</p></long>
+
+<card><q>Scripting language</q><a>A high-level language normally run directly by an interpreter, such as JavaScript.</a></card>
+<card><q>Crawler</q><a>A program that downloads pages and follows their links.</a></card>
+<card><q>robots.txt</q><a>A file that asks crawlers not to visit some paths.</a></card>
+<card><q>Sitemap</q><a>An XML file that lists the pages of a site.</a></card>
+<card><q>Inverted index</q><a>A map from each word to the documents that contain it.</a></card>
+<card><q>TF-IDF</q><a>A word is important if it is frequent in this page and rare in others.</a></card>
+<card><q>PageRank</q><a>A ranking idea in which links count as votes, and votes of important pages count more.</a></card>
+<card><q>On-page SEO</q><a>Improvements to content, tags, structure and speed of your own site.</a></card>
+<card><q>Off-page SEO</q><a>Reputation from outside, mainly links from trusted sites.</a></card>
+<card><q>Canonical link</q><a>A tag that names the main URL when one page has several addresses.</a></card>

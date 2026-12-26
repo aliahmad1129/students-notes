@@ -1,0 +1,173 @@
+<title>Core XML and XHTML</title>
+<bigidea>XML is strict about writing. A document that follows the writing rules is well-formed. A document that also follows a rule book for its content is valid. XHTML is HTML under this strict discipline.</bigidea>
+<before>In week 5 you met SGML and DTDs. In week 6 you saw many languages made with XML. This week you learn the XML rules themselves and apply them to HTML.</before>
+<goals><li>name the parts of an XML document</li><li>find and correct well-formedness errors</li><li>explain the difference between well-formed and valid</li><li>compare DTD with XML Schema</li><li>use namespaces to avoid name conflicts</li><li>convert an HTML page to XHTML</li></goals>
+
+<topic title="The parts of an XML document" covers="Core XML">
+<p class="lead">A course form has boxes with names: Name, Semester, Course. XML is a text file with named boxes, except that you choose the names.</p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!-- one student record --&gt;
+&lt;student id="s101"&gt;
+  &lt;name&gt;Sana Khan&lt;/name&gt;
+  &lt;semester&gt;5&lt;/semester&gt;
+  &lt;course code="CDE-371"&gt;Web Technologies&lt;/course&gt;
+&lt;/student&gt;</code></pre>
+<ul><li><b>XML declaration:</b> the first line. It gives the version and the character encoding.</li><li><b>Element:</b> a start tag, content and an end tag. <code>student</code> holds all others, so it is the <b>root element</b>.</li><li><b>Attribute:</b> extra information in the start tag, such as <code>id="s101"</code>.</li><li><b>Comment:</b> a note for people, which programs ignore.</li></ul>
+<p>Elements sit inside other elements, so every XML document is a <b>tree</b>:</p>
+<figure><svg class="dia" viewBox="0 0 720 252" role="img" aria-label="The student record drawn as a tree with one root">
+<path class="thin" d="M360 58V80M90 80H624M90 80V104M268 80V104M446 80V104M624 80V104M268 152V184M446 152V184M624 152V184"/>
+<rect class="solid" x="290" y="10" width="140" height="48" rx="10"/><text x="360" y="39" text-anchor="middle" class="b onsolid">student</text><rect class="box" x="20" y="104" width="140" height="48" rx="10"/><text x="90" y="133" text-anchor="middle" class="b">id = s101</text><rect class="fill" x="198" y="104" width="140" height="48" rx="10"/><text x="268" y="133" text-anchor="middle" class="b">name</text><rect class="fill" x="376" y="104" width="140" height="48" rx="10"/><text x="446" y="133" text-anchor="middle" class="b">semester</text><rect class="fill" x="554" y="104" width="140" height="48" rx="10"/><text x="624" y="133" text-anchor="middle" class="b">course</text>
+<text x="90" y="176" text-anchor="middle" class="sm">attribute</text><text x="268" y="206" text-anchor="middle">Sana Khan</text><text x="446" y="206" text-anchor="middle">5</text><text x="624" y="206" text-anchor="middle">Web Technologies</text><text x="446" y="236" text-anchor="middle" class="sm">text content</text></svg><figcaption>The same record as a tree. There is exactly one root, and every other element has exactly one parent.</figcaption></figure>
+<p>Some characters have a special meaning in XML. Write them as <b>entities</b>: <code>&amp;lt;</code> for &lt;, <code>&amp;amp;</code> for &amp;, <code>&amp;gt;</code> for &gt;, <code>&amp;quot;</code> for a double quote and <code>&amp;apos;</code> for a single quote. For a long text with many such characters, use a <b>CDATA section</b>: <code>&lt;![CDATA[ if (a &lt; b) ]]&gt;</code>. The parser does not look for tags inside it.</p>
+</topic>
+
+<topic title="Well-formed: the writing rules">
+<p class="lead">A sentence without a full stop is still readable, because people guess. An XML parser never guesses. If one rule is broken, it stops with an error.</p>
+<p>A document is <b>well-formed</b> if it follows the syntax rules of XML:</p>
+<ol><li>There is exactly one root element.</li><li>Every start tag has an end tag, or is written as an empty tag: <code>&lt;br/&gt;</code>.</li><li>Tags are nested correctly. The last opened is the first closed.</li><li>Names are case-sensitive. <code>&lt;Name&gt;</code> and <code>&lt;/name&gt;</code> do not match.</li><li>Attribute values are in quotes.</li><li>An attribute name appears only once in a tag.</li><li>&lt; and &amp; are not used as plain text.</li></ol>
+<table><thead><tr><th>Wrong</th><th>Why</th><th>Correct</th></tr></thead><tbody>
+<tr><td><code>&lt;b&gt;&lt;i&gt;Hi&lt;/b&gt;&lt;/i&gt;</code></td><td>Tags cross each other</td><td><code>&lt;b&gt;&lt;i&gt;Hi&lt;/i&gt;&lt;/b&gt;</code></td></tr>
+<tr><td><code>&lt;fee type=lab&gt;50&lt;/fee&gt;</code></td><td>No quotes</td><td><code>&lt;fee type="lab"&gt;50&lt;/fee&gt;</code></td></tr>
+<tr><td><code>&lt;shop&gt;A &amp; B&lt;/shop&gt;</code></td><td>Plain &amp;</td><td><code>&lt;shop&gt;A &amp;amp; B&lt;/shop&gt;</code></td></tr>
+<tr><td><code>&lt;a&gt;1&lt;/a&gt;&lt;a&gt;2&lt;/a&gt;</code></td><td>Two roots</td><td><code>&lt;r&gt;&lt;a&gt;1&lt;/a&gt;&lt;a&gt;2&lt;/a&gt;&lt;/r&gt;</code></td></tr></tbody></table>
+<p>The program that checks these rules and reads the data is an <b>XML parser</b>. There are two common kinds. A <b>DOM</b> parser reads the whole document and keeps the full tree in memory, so you can move around in it. A <b>SAX</b> parser reads from start to end and reports each tag as it meets it. SAX needs little memory and suits very large files.</p>
+<box type="trick"><p>Nested tags are like socks and shoes. You put on socks first and shoes second, but you take off the shoes first. <b>Last opened, first closed.</b></p></box>
+<check><q>Is this well-formed? &lt;p&gt;Line one&lt;br&gt;Line two&lt;/p&gt;</q><a>No. The br element is never closed. Write &lt;br/&gt; in its place.</a></check>
+</topic>
+
+<topic title="Valid: following a rule book">
+<p class="lead">"The chair drinks blue" has correct grammar but makes no sense. A document can follow all XML writing rules and still have the wrong content, such as a student with no name.</p>
+<p>A document is <b>valid</b> if it is well-formed <b>and</b> it follows a DTD or a schema. Here is a DTD for our record. It can be placed at the top of the document or in a separate file.</p>
+<pre><code>&lt;!DOCTYPE student [
+  &lt;!ELEMENT student  (name, semester, course+)&gt;
+  &lt;!ELEMENT name     (#PCDATA)&gt;
+  &lt;!ELEMENT semester (#PCDATA)&gt;
+  &lt;!ELEMENT course   (#PCDATA)&gt;
+  &lt;!ATTLIST student  id   ID    #REQUIRED&gt;
+  &lt;!ATTLIST course   code CDATA #REQUIRED&gt;
+]&gt;</code></pre>
+<p>The type <code>ID</code> means that the value must be unique in the document. <code>CDATA</code> here means any text. <code>#REQUIRED</code> means that the attribute must be present.</p>
+<figure><svg class="dia" viewBox="0 0 720 220" role="img" aria-label="Valid documents are inside the group of well-formed documents">
+<rect class="box" x="20" y="10" width="680" height="200" rx="16"/><rect class="c0" x="180" y="38" width="500" height="150" rx="14"/><rect class="c1" x="430" y="62" width="226" height="102" rx="12"/>
+<text x="100" y="100" text-anchor="middle" class="b">Any text file</text><text x="100" y="122" text-anchor="middle" class="sm">may be broken</text>
+<text x="305" y="100" text-anchor="middle" class="b ong">Well-formed</text><text x="305" y="122" text-anchor="middle" class="ong">obeys XML syntax</text>
+<text x="543" y="104" text-anchor="middle" class="b ong">Valid</text><text x="543" y="126" text-anchor="middle" class="ong">also obeys its DTD</text></svg><figcaption>Every valid document is well-formed. Not every well-formed document is valid.</figcaption></figure>
+<box type="exam"><p>A <b>well-formed</b> XML document obeys the syntax rules of XML, such as one root element, correct nesting and quoted attribute values. A <b>valid</b> XML document is well-formed and also conforms to the structure defined in its DTD or XML Schema.</p></box>
+<check><q>A student record has name and semester but no course. It has no syntax error. Is it well-formed? Is it valid under the DTD above?</q><a>It is well-formed. It is not valid, because course+ needs at least one course.</a></check>
+</topic>
+
+<topic title="DTD and XML Schema">
+<p class="lead">A DTD can say "there must be a semester". It cannot say "the semester is a number from 1 to 8". XML Schema can.</p>
+<p><b>XML Schema</b>, also called <b>XSD</b>, is a newer rule book. It is itself written in XML. This one describes a student with an id, a name and a semester:</p>
+<pre><code>&lt;xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"&gt;
+  &lt;xs:element name="student"&gt;
+    &lt;xs:complexType&gt;
+      &lt;xs:sequence&gt;
+        &lt;xs:element name="name" type="xs:string"/&gt;
+        &lt;xs:element name="semester"&gt;
+          &lt;xs:simpleType&gt;
+            &lt;xs:restriction base="xs:integer"&gt;
+              &lt;xs:minInclusive value="1"/&gt;
+              &lt;xs:maxInclusive value="8"/&gt;
+            &lt;/xs:restriction&gt;
+          &lt;/xs:simpleType&gt;
+        &lt;/xs:element&gt;
+      &lt;/xs:sequence&gt;
+      &lt;xs:attribute name="id" type="xs:ID" use="required"/&gt;
+    &lt;/xs:complexType&gt;
+  &lt;/xs:element&gt;
+&lt;/xs:schema&gt;</code></pre>
+<p>An element with child elements or attributes has a <b>complex type</b>. An element that holds only a value has a <b>simple type</b>.</p>
+<table><thead><tr><th></th><th>DTD</th><th>XML Schema (XSD)</th></tr></thead><tbody>
+<tr><th>Written in</th><td>Its own syntax, from SGML</td><td>XML</td></tr>
+<tr><th>Data types</th><td>Almost only text</td><td>Integer, date, decimal, and your own</td></tr>
+<tr><th>Counts</th><td>? * +</td><td>Exact, with minOccurs and maxOccurs</td></tr>
+<tr><th>Namespaces</th><td>Not supported</td><td>Supported</td></tr>
+<tr><th>Size</th><td>Short and easy</td><td>Long but powerful</td></tr></tbody></table>
+<check><q>You must check that a fee is a positive number. DTD or schema?</q><a>XML Schema. A DTD sees the fee as plain text and cannot check that it is a number.</a></check>
+</topic>
+
+<topic title="Namespaces: two tags with one name">
+<p class="lead">Your class has two students called Ahmed. The teacher says "Ahmed from section A" and "Ahmed from section B". XML solves the same problem with a prefix.</p>
+<p>Suppose one file mixes tags for books and for people. Both have a <code>title</code>, but the meaning is different.</p>
+<pre><code>&lt;card xmlns:b="http://example.com/book"
+      xmlns:p="http://example.com/person"&gt;
+  &lt;b:title&gt;Learning the Web&lt;/b:title&gt;
+  &lt;p:title&gt;Dr.&lt;/p:title&gt;
+&lt;/card&gt;</code></pre>
+<figure><svg class="dia" viewBox="0 0 720 146" role="img" aria-label="Each prefix points to its own URI, so the two title tags have different meanings">
+<rect class="fill" x="10" y="10" width="130" height="50" rx="10"/><text x="75" y="40" text-anchor="middle" class="b">b:title</text><path class="line" d="M146 35H194M186 27l8 8-8 8"/><rect class="c0" x="200" y="10" width="250" height="50" rx="10"/><text x="325" y="40" text-anchor="middle" class="b ong">http://example.com/book</text><path class="line" d="M456 35H504M496 27l8 8-8 8"/><text x="516" y="40">the name of a book</text>
+<rect class="fill" x="10" y="86" width="130" height="50" rx="10"/><text x="75" y="116" text-anchor="middle" class="b">p:title</text><path class="line" d="M146 111H194M186 103l8 8-8 8"/><rect class="c1" x="200" y="86" width="250" height="50" rx="10"/><text x="325" y="116" text-anchor="middle" class="b ong">http://example.com/person</text><path class="line" d="M456 111H504M496 103l8 8-8 8"/><text x="516" y="116">Dr., Mr. or Ms.</text></svg><figcaption>The prefix is a short form of the URI. Two tags are the same only if both the URI and the name are the same.</figcaption></figure>
+<p>A <b>namespace</b> is a unique name, written as a URI, for a set of tags. <code>xmlns:b</code> connects the short prefix <code>b</code> with that URI. If you write <code>xmlns="..."</code> without a prefix, it is the <b>default namespace</b>. It applies to that element and to all elements inside it that have no prefix.</p>
+<box type="mistake"><p>A namespace URI looks like a web address, but the parser does not open it. It is only a unique label. There may be no page at that address.</p></box>
+</topic>
+
+<topic title="XHTML: HTML with XML rules" covers="XHTML">
+<p class="lead">Browsers forgive bad HTML. A page with missing tags still appears. This freedom made pages messy and hard for small devices to read. XHTML was made to bring order.</p>
+<p><b>XHTML 1.0</b> (2000) has the same tags as HTML 4.01, but the page must be well-formed XML:</p>
+<table><thead><tr><th>Rule in XHTML</th><th>Allowed in HTML</th><th>Must be in XHTML</th></tr></thead><tbody>
+<tr><th>Lower-case names</th><td><code>&lt;P&gt;</code>, <code>&lt;BR&gt;</code></td><td><code>&lt;p&gt;</code>, <code>&lt;br /&gt;</code></td></tr>
+<tr><th>Close every element</th><td><code>&lt;li&gt;One</code></td><td><code>&lt;li&gt;One&lt;/li&gt;</code></td></tr>
+<tr><th>Close empty elements</th><td><code>&lt;img src="a.png"&gt;</code></td><td><code>&lt;img src="a.png" alt="A" /&gt;</code></td></tr>
+<tr><th>Quote all values</th><td><code>&lt;td width=50&gt;</code></td><td><code>&lt;td width="50"&gt;</code></td></tr>
+<tr><th>No short attributes</th><td><code>&lt;input checked&gt;</code></td><td><code>checked="checked"</code></td></tr>
+<tr><th>Use id (name is deprecated)</th><td><code>&lt;a name="top"&gt;</code></td><td><code>&lt;a id="top"&gt;</code></td></tr></tbody></table>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"&gt;
+&lt;html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en"&gt;
+  &lt;head&gt;&lt;title&gt;Fees&lt;/title&gt;&lt;/head&gt;
+  &lt;body&gt;
+    &lt;p&gt;First line&lt;br /&gt;Second line&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>The namespace on <code>html</code> is compulsory. XHTML 1.0 has three DTDs. <b>Strict</b> allows no tags for appearance. <b>Transitional</b> still allows some old ones. <b>Frameset</b> is for pages with frames. XHTML 1.1 later divided the language into modules.</p>
+<box type="example"><p>HTML is like a kind bus conductor who lets you on without exact change. XHTML is like a ticket machine. If one coin is missing, it gives nothing. A browser that reads a page as real XML shows an error for one missing tag.</p></box>
+<p>Today new pages are written in HTML5, and XHTML 2 was stopped. The habits of XHTML are still good: close your tags, quote your values and nest correctly.</p>
+<check><q>Correct this for XHTML: &lt;IMG SRC=cat.png&gt;</q><a>&lt;img src="cat.png" alt="A cat" /&gt;. Use small letters, quotes, a closing slash and the required alt attribute.</a></check>
+</topic>
+
+<recap><li>An XML document is a tree with one root element.</li><li>Well-formed means correct syntax. Valid means well-formed and following a DTD or schema.</li><li>Last opened tag is closed first. Names are case-sensitive. Values need quotes.</li><li>DTD is short but knows almost only text. XML Schema is XML and has data types.</li><li>A namespace is a unique label that keeps equal tag names apart.</li><li>XHTML is HTML with XML rules: lower case, all tags closed, all values quoted.</li></recap>
+
+<mcq><q>How many root elements must an XML document have?</q><a>Exactly one</a><a>At least one</a><a>Zero or one</a><a>As many as needed</a><why>All other elements must be inside a single root element.</why></mcq>
+<mcq><q>Which of these is well-formed XML?</q><a>&lt;a&gt;&lt;b&gt;x&lt;/b&gt;&lt;/a&gt;</a><a>&lt;a&gt;&lt;b&gt;x&lt;/a&gt;&lt;/b&gt;</a><a>&lt;a&gt;&lt;b&gt;x&lt;/B&gt;&lt;/a&gt;</a><a>&lt;a&gt;&lt;b&gt;x&lt;/a&gt;</a><why>It is nested correctly, and each end tag matches its start tag, including upper and lower case.</why></mcq>
+<mcq><q>Which statement is true?</q><a>Every valid document is well-formed</a><a>Every well-formed document is valid</a><a>A valid document needs no DTD or schema</a><a>A well-formed document may have two roots</a><why>Validity adds more rules on top of well-formedness.</why></mcq>
+<mcq><q>What can XML Schema do that a DTD cannot?</q><a>Say that an element must hold an integer</a><a>Say that an element is optional</a><a>Say that an attribute is required</a><a>Say that elements come in a fixed order</a><why>XML Schema has data types such as integer and date. A DTD sees element content as text.</why></mcq>
+<mcq><q>What is the purpose of an XML namespace?</q><a>To keep tags with the same name apart</a><a>To download extra tags from a website</a><a>To make the document smaller in size</a><a>To encrypt a part of the document</a><why>The prefix is connected to a unique URI, so b:title and p:title are different elements.</why></mcq>
+<mcq><q>Which line is correct in XHTML?</q><a>&lt;br /&gt;</a><a>&lt;BR&gt;</a><a>&lt;br&gt;</a><a>&lt;BR /&gt;</a><why>XHTML names are in lower case and empty elements must be closed.</why></mcq>
+
+<short marks="3"><q>Differentiate between a well-formed and a valid XML document.</q><p>A well-formed document follows the syntax rules of XML: one root, matching tags, correct nesting and quoted values. A valid document is well-formed and also follows the structure given in a DTD or XML Schema. So every valid document is well-formed, but a well-formed document may not be valid.</p></short>
+<short marks="3"><q>Write any six rules of well-formed XML.</q><p>1. One root element. 2. Every start tag has an end tag or is self-closed. 3. Tags are nested correctly. 4. Tag names are case-sensitive. 5. Attribute values are in quotes. 6. An attribute is not repeated in one tag.</p></short>
+<short marks="4"><q>Give four differences between DTD and XML Schema.</q><p>1. A DTD has its own syntax, but a schema is written in XML. 2. A DTD has almost no data types, but a schema has types such as integer and date. 3. A DTD uses ?, * and +, but a schema can give exact counts with minOccurs and maxOccurs. 4. A DTD does not support namespaces, but a schema does.</p></short>
+<short marks="3"><q>What is an XML namespace? Give an example.</q><p>A namespace is a unique name, given as a URI, for a set of element and attribute names. It avoids conflicts when two vocabularies are mixed. For example, xmlns:b="http://example.com/book" lets you write b:title for a book title, which is different from p:title for a person's title.</p></short>
+<short marks="4"><q>Convert to XHTML: &lt;UL&gt;&lt;LI&gt;Tea&lt;LI&gt;Milk&lt;/UL&gt;&lt;INPUT TYPE=checkbox CHECKED&gt;</q><p>Names must be in lower case, all elements closed, values quoted and short attributes written in full:</p>
+<pre><code>&lt;ul&gt;&lt;li&gt;Tea&lt;/li&gt;&lt;li&gt;Milk&lt;/li&gt;&lt;/ul&gt;
+&lt;input type="checkbox" checked="checked" /&gt;</code></pre></short>
+
+<long marks="10"><q>Explain well-formed and valid XML. Write an XML document for a book with a title, one or more authors and a price, together with its DTD.</q><plan><li>Define well-formed and list its rules.</li><li>Define valid and explain the role of the DTD.</li><li>Write the document with the DTD inside it.</li><li>Explain one change that keeps it well-formed but makes it invalid.</li></plan>
+<p>XML is a meta-language for describing data with your own tags. A document is <b>well-formed</b> if it follows the XML syntax: one root element, matching start and end tags, correct nesting, case-sensitive names, quoted attribute values and no plain &lt; or &amp; in the text.</p><p>A document is <b>valid</b> if it is well-formed and also follows a DTD or an XML Schema. The DTD lists the allowed elements, their order, their counts and their attributes.</p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE book [
+  &lt;!ELEMENT book   (title, author+, price)&gt;
+  &lt;!ELEMENT title  (#PCDATA)&gt;
+  &lt;!ELEMENT author (#PCDATA)&gt;
+  &lt;!ELEMENT price  (#PCDATA)&gt;
+  &lt;!ATTLIST price  currency CDATA #REQUIRED&gt;
+]&gt;
+&lt;book&gt;
+  &lt;title&gt;Learning the Web&lt;/title&gt;
+  &lt;author&gt;Ali Raza&lt;/author&gt;
+  &lt;author&gt;Sana Khan&lt;/author&gt;
+  &lt;price currency="PKR"&gt;900&lt;/price&gt;
+&lt;/book&gt;</code></pre>
+<p>In the DTD, the commas fix the order, and author+ allows one or more authors. The currency attribute must be present.</p><p>If the price element is removed, all tags still match, so the document is well-formed. It is no longer valid, because the DTD requires one price. If the end tag of the title is removed, the document is not even well-formed, and the parser stops.</p></long>
+
+<card><q>Root element</q><a>The single element that contains all the others.</a></card>
+<card><q>Well-formed</q><a>Follows the syntax rules of XML.</a></card>
+<card><q>Valid</q><a>Well-formed and also follows its DTD or XML Schema.</a></card>
+<card><q>CDATA section</q><a>Text that the parser does not check for tags.</a></card>
+<card><q>XML Schema (XSD)</q><a>A rule book written in XML, with data types and exact counts.</a></card>
+<card><q>Namespace</q><a>A unique URI that labels a set of tag names to avoid conflicts.</a></card>
+<card><q>Default namespace</q><a>xmlns without a prefix. It applies to elements that have no prefix.</a></card>
+<card><q>XHTML</q><a>HTML written with the strict rules of XML.</a></card>
+<card><q>XHTML 1.0 DTDs</q><a>Strict, Transitional and Frameset.</a></card>

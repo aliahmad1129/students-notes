@@ -1,0 +1,118 @@
+<title>Accessibility, universal design and localization</title>
+<bigidea>If a person cannot use your product, the barrier is in the design, not in the person. Remove the barrier and the product usually gets better for everyone.</bigidea>
+<before>Week 2 showed that people differ in body, mind and experience. Week 7 covered colour and type. This week makes sure that nobody is shut out.</before>
+<goals><li>explain the four POUR principles and the WCAG levels</li><li>check text contrast against the 4.5:1 rule</li><li>match assistive technologies to needs</li><li>list the seven principles of universal design</li><li>separate internationalization from localization</li></goals>
+
+<topic title="Different abilities" covers="Designing for different physical and cognitive capabilities">
+<p class="lead">Break your right arm and for six weeks you are a one-handed user. Stand in bright sun and you can hardly see your screen. Ability is not fixed. It changes with time and place.</p>
+<p>An ability limit can be <b>permanent</b> (born without an arm), <b>temporary</b> (a broken arm) or <b>situational</b> (holding a baby). A design that works with one hand helps all three.</p>
+<figure><ol class="layers"><li><b>Permanent</b><span>A person who is deaf</span></li><li><b>Temporary</b><span>A person with an ear infection</span></li><li><b>Situational</b><span>A person in a loud factory</span></li></ol><figcaption>Three people who cannot hear a video. Captions solve the problem for all of them.</figcaption></figure>
+<table><thead><tr><th>Area</th><th>Barrier</th><th>Design answer</th></tr></thead><tbody>
+<tr><th>Vision</th><td>Cannot see, low vision, colour blindness</td><td>Text for images, zoom, contrast, never colour alone</td></tr>
+<tr><th>Hearing</th><td>Cannot hear audio</td><td>Captions, visual alerts</td></tr>
+<tr><th>Movement</th><td>Cannot use a mouse, shaking hands</td><td>Keyboard access, large targets, no time pressure</td></tr>
+<tr><th>Cognition</th><td>Dyslexia, poor memory, low attention</td><td>Plain words, short steps, no moving distractions</td></tr></tbody></table>
+<p>About 1 man in 12 has some colour blindness, most often between red and green. So a graph with only a red line and a green line fails for them. Add labels or different line styles.</p>
+<box type="example"><p>A curb ramp was made for wheelchairs. Now people with suitcases, prams and bicycles use it too. This is called the <b>curb-cut effect</b>. Captions are the same: made for deaf viewers, used by everyone in a noisy bus.</p></box>
+<check><q>A form marks wrong fields only with a red border. Who has a problem, and what is the fix?</q><a>Colour-blind users and blind users. Add a text message, and an icon if you like, next to the field.</a></check>
+</topic>
+
+<topic title="WCAG and the POUR principles" covers="Accessibility guidelines">
+<p class="lead">Buildings have rules for ramps and exits. The web has WCAG.</p>
+<p><b>Accessibility</b> means that people with disabilities can perceive, understand, navigate and use a product. The <b>Web Content Accessibility Guidelines (WCAG)</b> are written by the W3C, the group that makes web standards. The current version is 2.2. All guidelines stand under four principles, <b>POUR</b>:</p>
+<figure><svg class="dia" viewBox="0 0 720 230" role="img" aria-label="The four POUR principles: perceivable, operable, understandable, robust">
+<rect class="box" x="10" y="10" width="166" height="210" rx="12"/><rect class="box" x="188" y="10" width="166" height="210" rx="12"/><rect class="box" x="366" y="10" width="166" height="210" rx="12"/><rect class="box" x="544" y="10" width="166" height="210" rx="12"/>
+<use href="#monitor" x="61" y="22" width="64" height="64"/><use href="#target" x="239" y="22" width="64" height="64"/><use href="#bulb" x="417" y="22" width="64" height="64"/><use href="#shield" x="595" y="22" width="64" height="64"/>
+<text x="93" y="116" text-anchor="middle" class="b">Perceivable</text><text x="93" y="142" text-anchor="middle" class="sm">Can I see or</text><text x="93" y="161" text-anchor="middle" class="sm">hear it?</text><text x="93" y="194" text-anchor="middle" class="sm">alt text, captions</text>
+<text x="271" y="116" text-anchor="middle" class="b">Operable</text><text x="271" y="142" text-anchor="middle" class="sm">Can I use</text><text x="271" y="161" text-anchor="middle" class="sm">the controls?</text><text x="271" y="194" text-anchor="middle" class="sm">keyboard works</text>
+<text x="449" y="116" text-anchor="middle" class="b">Understandable</text><text x="449" y="142" text-anchor="middle" class="sm">Is it clear and</text><text x="449" y="161" text-anchor="middle" class="sm">predictable?</text><text x="449" y="194" text-anchor="middle" class="sm">plain language</text>
+<text x="627" y="116" text-anchor="middle" class="b">Robust</text><text x="627" y="142" text-anchor="middle" class="sm">Does it work with</text><text x="627" y="161" text-anchor="middle" class="sm">my software?</text><text x="627" y="194" text-anchor="middle" class="sm">correct HTML</text></svg><figcaption>POUR. Each principle asks one question, and the last line in each box gives an example.</figcaption></figure>
+<p>Each rule has a level: <b>A</b> (minimum), <b>AA</b> (the usual target, used in many laws) and <b>AAA</b> (highest).</p>
+<p>A short checklist covers most problems on student projects:</p>
+<ul><li>Every meaningful image has alt text, and every video has captions.</li><li>Everything works with the Tab and Enter keys, and you can see which item has the focus.</li><li>Every form field has a label, and every error message says how to fix the error.</li><li>Headings are real headings in the HTML, not only big bold text.</li></ul>
+<h3>Contrast ratio</h3>
+<p>The <b>contrast ratio</b> compares the lightness of the text with its background. It goes from 1:1 (invisible) to 21:1 (black on white).</p>
+<table><thead><tr><th>Text</th><th>Level AA</th><th>Level AAA</th></tr></thead><tbody><tr><th>Normal text</th><td><b>4.5:1</b></td><td>7:1</td></tr><tr><th>Large text (18 pt, or 14 pt bold)</th><td>3:1</td><td>4.5:1</td></tr></tbody></table>
+<p>For example, grey #767676 on white has a ratio of 4.54:1 and passes AA. The slightly lighter #777777 has 4.48:1 and fails. The eye can hardly see the difference, so use a checking tool.</p>
+<box type="exam"><p>WCAG 2 has four principles: content must be <b>Perceivable, Operable, Understandable and Robust (POUR)</b>. Conformance levels are A, AA and AAA. Level AA needs a contrast ratio of at least <b>4.5:1</b> for normal text and <b>3:1</b> for large text.</p></box>
+<check><q>A video has no captions. Which POUR principle does it break?</q><a>Perceivable. A deaf user cannot receive the sound content.</a></check>
+</topic>
+
+<topic title="Assistive technologies" covers="Assistive technologies">
+<p class="lead">Glasses are an assistive technology. So is a wheelchair. Software has its own versions.</p>
+<p><b>Assistive technology (AT)</b> is any hardware or software that helps a person with a disability to do a task.</p>
+<table><thead><tr><th>Technology</th><th>Helps</th><th>What it does</th></tr></thead><tbody>
+<tr><th>Screen reader</th><td>Blind users</td><td>Reads the screen aloud. Examples: NVDA, JAWS, VoiceOver, TalkBack</td></tr>
+<tr><th>Screen magnifier</th><td>Low vision</td><td>Enlarges part of the screen</td></tr>
+<tr><th>Braille display</th><td>Blind and deafblind users</td><td>Shows text as raised dots</td></tr>
+<tr><th>Switch, eye tracker, head pointer</th><td>Very limited movement</td><td>Replace mouse and keyboard</td></tr>
+<tr><th>Speech recognition</th><td>Cannot type</td><td>Turns voice into text and commands</td></tr>
+<tr><th>Hearing aid link, captions</th><td>Hard of hearing or deaf</td><td>Clearer sound, or text for sound</td></tr></tbody></table>
+<p>AT works only if your code gives it information. A screen reader cannot see a picture. It reads the <b>alt text</b> that you write in the HTML:</p>
+<pre><code>&lt;img src="map.png" alt="Map: the library is next to Gate 2"&gt;
+&lt;label for="roll"&gt;Roll number&lt;/label&gt;
+&lt;input id="roll" type="text"&gt;</code></pre>
+<box type="mistake"><p>Do not write alt="image" or alt="map.png". Say what the picture tells the reader. If the picture is only decoration, use an empty alt="" so that the screen reader skips it.</p></box>
+<check><q>Why must every function also work with the keyboard alone?</q><a>Many assistive tools, such as screen readers and switches, act like a keyboard. Blind users and people with limited movement often cannot use a mouse.</a></check>
+</topic>
+
+<topic title="Universal design" covers="Universal design">
+<p class="lead">You can build a door and later add a ramp and a second door for wheelchairs. Or you can build one wide door without a step that everybody uses. The second way is universal design.</p>
+<p><b>Universal design</b> means designing products that can be used by all people, as far as possible, without a special version. Ronald Mace and his team gave it seven principles:</p>
+<table><thead><tr><th>Principle</th><th>Example</th></tr></thead><tbody>
+<tr><th>1. Equitable use</th><td>An automatic door: same entrance for all</td></tr>
+<tr><th>2. Flexibility in use</th><td>Scissors for left and right hands</td></tr>
+<tr><th>3. Simple and intuitive use</th><td>A tap you understand at once</td></tr>
+<tr><th>4. Perceptible information</th><td>A lift that speaks the floor and shows it</td></tr>
+<tr><th>5. Tolerance for error</th><td>Undo, or "Are you sure?"</td></tr>
+<tr><th>6. Low physical effort</th><td>A lever handle instead of a round knob</td></tr>
+<tr><th>7. Size and space for approach and use</th><td>A counter that a wheelchair user can reach</td></tr></tbody></table>
+<box type="trick"><p>E F S P T L S: <b>"Every Friendly Student Prepares The Lessons Sincerely."</b></p></box>
+<p>Universal design and accessibility are related but not the same. Accessibility checks that disabled people can use the product, often against a standard. Universal design aims at everyone from the start.</p>
+</topic>
+
+<topic title="Internationalization and localization" covers="Internationalization and localization">
+<p class="lead">A company sells one phone in many countries. The charger socket is built so that any plug can be attached. Then each country gets its own plug. First comes the flexible design, then the local version.</p>
+<ul><li><b>Internationalization (i18n)</b> is preparing the software so it can be adapted to any language and region without changing the code. Developers do it once.</li><li><b>Localization (l10n)</b> is adapting it for one particular place: translation, dates, money, pictures. It is done again for each region.</li></ul>
+<p>The short names count letters: <b>i</b>, 18 letters, <b>n</b>, and <b>l</b>, 10 letters, <b>n</b>.</p>
+<figure><svg class="dia" viewBox="0 0 720 258" role="img" aria-label="One internationalized product is localized into three regional versions">
+<use href="#gear" x="40" y="66" width="92" height="92"/><text x="86" y="186" text-anchor="middle" class="b">One code base</text><text x="86" y="208" text-anchor="middle" class="sm">i18n, done once</text>
+<path class="line" d="M156 112h70M218 104l8 8-8 8"/><use href="#globe" x="240" y="66" width="92" height="92"/><text x="286" y="186" text-anchor="middle" class="b">Ready for all</text><text x="286" y="208" text-anchor="middle" class="sm">text kept in files</text>
+<path class="line" d="M350 96l88-46M427 48l11 2-4 10M352 112h86M430 104l8 8-8 8M350 128l88 62M428 189l10 1-1-11"/>
+<rect class="fill" x="450" y="16" width="256" height="60" rx="10"/><text x="466" y="41" class="b">Pakistan (Urdu)</text><text x="466" y="63" class="sm">right to left, Rs, 25/12/2026</text>
+<rect class="fill" x="450" y="92" width="256" height="60" rx="10"/><text x="466" y="117" class="b">United States</text><text x="466" y="139" class="sm">left to right, $, 12/25/2026</text>
+<rect class="fill" x="450" y="168" width="256" height="60" rx="10"/><text x="466" y="193" class="b">Germany</text><text x="466" y="215" class="sm">left to right, euro, 25.12.2026</text></svg><figcaption>i18n happens once in the code. l10n happens once for each region.</figcaption></figure>
+<p>What changes between regions: language and text direction, date, time and number formats, currency, units, names and addresses, and the meaning of colours and pictures. Good i18n habits are:</p>
+<ul><li>Keep all text in separate files, not inside the code.</li><li>Use <b>Unicode (UTF-8)</b>, so every script can be shown.</li><li>Leave extra space, because a translation may be longer.</li><li>Mirror the layout for right-to-left languages such as Urdu.</li><li>Never put text inside images.</li></ul>
+<box type="trick" title="Memory trick"><p><b>I</b>nternationalization = <b>I</b>nside the code, once. <b>L</b>ocalization = <b>L</b>ocal place, many times.</p></box>
+<check><q>A team translates its app into Sindhi and changes the pictures. Is this i18n or l10n?</q><a>l10n, because it adapts the product for one particular region and language.</a></check>
+</topic>
+
+<recap><li>Ability limits can be permanent, temporary or situational.</li><li>POUR: Perceivable, Operable, Understandable, Robust.</li><li>WCAG levels: A, AA, AAA. AA is the usual target.</li><li>Contrast at AA: 4.5:1 for normal text, 3:1 for large text.</li><li>Screen readers need alt text, labels and keyboard access.</li><li>Universal design has seven principles and aims at one product for all.</li><li>i18n prepares the code once. l10n adapts it for each region.</li></recap>
+
+<mcq><q>What does the letter O stand for in POUR?</q><a>Operable</a><a>Open</a><a>Organised</a><a>Observable</a><why>POUR is Perceivable, Operable, Understandable, Robust.</why></mcq>
+<mcq><q>What is the minimum contrast ratio for normal text at WCAG level AA?</q><a>4.5:1</a><a>3:1</a><a>7:1</a><a>21:1</a><why>3:1 is for large text at AA, and 7:1 is for normal text at AAA.</why></mcq>
+<mcq><q>Which assistive technology reads the content of a screen aloud?</q><a>Screen reader</a><a>Screen magnifier</a><a>Eye tracker</a><a>Switch device</a><why>NVDA and TalkBack are examples of screen readers.</why></mcq>
+<mcq><q>Storing all interface text in separate files instead of in the code is part of</q><a>internationalization</a><a>localization</a><a>universal design</a><a>assistive technology</a><why>It prepares the product so any language can be added later.</why></mcq>
+<mcq><q>A person holds a child in one arm and uses a phone with the other hand. This limit is</q><a>situational</a><a>permanent</a><a>temporary</a><a>cognitive</a><why>The limit comes from the situation and ends when the situation ends.</why></mcq>
+<mcq><q>A website works well with a mouse, but its menu cannot be opened with the keyboard. It breaks</q><a>Operable</a><a>Perceivable</a><a>Understandable</a><a>Robust</a><why>Operable means that every user can work the controls, including without a mouse.</why></mcq>
+
+<short marks="4"><q>Explain the POUR principles with one example each.</q><p><b>Perceivable:</b> users can sense the content, such as alt text for images. <b>Operable:</b> users can work the controls, such as full keyboard access. <b>Understandable:</b> content and behaviour are clear, such as plain error messages. <b>Robust:</b> content works with browsers and assistive technologies, such as correct HTML.</p></short>
+<short marks="4"><q>Differentiate between internationalization and localization.</q><p>Internationalization (i18n) designs the software so that it can support any language and region without code changes, for example by using Unicode and separate text files. It is done once by developers. Localization (l10n) adapts the product for one region: translation, currency, date format and images. It is repeated for every region.</p></short>
+<short marks="3"><q>What is assistive technology? Give three examples with their users.</q><p>Assistive technology is hardware or software that helps people with disabilities to do tasks. A screen reader helps blind users by reading aloud. A screen magnifier helps users with low vision. A switch or eye tracker helps users who cannot move their hands.</p></short>
+<short marks="3"><q>How does universal design differ from accessibility?</q><p>Accessibility makes sure that people with disabilities can use a product, often by meeting a standard such as WCAG. Universal design is wider. It aims from the beginning at one product that serves all people, of any age and ability, without a separate version.</p></short>
+<short marks="2"><q>Why should colour never be the only way to give information?</q><p>Colour-blind users may not see the difference, and blind users cannot see colour at all. Text, icons or patterns should carry the same information.</p></short>
+
+<long marks="10"><q>List and explain the seven principles of universal design. How would you apply them to a university ticket or fee kiosk?</q><plan><li>Define universal design and name its author.</li><li>Seven principles in order: Every Friendly Student Prepares The Lessons Sincerely.</li><li>For each, one line of meaning and one kiosk feature.</li><li>Close with the benefit for all users.</li></plan>
+<p>Universal design means making products that all people can use, as far as possible, without special versions. Ronald Mace led the group that wrote seven principles.</p><table><thead><tr><th>Principle</th><th>Meaning</th><th>In the kiosk</th></tr></thead><tbody><tr><th>Equitable use</th><td>Useful to everyone in the same way</td><td>One machine for all, not a separate one</td></tr><tr><th>Flexibility in use</th><td>Suits different preferences</td><td>Touch screen, keypad and voice</td></tr><tr><th>Simple and intuitive</th><td>Easy to understand</td><td>One question per screen, in Urdu or English</td></tr><tr><th>Perceptible information</th><td>Works in any light and for any senses</td><td>Large text, sound and high contrast</td></tr><tr><th>Tolerance for error</th><td>Mistakes do little harm</td><td>Back button and a check before payment</td></tr><tr><th>Low physical effort</th><td>Comfortable to use</td><td>Light touch, few steps, no strong pressing</td></tr><tr><th>Size and space</th><td>Room to reach and use</td><td>Lower screen, with space for a wheelchair</td></tr></tbody></table><p>These features help disabled users first, but they help everybody: people carrying bags, older parents, and first-time users in a hurry. This is the curb-cut effect.</p></long>
+
+<card><q>Accessibility</q><a>People with disabilities can perceive, understand, navigate and use a product.</a></card>
+<card><q>POUR</q><a>Perceivable, Operable, Understandable, Robust.</a></card>
+<card><q>WCAG levels</q><a>A (minimum), AA (usual target), AAA (highest).</a></card>
+<card><q>Contrast ratio at AA</q><a>4.5:1 for normal text, 3:1 for large text.</a></card>
+<card><q>Screen reader</q><a>Software that reads screen content aloud, for blind users.</a></card>
+<card><q>Alt text</q><a>Text in the HTML that describes an image for people who cannot see it.</a></card>
+<card><q>Universal design</q><a>One product usable by all people, as far as possible, without a special version.</a></card>
+<card><q>i18n</q><a>Internationalization: preparing software for any language and region, once.</a></card>
+<card><q>l10n</q><a>Localization: adapting software for one region.</a></card>
+<card><q>Curb-cut effect</q><a>A feature made for disabled people that helps everyone.</a></card>

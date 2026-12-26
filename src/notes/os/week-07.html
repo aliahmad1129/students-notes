@@ -1,0 +1,218 @@
+<title>Synchronization tools and problems</title>
+<bigidea>Hardware gives us one small step that cannot be interrupted. From it we build locks and semaphores, and with them we solve the classic problems.</bigidea>
+<before>In week 6 you learned what a critical section needs. Peterson's solution was correct in theory, but only for two processes. This week you see the tools that real systems use.</before>
+<goals><li>explain test_and_set and compare_and_swap</li><li>use a mutex lock and a semaphore correctly</li><li>solve the bounded-buffer problem with semaphores</li><li>explain readers-writers and dining philosophers</li></goals>
+
+<topic title="Hardware support: test_and_set" covers="Synchronization hardware">
+<p class="lead">A lock is just a variable: false means open, true means closed. The danger is the small gap between looking at the lock and closing it. In that gap another process can also see it open.</p>
+<p>On a single CPU, one way is to <b>disable interrupts</b> during the critical section, so no switch can happen. With many CPUs this is slow, because every CPU must be told. So the hardware offers <b>atomic</b> instructions. Atomic means it happens as one step that cannot be interrupted.</p>
+<p>The first one is <code>test_and_set()</code>. It returns the old value and sets the lock to true, all in one step:</p>
+<pre><code>boolean test_and_set(boolean *target) {
+    boolean rv = *target;    /* remember the old value */
+    *target = true;          /* close the lock */
+    return rv;               /* return the old value */
+}</code></pre>
+<p>A process uses it like this. <code>lock</code> starts as false.</p>
+<pre><code>while (test_and_set(&amp;lock))
+    ;                        /* wait while it was closed */
+/* critical section */
+lock = false;                /* open the lock */</code></pre>
+<p>If the old value was false, the lock was open and is now yours. If it was true, someone else has it, and setting it to true again changes nothing.</p>
+<check><q>test_and_set(&amp;lock) returns true. What does this tell you?</q><a>The lock was already closed by another process, so you must keep waiting.</a></check>
+</topic>
+
+<topic title="Hardware support: compare_and_swap">
+<p class="lead">The second instruction, <code>compare_and_swap()</code> or CAS, says: "If the value is what I expect, change it. In every case, tell me the old value."</p>
+<pre><code>int compare_and_swap(int *value, int expected, int new_value) {
+    int temp = *value;
+    if (*value == expected)
+        *value = new_value;
+    return temp;
+}
+
+while (compare_and_swap(&amp;lock, 0, 1) != 0)
+    ;                        /* wait */
+/* critical section */
+lock = 0;</code></pre>
+<table><thead><tr><th></th><th>test_and_set</th><th>compare_and_swap</th></tr></thead><tbody>
+<tr><th>Changes the value</th><td>Always, to true</td><td>Only if it equals the expected value</td></tr>
+<tr><th>Works on</th><td>One boolean</td><td>An integer: value, expected, new value</td></tr>
+<tr><th>Returns</th><td>The old value</td><td>The old value</td></tr></tbody></table>
+<p>In this simple form, both give mutual exclusion but <b>not bounded waiting</b>. An unlucky process may never get the lock. A longer version with an array <code>waiting[n]</code> fixes this.</p>
+</topic>
+
+<topic title="Mutex locks">
+<p class="lead">Programmers do not want to use hardware instructions directly. The OS gives a simpler tool: a <b>mutex lock</b> (from "mutual exclusion"). It works like the key of a single room.</p>
+<p>You call <code>acquire()</code> before the critical section and <code>release()</code> after it. Both must be atomic, and they are built from the hardware instructions above.</p>
+<p>A mutex that makes the process loop while it waits is called a <b>spinlock</b>. Spinning wastes CPU time, but it avoids a context switch. So it is a good choice on multiprocessors when the lock is held for a very short time.</p>
+</topic>
+
+<topic title="Semaphores">
+<p class="lead">A parking area has 3 places and a board that shows how many are free. A car enters only if the number is above zero. A <b>semaphore</b> is such a board.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 226" role="img" aria-label="A parking area with three places, two free, one taken. wait makes the number smaller, signal makes it bigger">
+<use href="#car" x="22" y="78" width="76" height="76"/><text x="60" y="174" text-anchor="middle" class="b">P2 arrives</text>
+<path class="line" d="M106 116L206 116M198.2 108.2L206 116L198.2 123.8"/>
+<text x="156" y="80" text-anchor="middle" class="b">wait(S)</text>
+<text x="156" y="100" text-anchor="middle" class="sm">S = S - 1</text>
+<rect class="fill" x="215" y="24" width="290" height="170" rx="10"/>
+<rect class="box" x="235" y="78" width="78" height="74" rx="0"/>
+<rect class="box" x="321" y="78" width="78" height="74" rx="0"/>
+<rect class="box" x="407" y="78" width="78" height="74" rx="0"/>
+<use href="#car" x="414" y="82" width="64" height="64"/>
+<text x="274" y="121" text-anchor="middle" class="sm">free</text>
+<text x="360" y="121" text-anchor="middle" class="sm">free</text>
+<text x="360" y="54" text-anchor="middle" class="b">S = 2 free places</text>
+<path class="line" d="M512 116L612 116M604.2 108.2L612 116L604.2 123.8"/>
+<text x="562" y="80" text-anchor="middle" class="b">signal(S)</text>
+<text x="562" y="100" text-anchor="middle" class="sm">S = S + 1</text>
+<use href="#car" x="626" y="78" width="76" height="76"/><text x="664" y="174" text-anchor="middle" class="b">P0 leaves</text>
+</svg>
+<figcaption>The semaphore S counts free places. If S is 0, wait() makes the next car stop until somebody signals.</figcaption></figure>
+<p>A semaphore S is an integer that you can use only through two atomic operations:</p>
+<pre><code>wait(S) {                    signal(S) {
+    while (S &lt;= 0)               S++;
+        ;  /* wait */        }
+    S--;
+}</code></pre>
+<ul><li>A <b>counting semaphore</b> can have any value from 0 up. Use it for a resource with several copies. Its first value is the number of copies.</li><li>A <b>binary semaphore</b> is only 0 or 1. It works like a mutex lock.</li></ul>
+<p>A semaphore can also fix an <b>order</b>. If S2 of process P2 must run after S1 of P1, start with synch = 0. P1 runs S1 and then signal(synch). P2 runs wait(synch) and then S2.</p>
+<p>To avoid busy waiting, a real system puts the waiting process to sleep in a list that belongs to the semaphore. signal() wakes one of them. In this version S can be negative, and its size then shows how many processes are waiting.</p>
+<box type="exam"><p>A <b>semaphore</b> is an integer variable. After it gets its first value, a process can use it only through two atomic operations, <b>wait()</b> and <b>signal()</b>, also called P and V. It is used for mutual exclusion, for controlling resources with several instances, and for ordering processes.</p></box>
+<check><q>A counting semaphore starts at 7. Then 20 wait() and 15 signal() operations finish. What is its value?</q><a>7 - 20 + 15 = 2.</a></check>
+</topic>
+
+<topic title="The bounded-buffer problem" covers="Synchronization problems">
+<p class="lead">A cook puts plates on a counter with space for n plates. A waiter takes them away. The cook must stop when the counter is full. The waiter must stop when it is empty. This is the <b>producer-consumer</b> problem.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 200" role="img" aria-label="A producer puts items into a buffer of five slots and a consumer takes them out">
+<use href="#gear" x="32" y="50" width="76" height="76"/><text x="70" y="146" text-anchor="middle" class="b">Producer</text><text x="70" y="165" text-anchor="middle" class="sm">wait(empty)</text>
+<path class="line" d="M116 88L176 88M168.2 80.2L176 88L168.2 95.8"/>
+<rect class="c1" x="186" y="58" width="70" height="60" rx="4"/><text x="221" y="93" text-anchor="middle" class="b ong">item</text>
+<rect class="c1" x="256" y="58" width="70" height="60" rx="4"/><text x="291" y="93" text-anchor="middle" class="b ong">item</text>
+<rect class="c1" x="326" y="58" width="70" height="60" rx="4"/><text x="361" y="93" text-anchor="middle" class="b ong">item</text>
+<rect class="box" x="396" y="58" width="70" height="60" rx="0"/>
+<rect class="box" x="466" y="58" width="70" height="60" rx="0"/>
+<path class="line" d="M546 88L606 88M598.2 80.2L606 88L598.2 95.8"/>
+<use href="#person" x="614" y="50" width="76" height="76"/><text x="652" y="146" text-anchor="middle" class="b">Consumer</text><text x="652" y="165" text-anchor="middle" class="sm">wait(full)</text>
+<text x="361" y="40" text-anchor="middle" class="b">Buffer with n = 5 slots</text>
+<text x="361" y="146" text-anchor="middle" class="sm">full = 3 and empty = 2</text>
+<text x="361" y="168" text-anchor="middle" class="sm">mutex: one process at a time touches the buffer</text>
+</svg>
+<figcaption>Three semaphores do three jobs. full counts items, empty counts free slots, and mutex protects the buffer.</figcaption></figure>
+<p>Start with <b>mutex = 1, empty = n, full = 0</b>.</p>
+<pre><code>/* producer */               /* consumer */
+wait(empty);                 wait(full);
+wait(mutex);                 wait(mutex);
+/* add item */               /* remove item */
+signal(mutex);               signal(mutex);
+signal(full);                signal(empty);</code></pre>
+<p>Notice the cross. The producer waits on <b>empty</b> and signals <b>full</b>. The consumer does the opposite.</p>
+<box type="mistake"><p>Do not write wait(mutex) before wait(empty). If the buffer is full, the producer would sleep while it holds mutex. The consumer could then never enter to remove an item, and both would wait forever.</p></box>
+</topic>
+
+<topic title="The readers-writers problem">
+<p class="lead">Many students can read the same notice board together. But when the clerk changes the notice, nobody else should be there.</p>
+<p>So many <b>readers</b> may be inside together, but a <b>writer</b> must be alone. In the first version of the problem, no reader waits just because a writer is waiting. Start with <b>rw_mutex = 1, mutex = 1, read_count = 0</b>.</p>
+<pre><code>/* writer */                 /* reader */
+wait(rw_mutex);              wait(mutex);
+/* write */                  read_count++;
+signal(rw_mutex);            if (read_count == 1)
+                                 wait(rw_mutex);
+                             signal(mutex);
+                             /* read */
+                             wait(mutex);
+                             read_count--;
+                             if (read_count == 0)
+                                 signal(rw_mutex);
+                             signal(mutex);</code></pre>
+<p>The <b>first</b> reader locks the writers out. The <b>last</b> reader lets them in again. <code>mutex</code> protects <code>read_count</code>. The weak point is that writers may starve if readers keep coming. In the second version of the problem, writers go first, and then readers may starve.</p>
+<box type="trick"><p><b>"First one in switches the light on, last one out switches it off."</b> The first reader takes rw_mutex, and the last reader gives it back.</p></box>
+</topic>
+
+<topic title="The dining-philosophers problem">
+<p class="lead">Five philosophers sit at a round table. Between each two plates is one chopstick. To eat, a philosopher needs both of the chopsticks next to the plate.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 310" role="img" aria-label="Five philosophers around a table with one chopstick between each pair of neighbours">
+<circle class="box" cx="360" cy="168" r="88"/><text x="360" y="173" text-anchor="middle" class="b">Food</text>
+<circle class="fill" cx="360" cy="40" r="26"/><text x="360" y="45" text-anchor="middle" class="b">P0</text>
+<circle class="fill" cx="482" cy="128" r="26"/><text x="482" y="133" text-anchor="middle" class="b">P1</text>
+<circle class="fill" cx="435" cy="272" r="26"/><text x="435" y="277" text-anchor="middle" class="b">P2</text>
+<circle class="fill" cx="285" cy="272" r="26"/><text x="285" y="277" text-anchor="middle" class="b">P3</text>
+<circle class="fill" cx="238" cy="128" r="26"/><text x="238" y="133" text-anchor="middle" class="b">P4</text>
+<path class="line" d="M393 123L415 92"/>
+<path class="line" d="M413 185L449 197"/>
+<path class="line" d="M360 224L360 262"/>
+<path class="line" d="M307 185L271 197"/>
+<path class="line" d="M327 123L305 92"/>
+<text x="432" y="88" class="sm">chopstick 1</text>
+<text x="464" y="204" class="sm">chopstick 2</text>
+<text x="360" y="282" text-anchor="middle" class="sm">chopstick 3</text>
+<text x="256" y="204" text-anchor="end" class="sm">chopstick 4</text>
+<text x="288" y="88" text-anchor="end" class="sm">chopstick 0</text>
+<text x="20" y="40" class="b">Danger</text>
+<text x="20" y="62" class="sm">everyone picks up one</text>
+<text x="20" y="80" class="sm">at the same moment</text>
+</svg>
+<figcaption>There are only five chopsticks for five people. If everyone holds one and waits for the second, nobody ever eats.</figcaption></figure>
+<p>With one semaphore per chopstick (all start at 1), philosopher i does this:</p>
+<pre><code>wait(chopstick[i]);
+wait(chopstick[(i + 1) % 5]);
+/* eat */
+signal(chopstick[i]);
+signal(chopstick[(i + 1) % 5]);
+/* think */</code></pre>
+<p>Two neighbours never eat together, so this is safe. But if all five take the first chopstick at the same time, there is a <b>deadlock</b>. Any one of these changes prevents it:</p>
+<ul><li>Allow at most four philosophers at the table.</li><li>Let a philosopher pick up the chopsticks only if both are free.</li><li>Odd philosophers take the left one first, and even ones take the right one first.</li></ul>
+<box type="example"><p>Ali and Sara both need the one calculator and the one graph book. Ali takes the calculator. Sara takes the graph book. Now each waits for the other, and nobody finishes. Dining philosophers is the same story with five people.</p></box>
+<check><q>How many philosophers can eat at the same time, at most, with five chopsticks?</q><a>Two. Each needs two chopsticks, so two use four, and one is left over.</a></check>
+</topic>
+
+<recap><li>Atomic means it happens as one step that cannot be interrupted.</li><li>test_and_set always sets true. compare_and_swap changes the value only if it is as expected. Both return the old value.</li><li>A mutex has acquire() and release(). A spinlock is a mutex with busy waiting.</li><li>wait() decreases a semaphore and may block. signal() increases it.</li><li>Bounded buffer: mutex = 1, empty = n, full = 0.</li><li>Readers-writers: the first reader locks writers out, the last lets them in.</li><li>Dining philosophers: all taking one chopstick together causes a deadlock.</li></recap>
+
+<mcq><q>An operation that completes as one step and cannot be interrupted is called</q><a>atomic</a><a>preemptive</a><a>concurrent</a><a>blocking</a><why>Atomic instructions such as test_and_set are the base of all locks.</why></mcq>
+<mcq><q>What does test_and_set() return?</q><a>The old value of the lock</a><a>The new value of the lock</a><a>The ID of the lock owner</a><a>The number of waiting processes</a><why>It stores the old value, sets the lock to true, and returns the old value.</why></mcq>
+<mcq><q>In the bounded-buffer solution with n slots, the initial value of the semaphore empty is</q><a>n</a><a>0</a><a>1</a><a>n - 1</a><why>At the start all n slots are free. full starts at 0 and mutex at 1.</why></mcq>
+<mcq><q>When is a spinlock a good choice?</q><a>When the lock is held for a very short time on a multiprocessor</a><a>When the lock is held for a long disk operation</a><a>When there is only one CPU and many processes</a><a>When the process must sleep while it waits</a><why>Spinning for a short time costs less than two context switches.</why></mcq>
+<mcq><q>In the readers-writers solution, which reader executes wait(rw_mutex)?</q><a>Only the first reader</a><a>Every reader</a><a>Only the last reader</a><a>No reader</a><why>The first reader locks the writers out for the whole group. The last one signals.</why></mcq>
+<mcq><q>A semaphore starts at 1. Processes A, B and C each call wait() once, and nobody has called signal(). How many processes have passed?</q><a>1</a><a>0</a><a>2</a><a>3</a><why>The first wait() makes the value 0. The other two must wait.</why></mcq>
+
+<short marks="3"><q>What is a semaphore? Name its two types.</q><p>A semaphore is an integer variable that is accessed only through two atomic operations, wait() and signal(). A counting semaphore can take any non-negative value and controls a resource with several instances. A binary semaphore takes only 0 or 1 and gives mutual exclusion.</p></short>
+<short marks="3"><q>Differentiate between a mutex lock and a counting semaphore.</q><p>A mutex has two states, locked and unlocked, and lets one process into the critical section with acquire() and release(). A counting semaphore has an integer value and lets as many processes pass as its value allows, with wait() and signal().</p></short>
+<short marks="4"><q>Write the definition of test_and_set() and use it to protect a critical section.</q><pre><code>boolean test_and_set(boolean *target) {
+    boolean rv = *target;
+    *target = true;
+    return rv;
+}
+/* lock starts as false */
+while (test_and_set(&amp;lock)) ;
+/* critical section */
+lock = false;</code></pre><p>The instruction is atomic. The process that receives false enters. All others receive true and wait until lock becomes false.</p></short>
+<short marks="3"><q>How can deadlock happen in the dining-philosophers problem? Give two ways to prevent it.</q><p>If all five philosophers pick up their left chopstick at the same time, each waits forever for the right one. Prevention: allow at most four philosophers at the table, or let a philosopher pick up the chopsticks only when both are free.</p></short>
+<short marks="2"><q>What is a spinlock, and what is its advantage?</q><p>A spinlock is a lock in which the waiting process keeps testing the lock in a loop. Its advantage is that no context switch is needed, so it is useful when the wait is very short.</p></short>
+
+<long marks="10"><q>Explain the bounded-buffer problem and solve it with semaphores. What happens if the order of the two wait() operations is changed?</q><plan><li>Describe the producer, the consumer and the buffer.</li><li>List the three semaphores with first values and purpose.</li><li>Write both codes side by side.</li><li>Trace one step to show that it works.</li><li>Explain the wrong order.</li></plan>
+<p>A producer creates items and puts them into a buffer with n slots. A consumer removes them. Three things must be guaranteed: the producer waits when the buffer is full, the consumer waits when it is empty, and only one of them changes the buffer at a time.</p>
+<table><thead><tr><th>Semaphore</th><th>First value</th><th>Purpose</th></tr></thead><tbody><tr><th>mutex</th><td>1</td><td>Mutual exclusion on the buffer</td></tr><tr><th>empty</th><td>n</td><td>Number of free slots</td></tr><tr><th>full</th><td>0</td><td>Number of items</td></tr></tbody></table>
+<pre><code>/* producer */               /* consumer */
+do {                         do {
+  /* make an item */           wait(full);
+  wait(empty);                 wait(mutex);
+  wait(mutex);                 /* remove item */
+  /* add item */               signal(mutex);
+  signal(mutex);               signal(empty);
+  signal(full);                /* use the item */
+} while (true);              } while (true);</code></pre>
+<p>At the start full is 0, so the consumer must wait. The producer passes wait(empty), adds an item and signals full, so the consumer can go on. When n items are in the buffer, empty is 0 and the producer waits until the consumer signals empty.</p>
+<p>If the producer calls wait(mutex) before wait(empty) while the buffer is full, it holds mutex and waits for a free slot. The consumer cannot get mutex to remove an item. Both wait forever, which is a deadlock. So the counting semaphore must come first.</p></long>
+
+<card><q>Atomic operation</q><a>An operation that completes as one step without interruption.</a></card>
+<card><q>test_and_set()</q><a>Returns the old value and sets the lock to true, atomically.</a></card>
+<card><q>compare_and_swap()</q><a>Changes a value only if it equals the expected one. Returns the old value.</a></card>
+<card><q>Mutex lock</q><a>A lock used with acquire() and release() for mutual exclusion.</a></card>
+<card><q>Spinlock</q><a>A lock where the waiting process loops (busy waiting).</a></card>
+<card><q>wait(S)</q><a>Waits while S is 0 or less, then decreases S. Also called P.</a></card>
+<card><q>signal(S)</q><a>Increases S. Also called V.</a></card>
+<card><q>Bounded buffer: first values</q><a>mutex = 1, empty = n, full = 0.</a></card>
+<card><q>Weakness of the first readers-writers solution</q><a>Writers may starve.</a></card>
+<card><q>Dining philosophers</q><a>Five processes that each need two shared resources. Risk of deadlock.</a></card>

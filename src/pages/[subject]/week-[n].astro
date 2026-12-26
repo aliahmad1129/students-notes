@@ -1,0 +1,54 @@
+---
+import Subject from '../../layouts/Subject.astro';
+import Icon from '../../components/Icon.astro';
+import Lab from '../../components/Lab.astro';
+import { subjects, getWeeks, plain, url } from '../../lib/notes.js';
+import { labs } from '../../lib/labs.js';
+export function getStaticPaths() {
+  return subjects.flatMap((s) => { const ws = getWeeks(s); return ws.map((w, i) => ({ params: { subject: s.slug, n: String(w.n) }, props: { s, w, prev: ws[i - 1], next: ws[i + 1] } })); });
+}
+const { s, w, prev, next } = Astro.props, L = 'ABCD';
+const mine = labs.filter((l) => l.s === s.key && l.w === w.n);
+const topics = w.topics.map((t) => {
+  const lab = mine.find((l) => l.at.test(plain(t.title))), cut = t.html.lastIndexOf('<details class="check">');
+  return lab ? { ...t, lab, a: cut > 0 ? t.html.slice(0, cut) : t.html, b: cut > 0 ? t.html.slice(cut) : '' } : { ...t, a: t.html };
+});
+if (topics.filter((t) => t.lab).length !== mine.length) throw new Error(`Lab without a topic in ${s.key} week ${w.n}`);
+const written = [['Short questions', w.short], ['Long questions', w.long]];
+---
+<Subject subject={s} title={`${plain(w.title)} (week ${w.n})`} description={plain(w.big).slice(0, 155)} page={`week-${w.n}`}>
+  <article class="week" data-week={w.n} data-title={plain(w.title)}>
+    <header class="wh">
+      <p class="wk"><a href={url(`${s.slug}/`)}>{s.name}</a><span>Week {w.n}</span></p>
+      <h1 set:html={w.title} /><p class="big" set:html={w.big} />
+    </header>
+    <nav class="steps" aria-label="Steps this week"><i class="thumb" aria-hidden="true"></i><a href="#learn"><b>1</b>Learn</a><a href="#recap"><b>2</b>Recap</a><a href="#practise"><b>3</b>Practise</a><i class="read" aria-hidden="true"></i></nav>
+    <div class="pane on" id="learn">
+      <div class="col">
+        <div class="intro-box"><div><h2>What you already know</h2><p set:html={w.before} /></div><div><h2>After this week you can</h2><ul set:html={w.goals} /></div></div>
+        {topics.map((t) => <section class="topic" id={t.id}><h2 set:html={t.title} /><Fragment set:html={t.a} />{t.lab && <Lab lab={t.lab} />}{t.b && <Fragment set:html={t.b} />}</section>)}
+        <p class="nx"><a class="btn" href="#recap">Next: recap</a></p>
+      </div>
+      <nav class="toc" aria-label="Topics on this page"><p>On this page</p><ol>{w.topics.map((t) => <li><a href={`#${t.id}`} set:html={t.title} /></li>)}</ol></nav>
+    </div>
+    <section class="pane recap" id="recap">
+      <h2>The week in short</h2>
+      <p class="hint">Say each point from memory first. Then uncover it to check.</p>
+      <p><button class="btn alt" type="button" data-cover aria-pressed="false">Cover the points</button></p>
+      <ul>{w.recap.map((r, i) => <li><span class="ri">{i + 1}</span><span class="rt" set:html={r} /></li>)}</ul>
+      <p class="nx"><a class="btn" href="#practise">Next: practise</a><a class="btn alt" href={url(`${s.slug}/flashcards/?week=${w.n}`)}>Flashcards for this week</a></p>
+    </section>
+    <section class="pane practice" id="practise">
+      <h2>Practise</h2><p class="hint">Answer first, then check. Trying to remember is what makes it stick.</p>
+      <h3>Multiple choice</h3>
+      {w.mcq.map((q, i) => <fieldset class="mcq" data-k={q.k}><legend><span class="qn">{i + 1}</span><span set:html={q.q} /></legend><div class="opts">{q.o.map((o, j) => <label><input type="radio" name={`m${i}`} value={j} /><span class="ol">{L[j]}</span><span class="ot" set:html={o} /></label>)}</div><div class="fb" aria-live="polite"><p hidden><b></b> <Fragment set:html={q.why} /></p></div></fieldset>)}
+      {written.map(([h, qs]) => <><h3>{h}</h3>{qs.map((q, i) => <details class="wq"><summary><span class="qn">{i + 1}</span><span class="qt" set:html={q.q} /><span class="mk">{q.marks} marks</span><Icon name="down" /></summary><div class="wq-b">{q.plan && <><p class="pl"><b>Plan your answer</b></p><ol class="plan" set:html={q.plan} /><p class="pl"><b>Model answer</b></p></>}<div class="ans" set:html={q.a} /></div></details>)}</>)}
+      <div class="fin"><div><h3>Finished week {w.n}?</h3><p>Mark it, and it comes back for review tomorrow.</p></div><button class="btn" type="button" data-finish={w.n}>Mark as finished</button></div>
+    </section>
+    <nav class="pn" aria-label="Previous and next week">
+      {prev ? <a href={url(`${s.slug}/week-${prev.n}/`)} rel="prev"><Icon name="left" /><span><small>Week {prev.n}</small><b set:html={prev.title} /></span></a> : <span></span>}
+      {next && <a href={url(`${s.slug}/week-${next.n}/`)} rel="next"><span><small>Week {next.n}</small><b set:html={next.title} /></span><Icon name="right" /></a>}
+    </nav>
+  </article>
+  <dialog class="zoom" aria-label="Larger picture"><button class="ib" type="button" data-close aria-label="Close"><Icon name="close" /></button><div></div></dialog>
+</Subject>

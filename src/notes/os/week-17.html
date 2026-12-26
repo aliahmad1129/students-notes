@@ -1,0 +1,153 @@
+<title>Virtual machines and OS security</title>
+<bigidea>A virtual machine lets one computer act as many, each in its own closed box. Security is the work of keeping attackers out of all of them.</bigidea>
+<before>In week 1 the OS gave each program the feeling of having its own computer. A virtual machine does this for a whole OS. In week 16 protection worked inside the system. Now we add the attackers outside.</before>
+<goals><li>explain what a virtual machine and a hypervisor are</li><li>compare type 1 and type 2 hypervisors</li><li>describe the main program and network threats</li><li>match each threat with a defence</li></goals>
+
+<topic title="What a virtual machine is" covers="Virtual machines">
+<p class="lead">One building can be divided into several flats. Each family has its own door and kitchen and feels that it lives alone. A <b>virtual machine</b> is such a flat inside a computer.</p>
+<p>A <b>virtual machine (VM)</b> is a copy of a complete computer made by software, with a virtual CPU, memory, disk and network card. You can install an OS in it. That OS is called the <b>guest</b>. The real computer is the <b>host</b>.</p>
+<p>The software that creates and runs the VMs is the <b>virtual machine manager (VMM)</b>, also called the <b>hypervisor</b>. It shares the real hardware and keeps the guests apart.</p>
+<p>Why do people use virtual machines?</p>
+<ul><li><b>Isolation:</b> a virus or a crash in one guest does not reach the others.</li><li><b>Better use of hardware:</b> many small servers run on one large computer. This is called <b>consolidation</b>.</li><li><b>Testing:</b> you can try Linux inside Windows. You can save a <b>snapshot</b> and go back to it.</li><li><b>Live migration:</b> a running guest can move to another host almost without a break. Cloud computing depends on this.</li></ul>
+<box type="exam"><p>A <b>virtual machine</b> is an isolated software copy of a physical computer on which a guest OS can run. The <b>virtual machine manager (hypervisor)</b> creates and runs the virtual machines. It shares the real hardware among them and gives each guest an interface that looks like the hardware.</p></box>
+</topic>
+
+<topic title="Type 1 and type 2 hypervisors">
+<p class="lead">Where does the hypervisor sit? It can sit directly on the hardware, or on top of a normal OS as one more application.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 330" role="img" aria-label="Type 1 has hardware, hypervisor and guests. Type 2 has hardware, host OS, hypervisor and guests">
+<text x="170" y="24" text-anchor="middle" class="b">Type 1 (bare metal)</text>
+<rect class="c0" x="30" y="44" width="86" height="44" rx="4"/><text x="73" y="71" text-anchor="middle" class="b ong">Apps</text>
+<rect class="c0" x="127" y="44" width="86" height="44" rx="4"/><text x="170" y="71" text-anchor="middle" class="b ong">Apps</text>
+<rect class="c0" x="224" y="44" width="86" height="44" rx="4"/><text x="267" y="71" text-anchor="middle" class="b ong">Apps</text>
+<rect class="c1" x="30" y="94" width="86" height="52" rx="4"/><text x="73" y="115" text-anchor="middle" class="b ong">Guest</text><text x="73" y="135" text-anchor="middle" class="sm ong">Linux</text>
+<rect class="c1" x="127" y="94" width="86" height="52" rx="4"/><text x="170" y="115" text-anchor="middle" class="b ong">Guest</text><text x="170" y="135" text-anchor="middle" class="sm ong">Windows</text>
+<rect class="c1" x="224" y="94" width="86" height="52" rx="4"/><text x="267" y="115" text-anchor="middle" class="b ong">Guest</text><text x="267" y="135" text-anchor="middle" class="sm ong">Linux</text>
+<rect class="solid" x="30" y="156" width="280" height="52" rx="10"/><text x="170" y="187" text-anchor="middle" class="b onsolid">Hypervisor</text>
+<rect class="box" x="30" y="218" width="280" height="48" rx="10"/><text x="170" y="247" text-anchor="middle" class="b">Hardware</text>
+<text x="170" y="292" text-anchor="middle" class="sm">KVM, VMware ESXi, Hyper-V, Xen</text>
+<path class="dash" d="M360 14L360 316"/>
+<text x="550" y="24" text-anchor="middle" class="b">Type 2 (hosted)</text>
+<rect class="c0" x="410" y="44" width="86" height="44" rx="4"/><text x="453" y="71" text-anchor="middle" class="b ong">Apps</text>
+<rect class="c0" x="507" y="44" width="86" height="44" rx="4"/><text x="550" y="71" text-anchor="middle" class="b ong">Apps</text>
+<rect class="c3" x="604" y="44" width="86" height="152" rx="4"/><text x="647" y="105" text-anchor="middle" class="b ong">Other</text><text x="647" y="125" text-anchor="middle" class="sm ong">normal</text><text x="647" y="145" text-anchor="middle" class="sm ong">programs</text>
+<rect class="c1" x="410" y="94" width="86" height="52" rx="4"/><text x="453" y="115" text-anchor="middle" class="b ong">Guest</text><text x="453" y="135" text-anchor="middle" class="sm ong">Linux</text>
+<rect class="c1" x="507" y="94" width="86" height="52" rx="4"/><text x="550" y="115" text-anchor="middle" class="b ong">Guest</text><text x="550" y="135" text-anchor="middle" class="sm ong">Windows</text>
+<rect class="solid" x="410" y="156" width="183" height="40" rx="10"/><text x="501.5" y="181" text-anchor="middle" class="b onsolid">Hypervisor</text>
+
+<rect class="fill" x="410" y="206" width="280" height="40" rx="10"/><text x="550" y="231" text-anchor="middle" class="b">Host OS</text>
+<rect class="box" x="410" y="256" width="280" height="40" rx="10"/><text x="550" y="281" text-anchor="middle" class="b">Hardware</text>
+<text x="550" y="320" text-anchor="middle" class="sm">VirtualBox, VMware Workstation</text>
+</svg>
+<figcaption>Count the layers. Type 2 has one more, the host OS, between the hypervisor and the hardware.</figcaption></figure>
+<table><thead><tr><th></th><th>Type 1</th><th>Type 2</th></tr></thead><tbody>
+<tr><th>Runs on</th><td>Directly on the hardware</td><td>On a host OS, like an application</td></tr>
+<tr><th>Speed</th><td>High</td><td>Lower, because of the extra layer</td></tr>
+<tr><th>Used in</th><td>Data centres and clouds</td><td>Personal computers, learning, testing</td></tr></tbody></table>
+<box type="trick"><p>Type <b>1</b>: the hypervisor is <b>number 1</b> on the hardware. Type <b>2</b>: it is only <b>number 2</b>, because the host OS comes first.</p></box>
+<box type="note"><p>Silberschatz also names <b>type 0</b>, which is built into the firmware of the machine. He counts general-purpose systems with VMM functions, such as Linux with KVM, as type 1.</p></box>
+<check><q>You install VirtualBox on Windows and run Ubuntu in it. Name the host OS, the guest OS and the type of hypervisor.</q><a>Host: Windows. Guest: Ubuntu. VirtualBox is a type 2 hypervisor.</a></check>
+</topic>
+
+<topic title="How a hypervisor works">
+<p class="lead">A guest OS thinks that it is in kernel mode. But if it really were, it could take over the machine. So the guest kernel runs in user mode, and the hypervisor watches.</p>
+<figure><ol class="flow"><li><b>Guest kernel</b><span>tries a privileged instruction</span></li><li><b>Trap</b><span>the CPU stops it and calls the hypervisor</span></li><li><b>Emulate</b><span>the hypervisor does the action for this guest only</span></li><li><b>Return</b><span>the guest continues and notices nothing</span></li></ol><figcaption>Trap-and-emulate, the basic method of virtualization.</figcaption></figure>
+<p>Modern CPUs have extra support for this (Intel VT-x, AMD-V), which makes it much faster. In <b>paravirtualization</b>, the guest OS is changed a little so that it knows about the hypervisor and works together with it.</p>
+<p>A <b>container</b> is lighter than a VM. It has no guest OS of its own. All containers share the kernel of the host, so they start very quickly, but they are less separated than VMs.</p>
+</topic>
+
+<topic title="Security: what can go wrong" covers="Operating system security">
+<p class="lead">Protection is the lock on each room inside the house. Security also asks who is climbing over the outer wall.</p>
+<p>A system is <b>secure</b> if its resources are used only as intended, in all situations. A <b>threat</b> is a possible danger. An <b>attack</b> is an attempt to break security. There are five kinds of violation:</p>
+<table><thead><tr><th>Breach of</th><th>What happens</th><th>Example</th></tr></thead><tbody>
+<tr><th>Confidentiality</th><td>Data is read without permission</td><td>Stolen card numbers</td></tr>
+<tr><th>Integrity</th><td>Data is changed without permission</td><td>Changed exam marks</td></tr>
+<tr><th>Availability</th><td>Data is destroyed or cannot be reached</td><td>A deleted website</td></tr>
+<tr><th>Theft of service</th><td>Resources are used without permission</td><td>Mining coins on your computer</td></tr>
+<tr><th>Denial of service</th><td>Real users cannot use the system</td><td>A site flooded with requests</td></tr></tbody></table>
+<p>Attackers use some common methods:</p>
+<ul><li><b>Masquerading:</b> pretending to be someone else.</li><li><b>Replay attack:</b> sending a captured valid message again.</li><li><b>Man-in-the-middle:</b> sitting secretly between two sides. <b>Session hijacking</b> takes over a connection that is already open.</li></ul>
+<figure>
+<svg class="dia" viewBox="0 0 720 200" role="img" aria-label="The attacker sits between the user and the bank, reads the message and changes the amount">
+<use href="#laptop" x="40" y="30" width="80" height="80"/><text x="80" y="130" text-anchor="middle" class="b">You</text>
+<use href="#server" x="600" y="30" width="80" height="80"/><text x="640" y="130" text-anchor="middle" class="b">Bank server</text>
+<use href="#person" x="324" y="88" width="72" height="72"/><text x="360" y="180" text-anchor="middle" class="b">Attacker</text>
+<path class="line" d="M134 66L304 110M298.4 100.5L304 110L294.5 115.6"/>
+<text x="212" y="144" text-anchor="middle" class="sm">"send Rs 500 to Ali"</text>
+<path class="line bad" d="M416 110L586 66M576.5 60.4L586 66L580.4 75.5"/>
+<text x="508" y="144" text-anchor="middle" class="sm">"send Rs 5000 to me"</text>
+<path class="dash" d="M134 50L586 50"/>
+<text x="360" y="40" text-anchor="middle" class="sm">the connection you think you have</text>
+</svg>
+<figcaption>Man-in-the-middle. Both sides believe that they speak to each other directly. Encryption and certificates stop this.</figcaption></figure>
+<check><q>A thief copies a file of customer names but changes nothing. Which kind of breach is this?</q><a>A breach of confidentiality. The data was read without permission, but it is still correct and available.</a></check>
+</topic>
+
+<topic title="Program, system and network threats">
+<p class="lead">Some dangers hide inside a program that you run yourself. Others come through the network.</p>
+<table><thead><tr><th>Threat</th><th>What it is</th></tr></thead><tbody>
+<tr><th>Trojan horse</th><td>A program that looks useful but does something harmful, such as a free game that steals passwords</td></tr>
+<tr><th>Trap door</th><td>A secret entry that the programmer left in the software</td></tr>
+<tr><th>Logic bomb</th><td>Harmful code that waits for a certain date or event</td></tr>
+<tr><th>Buffer overflow</th><td>Input longer than its buffer overwrites the stack, so the attacker's code runs</td></tr>
+<tr><th>Virus</th><td>Code that joins itself to another program and copies itself when that program runs</td></tr>
+<tr><th>Worm</th><td>A complete program that spreads by itself through the network</td></tr>
+<tr><th>Port scanning</th><td>Testing the ports of a computer to find a weak service. Usually done before an attack</td></tr>
+<tr><th>Denial of service</th><td>Flooding a system. From many computers at once it is called <b>DDoS</b></td></tr></tbody></table>
+<box type="mistake"><p>A <b>virus</b> needs a host program and usually a person who runs it. A <b>worm</b> needs neither. It spreads alone. This difference is asked very often.</p></box>
+<check><q>A calculator app works well, but it also secretly sends your contacts to a stranger. Is it a virus or a Trojan horse?</q><a>A Trojan horse. It looks useful and does harm, but it does not copy itself into other programs.</a></check>
+</topic>
+
+<topic title="Defences">
+<p class="lead">No single defence is enough. A bank has a guard, a door, a camera and a safe. A computer system also uses several layers. This is called <b>defence in depth</b>.</p>
+<p>Security must hold at <b>four levels</b>: <b>physical</b> (locked rooms), <b>human</b> (users who are not tricked, for example by <b>phishing</b>), <b>operating system</b> and <b>network</b>. If one level fails, the others may be useless.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 214" role="img" aria-label="A request from the internet passes a firewall, then a login, then permissions, and reaches encrypted data">
+<use href="#globe" x="20" y="40" width="72" height="72"/><text x="56" y="132" text-anchor="middle" class="b">Internet</text>
+<path class="line" d="M98 76L142 76M134.2 68.2L142 76L134.2 83.8"/>
+<use href="#shield" x="152" y="40" width="72" height="72"/><text x="188" y="132" text-anchor="middle" class="b">Firewall</text><text x="188" y="151" text-anchor="middle" class="sm">filters traffic</text>
+<path class="line" d="M234 76L278 76M270.2 68.2L278 76L270.2 83.8"/>
+<use href="#key" x="292" y="40" width="72" height="72"/><text x="328" y="132" text-anchor="middle" class="b">Login</text><text x="328" y="151" text-anchor="middle" class="sm">who are you?</text>
+<path class="line" d="M374 76L424 76M416.2 68.2L424 76L416.2 83.8"/>
+<use href="#lock" x="438" y="40" width="72" height="72"/><text x="474" y="132" text-anchor="middle" class="b">Permissions</text><text x="474" y="151" text-anchor="middle" class="sm">what may you do?</text>
+<path class="line" d="M520 76L574 76M566.2 68.2L574 76L566.2 83.8"/>
+<use href="#database" x="590" y="40" width="72" height="72"/><text x="626" y="132" text-anchor="middle" class="b">Encrypted data</text><text x="626" y="151" text-anchor="middle" class="sm">useless if stolen</text>
+<text x="360" y="192" text-anchor="middle">Antivirus, updates and logs watch all the layers</text>
+</svg>
+<figcaption>Four walls between the attacker and the data. If one fails, the next one still stands.</figcaption></figure>
+<ul><li><b>Authentication:</b> proves who you are by something you <b>know</b> (password), <b>have</b> (phone, card) or <b>are</b> (fingerprint). Using two of these is <b>two-factor authentication</b>. Passwords are stored only as a <b>hash</b> with a random <b>salt</b>, never as plain text.</li><li><b>Encryption:</b> changes data so that only someone with the key can read it. <b>Symmetric</b> encryption uses one shared key. <b>Asymmetric</b> encryption uses a public and a private key.</li><li><b>Firewall:</b> allows or blocks network traffic by rules.</li><li><b>Intrusion detection system (IDS):</b> looks for known attack patterns (<b>signature-based</b>) or unusual behaviour (<b>anomaly-based</b>).</li><li><b>Antivirus, updates, logs and backups:</b> find known viruses, close holes, show what happened and bring data back.</li></ul>
+<box type="example"><p>When you log in to a payment app, you type a PIN and also enter a code sent to your phone. The PIN is something you know, and the phone is something you have. A thief who knows only the PIN cannot enter. That is why you never share the code.</p></box>
+</topic>
+
+<recap><li>A VM is a software copy of a computer. The hypervisor (VMM) creates and runs it.</li><li>Type 1 runs directly on the hardware. Type 2 runs on a host OS.</li><li>Trap-and-emulate: the hypervisor catches privileged instructions of the guest.</li><li>Violations: confidentiality, integrity, availability, theft of service, denial of service.</li><li>A virus needs a host program. A worm spreads alone. A Trojan horse pretends to be useful.</li><li>Four levels of security: physical, human, operating system, network.</li><li>Defences: authentication, encryption, firewall, intrusion detection, antivirus, updates.</li></recap>
+
+<mcq><q>A hypervisor that runs directly on the hardware is called</q><a>type 1</a><a>type 2</a><a>a host OS</a><a>a guest OS</a><why>Type 1 is also called bare metal. Type 2 runs on top of a host OS.</why></mcq>
+<mcq><q>The operating system that runs inside a virtual machine is called the</q><a>guest OS</a><a>host OS</a><a>hypervisor</a><a>bootstrap OS</a><why>The host is the real computer (and its OS). The guest runs in the VM.</why></mcq>
+<mcq><q>Which program spreads through a network by itself, without a host program?</q><a>Worm</a><a>Virus</a><a>Trojan horse</a><a>Logic bomb</a><why>A virus joins itself to another program. A worm is complete and copies itself.</why></mcq>
+<mcq><q>Someone changes a salary in a database without permission. This is a breach of</q><a>integrity</a><a>confidentiality</a><a>availability</a><a>authentication</a><why>The data was modified. If it had only been read, it would be a breach of confidentiality.</why></mcq>
+<mcq><q>Which of these is an example of two-factor authentication?</q><a>A password and a code sent to your phone</a><a>A password and a second password</a><a>A fingerprint and a face scan</a><a>A long password with symbols</a><why>The two factors must be of different kinds. Here one is known and the other is something you have.</why></mcq>
+<mcq><q>What happens in trap-and-emulate when a guest kernel runs a privileged instruction?</q><a>The hypervisor receives a trap and performs the action</a><a>The instruction runs directly on the hardware</a><a>The guest OS is always shut down</a><a>The host switches to another CPU</a><why>The guest kernel runs in user mode, so the instruction causes a trap to the hypervisor.</why></mcq>
+
+<short marks="4"><q>Differentiate between type 1 and type 2 hypervisors with examples.</q><p>A type 1 hypervisor runs directly on the hardware. It is fast and used in data centres. Examples are VMware ESXi and Xen. A type 2 hypervisor runs as an application on a host OS. It is slower because of the extra layer, and it is used on personal computers. Examples are VirtualBox and VMware Workstation.</p></short>
+<short marks="3"><q>Write three benefits of virtual machines.</q><p>Isolation: a problem in one guest does not affect the others. Consolidation: several servers can run on one physical machine, which uses the hardware better. Testing: different operating systems can be tried safely, and snapshots allow a return to an earlier state.</p></short>
+<short marks="3"><q>Differentiate between a virus, a worm and a Trojan horse.</q><p>A virus is code that joins itself to a program and copies itself when that program runs. A worm is a separate program that spreads by itself through a network. A Trojan horse looks like a useful program but secretly does harm, and it does not copy itself.</p></short>
+<short marks="3"><q>What is the difference between protection and security?</q><p>Protection controls the access of processes and users to the resources inside a system. Security is wider. It defends the system against internal and external attacks and includes protection, user authentication, network defence and the behaviour of people.</p></short>
+<short marks="2"><q>What is a man-in-the-middle attack?</q><p>An attacker secretly sits between two communicating sides. He receives the messages of each side, and he can read or change them before passing them on, while both sides think that they communicate directly.</p></short>
+
+<long marks="10"><q>What is operating system security? Explain the main program and network threats, and the defences against them.</q><plan><li>Define security and list the kinds of violation.</li><li>Explain four program threats.</li><li>Explain three system and network threats.</li><li>Explain at least four defences and say what each one stops.</li><li>Close with the four levels of security.</li></plan>
+<p>A system is secure if its resources are used only as intended, in every situation. Security violations are breaches of confidentiality, integrity and availability, theft of service, and denial of service.</p>
+<p><b>Program threats</b></p><ul><li><b>Trojan horse:</b> a program that looks useful but misuses its access.</li><li><b>Trap door:</b> a secret entry left in the software by its programmer.</li><li><b>Logic bomb:</b> code that starts its harm at a certain time or event.</li><li><b>Virus:</b> code that attaches itself to other programs and copies itself.</li></ul>
+<p><b>System and network threats</b></p><ul><li><b>Worm:</b> a program that copies itself from one computer to another through the network.</li><li><b>Port scanning:</b> searching for open ports and weak services.</li><li><b>Denial of service:</b> flooding a system so that real users cannot use it.</li></ul>
+<p><b>Defences</b></p><ul><li><b>Authentication:</b> passwords, cards and biometrics prove the identity of a user and stop masquerading.</li><li><b>Encryption:</b> protects data on the disk and in the network, so that an attacker in the middle cannot read it.</li><li><b>Firewall:</b> filters traffic between a trusted and an untrusted network.</li><li><b>Intrusion detection and antivirus:</b> find known attack patterns, viruses and unusual behaviour.</li><li><b>Updates and least privilege:</b> close known holes and limit the damage.</li></ul>
+<p>Security is needed at four levels: physical, human, operating system and network. The system is only as strong as its weakest level.</p></long>
+
+<card><q>Virtual machine</q><a>A software copy of a complete computer that can run its own OS.</a></card>
+<card><q>Hypervisor (VMM)</q><a>Software that creates and runs virtual machines.</a></card>
+<card><q>Type 1 hypervisor</q><a>Runs directly on the hardware (bare metal).</a></card>
+<card><q>Type 2 hypervisor</q><a>Runs as an application on a host OS.</a></card>
+<card><q>Trap-and-emulate</q><a>A privileged instruction of a guest traps, and the hypervisor performs it.</a></card>
+<card><q>Trojan horse</q><a>A program that looks useful but secretly does harm.</a></card>
+<card><q>Worm</q><a>A program that spreads by itself through a network.</a></card>
+<card><q>Buffer overflow</q><a>Too much input overwrites memory next to a buffer, so an attacker can run code.</a></card>
+<card><q>Denial of service</q><a>Stopping real users from using a system, for example by flooding it.</a></card>
+<card><q>Firewall</q><a>Filters network traffic by rules.</a></card>

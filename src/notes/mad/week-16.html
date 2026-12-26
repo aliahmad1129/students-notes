@@ -1,0 +1,135 @@
+<title>Mobility, wireless and location</title>
+<bigidea>A phone moves, so its network keeps changing and may vanish. The same movement gives your app something useful: it can know where the user is and act on it, if the user agrees.</bigidea>
+<before>In week 12 you fetched data and showed a point on a map. That worked at a desk with good Wi-Fi. Now the user is on a bus, and the network and the place change every minute.</before>
+<goals><li>explain the main problems of mobility and wireless links</li><li>describe how a good app deals with a weak network</li><li>compare GPS, cell and Wi-Fi location</li><li>use the fused location provider and the right permissions</li><li>explain geofencing</li></goals>
+
+<topic title="Why wireless and moving is hard" covers="Challenges with mobility and wireless communication">
+<p class="lead">Talking to a friend in a quiet room is easy. Now do it across a busy road while you both walk. Words are lost, you repeat yourself, and others can hear you. A wireless link has the same problems.</p>
+<p>Two things come together here. <b>Wireless</b> means the signal goes through the air, which is shared and full of noise. <b>Mobility</b> means the user moves, so the signal changes all the time.</p>
+<figure><svg class="dia" viewBox="0 0 720 266" role="img" aria-label="A moving phone leaves the area of tower A and enters the area of tower B, the connection is handed over in the overlap">
+<ellipse class="thin" cx="235" cy="112" rx="205" ry="100"/><ellipse class="line" cx="485" cy="112" rx="205" ry="100"/>
+<use href="#router" x="100" y="46" width="64" height="64"/><text x="132" y="130" text-anchor="middle" class="b">Tower A</text><text x="132" y="152" text-anchor="middle" class="sm">strong signal</text>
+<use href="#router" x="556" y="46" width="64" height="64"/><text x="588" y="130" text-anchor="middle" class="b">Tower B</text><text x="588" y="152" text-anchor="middle" class="sm">strong signal</text>
+<use href="#phone" x="334" y="50" width="52" height="52"/><text x="360" y="126" text-anchor="middle" class="b">handover</text><text x="360" y="148" text-anchor="middle" class="sm">both weak</text>
+<path class="line" d="M130 232h460m-8-7 8 7-8 7"/><text x="360" y="256" text-anchor="middle" class="sm">you travel by bus</text></svg><figcaption>Each tower covers one area, called a cell. In the overlap the network passes your connection to the next tower, and data may be slow or lost for a moment.</figcaption></figure>
+<table><thead><tr><th>Challenge</th><th>What happens</th><th>What the developer does</th></tr></thead><tbody>
+<tr><th>Low, changing bandwidth</th><td>Speed drops from 5G to 2G in minutes</td><td>Send less, compress, load small pictures first</td></tr>
+<tr><th>High latency</th><td>Each request waits longer</td><td>Join several requests into one</td></tr>
+<tr><th>Disconnection</th><td>Tunnels, lifts, villages with no signal</td><td>Save locally, send later</td></tr>
+<tr><th>Handover</th><td>Short break, the IP address may change</td><td>Retry the request</td></tr>
+<tr><th>Interference and fading</th><td>Walls and other devices weaken the signal</td><td>Set timeouts, check the result</td></tr>
+<tr><th>Security</th><td>Anyone near can receive radio waves</td><td>Use HTTPS for everything</td></tr>
+<tr><th>Energy</th><td>The radio uses much battery, more with a weak signal</td><td>Send in groups, not one by one</td></tr></tbody></table>
+<p>Do not mix up two words. <b>Bandwidth</b> is how much data passes per second. <b>Latency</b> is how long you wait before the answer starts.</p>
+<box type="exam"><p>The main challenges of mobile wireless communication are limited and changing bandwidth, high latency, frequent disconnection and handover between cells. Others are interference and fading, weaker security of the open air, and the limited battery of the device.</p></box>
+</topic>
+
+<topic title="Designing for a weak network">
+<p class="lead">Do not write an app that needs the network. Write one that enjoys it when it is there.</p>
+<p>This idea is called <b>offline first</b>. The app reads from its own database and shows something at once. When the network is available, it updates the database in the background.</p>
+<figure><ol class="flow"><li><b>User writes</b><span>a new note, with no signal</span></li><li><b>Save locally</b><span>in Room, marked as "not sent"</span></li><li><b>Wait</b><span>WorkManager watches for a network</span></li><li><b>Send</b><span>and mark it as "sent"</span></li></ol><figcaption>The user never waits for the network. A chat app shows the same idea with its small clock sign next to a waiting message.</figcaption></figure>
+<p>If a request fails, try again, but not at once. With <b>exponential backoff</b> the wait doubles each time: 1, 2, 4, 8 seconds. This saves battery and gives a busy server time to recover.</p>
+<p>The class <code>ConnectivityManager</code> tells the app about the current network. For example, a large video can wait until the network is <b>unmetered</b>, which usually means Wi-Fi.</p>
+<check><q>An app retries after 1, 2, 4 and 8 seconds. How long after the first failure does the fourth retry start, if each try fails at once?</q><a>1 + 2 + 4 + 8 = 15 seconds.</a></check>
+</topic>
+
+<topic title="How a phone finds its place" covers="Location-aware applications">
+<p class="lead">You are 2 km from the station, 3 km from the airport and 1 km from the stadium. Only one point on the map fits all three. GPS works with the same idea.</p>
+<p>A <b>location-aware application</b> uses the position of the device to give its service. Maps, ride-hailing and weather apps are examples. The phone has three main sources.</p>
+<p><b>GPS.</b> Satellites send the exact time and their position. From the delay of each signal the phone finds its distance to each satellite. It needs at least <b>four</b> satellites: three for the position and one more to correct the clock of the phone.</p>
+<p><b>Cell towers.</b> The phone knows which towers it hears and how strongly. This gives a rough area.</p>
+<p><b>Wi-Fi.</b> The phone sees the names and strengths of nearby Wi-Fi routers and compares them with a large database of known routers.</p>
+<figure><svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Circles of accuracy: GPS small, Wi-Fi medium, cell tower large">
+<circle class="fill" cx="120" cy="120" r="14"/><circle class="fill" cx="360" cy="120" r="48"/><circle class="fill" cx="600" cy="120" r="100"/>
+<circle class="solid" cx="120" cy="120" r="5"/><circle class="solid" cx="360" cy="120" r="5"/><circle class="solid" cx="600" cy="120" r="5"/>
+<text x="120" y="248" text-anchor="middle" class="b">GPS</text><text x="120" y="270" text-anchor="middle" class="sm">about 5 to 10 metres</text><text x="120" y="290" text-anchor="middle" class="sm">open sky</text>
+<text x="360" y="248" text-anchor="middle" class="b">Wi-Fi</text><text x="360" y="270" text-anchor="middle" class="sm">about 20 to 50 metres</text><text x="360" y="290" text-anchor="middle" class="sm">in cities, indoors</text>
+<text x="600" y="248" text-anchor="middle" class="b">Cell tower</text><text x="600" y="270" text-anchor="middle" class="sm">hundreds of metres to</text><text x="600" y="290" text-anchor="middle" class="sm">some kilometres</text></svg><figcaption>You are somewhere inside the circle. A smaller circle means better accuracy. The circles are not drawn to scale.</figcaption></figure>
+<table><thead><tr><th></th><th>GPS</th><th>Wi-Fi</th><th>Cell</th></tr></thead><tbody><tr><th>Accuracy</th><td>High</td><td>Medium</td><td>Low</td></tr><tr><th>Works indoors</th><td>Poorly</td><td>Yes</td><td>Yes</td></tr><tr><th>Battery use</th><td>High</td><td>Low to medium</td><td>Low</td></tr><tr><th>First answer</th><td>Slow, up to a minute or more</td><td>Fast</td><td>Fast</td></tr></tbody></table>
+<box type="trick"><p>Think of three ways to find a friend. <b>GPS</b> is his exact seat number, but only under the open sky. <b>Wi-Fi</b> is "in the library building". <b>Cell</b> is "somewhere on campus". The finer the answer, the more it costs.</p></box>
+<check><q>A weather app needs only the city. Which source should it prefer, and why?</q><a>Cell or Wi-Fi. A rough place is enough, the answer is fast and the battery is saved. GPS would be a waste.</a></check>
+</topic>
+
+<topic title="Getting the location in Android">
+<p class="lead">You could ask GPS, Wi-Fi and cell one by one and decide which answer is best. Android has a helper that does this for you.</p>
+<p>The older books use the class <code>LocationManager</code>. You name a provider yourself, such as <code>GPS_PROVIDER</code> or <code>NETWORK_PROVIDER</code>. The recommended way today is the <b>fused location provider</b> in Google Play services. It mixes all sources and picks the best one for your need.</p>
+<pre><code>FusedLocationProviderClient client = LocationServices
+    .getFusedLocationProviderClient(this);
+
+client.getLastLocation().addOnSuccessListener(this,
+    loc -&gt; {
+      if (loc != null)
+        show(loc.getLatitude(), loc.getLongitude());
+    });</code></pre>
+<p>The last location may be <code>null</code>, for example when location was switched off, so the check is needed. For regular updates, you say how exact and how often:</p>
+<pre><code>LocationRequest req = new LocationRequest.Builder(
+    Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+    10000).build();                       // every 10 s
+client.requestLocationUpdates(req, callback,
+    Looper.getMainLooper());</code></pre>
+<p><code>PRIORITY_HIGH_ACCURACY</code> suits navigation. The balanced one, exact to about a city block, suits most apps. Stop the updates in <code>onPause()</code> with <code>removeLocationUpdates()</code>, or the battery drains for nothing.</p>
+<h3>Permissions</h3>
+<table><thead><tr><th>Permission</th><th>Gives</th></tr></thead><tbody><tr><th><code>ACCESS_COARSE_LOCATION</code></th><td>Approximate area</td></tr><tr><th><code>ACCESS_FINE_LOCATION</code></th><td>Precise position. Ask for coarse together with it</td></tr><tr><th><code>ACCESS_BACKGROUND_LOCATION</code></th><td>Location while the app is not in use, from Android 10</td></tr></tbody></table>
+<p>All of them must be in the manifest and be granted by the user at run time. From Android 12, the user can choose "approximate" even if you ask for the precise position. Ask only when the feature is used, and explain why.</p>
+<box type="mistake"><p>Do not ask for background location at the start "to be safe". Users refuse it, and Google Play checks whether the app really needs it. A map that is on the screen needs only the normal location permission.</p></box>
+</topic>
+
+<topic title="Geofencing">
+<p class="lead">Draw a circle on the map around your university. You want a message each time you enter or leave it, without looking at the map all day.</p>
+<p>A <b>geofence</b> is a virtual circle on the map with a centre (latitude and longitude) and a radius. The system watches it and tells your app about three events:</p>
+<figure><svg class="dia" viewBox="0 0 720 260" role="img" aria-label="A path enters a circle, stays inside and leaves, with the events enter, dwell and exit">
+<circle class="fill" cx="360" cy="126" r="100"/><use href="#building" x="328" y="50" width="64" height="64"/><text x="360" y="134" text-anchor="middle" class="b">Campus</text>
+<path class="line" d="M60 170h600m-8-7 8 7-8 7"/><circle class="solid" cx="270" cy="170" r="7"/><circle class="solid" cx="360" cy="170" r="7"/><circle class="solid" cx="450" cy="170" r="7"/>
+<text x="180" y="150" text-anchor="middle" class="b">ENTER</text><text x="360" y="198" text-anchor="middle" class="b">DWELL</text><text x="540" y="150" text-anchor="middle" class="b">EXIT</text>
+<text x="180" y="200" text-anchor="middle" class="sm">"Mute the phone"</text><text x="540" y="200" text-anchor="middle" class="sm">"Sound on again"</text><text x="360" y="250" text-anchor="middle" class="sm">dwell: stayed inside for a set time</text></svg><figcaption>The three geofence events on one walk. The system does the watching, so the app need not run all the time.</figcaption></figure>
+<pre><code>Geofence campus = new Geofence.Builder()
+    .setRequestId("campus")
+    .setCircularRegion(31.4700, 74.4100, 150)
+    .setExpirationDuration(Geofence.NEVER_EXPIRE)
+    .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER
+        | Geofence.GEOFENCE_TRANSITION_EXIT)
+    .build();</code></pre>
+<p>The numbers are latitude, longitude and a radius of 150 metres. The app adds the fence through a <code>GeofencingClient</code> together with a PendingIntent, which is fired when an event happens. A radius below about 100 metres is not reliable, because Wi-Fi and cell positions are not that exact. Geofencing needs the background location permission.</p>
+<box type="example"><p>A shop app reminds you of your list when you come near the market. A courier app informs the customer when the rider enters a circle around the house. A parent sees when a child has reached school.</p></box>
+<check><q>Why is a geofence better for the battery than asking GPS every 10 seconds and measuring the distance yourself?</q><a>The system watches the fence mostly with cell and Wi-Fi and wakes the app only on an event. Your own loop would keep GPS and CPU busy all the time.</a></check>
+</topic>
+
+<recap><li>Wireless links are slower, less stable and less safe than cables, and they use battery.</li><li>Handover passes a moving phone from one cell to the next.</li><li>Offline first: save locally, send when a network is available, retry with growing waits.</li><li>GPS is exact but slow, costly and poor indoors. Cell is rough but cheap. Wi-Fi is in between.</li><li>GPS needs at least four satellites.</li><li>The fused location provider mixes all sources and picks the best.</li><li>Location permissions: coarse, fine and background.</li><li>A geofence is a circle with enter, dwell and exit events.</li></recap>
+
+<mcq><q>What is a handover?</q><a>Passing a connection from one cell tower to another</a><a>Changing from portrait to landscape</a><a>Sending a file from one app to another</a><a>Giving an app the location permission</a><why>It happens while a user with an active connection moves between cells.</why></mcq>
+<mcq><q>Which location source is the most accurate outdoors?</q><a>GPS</a><a>Wi-Fi</a><a>Cell tower</a><a>IP address</a><why>GPS reaches about 5 to 10 metres under the open sky.</why></mcq>
+<mcq><q>How many satellites does a GPS receiver need at least for a full position?</q><a>4</a><a>1</a><a>2</a><a>3</a><why>Three distances fix the place, and the fourth corrects the clock error of the receiver.</why></mcq>
+<mcq><q>What does the fused location provider do?</q><a>Combines GPS, Wi-Fi and cell data to give the best location</a><a>Turns an address into latitude and longitude</a><a>Draws a circle around a place on the map</a><a>Shares the user's location with other apps</a><why>It chooses the source that fits the requested accuracy and saves power.</why></mcq>
+<mcq><q>A request waits long before the answer starts, but then the data arrives very fast. What is the problem?</q><a>High latency</a><a>Low bandwidth</a><a>Low latency</a><a>High interference</a><why>Latency is the waiting time. The fast arrival shows that bandwidth is good.</why></mcq>
+<mcq><q>An app must notify the user when he leaves the office, even if the app is closed. Which is best?</q><a>A geofence with the exit event</a><a>GPS updates every second</a><a>getLastLocation() in onCreate()</a><a>Reverse geocoding of the address</a><why>The system watches the fence and wakes the app only when the user leaves.</why></mcq>
+
+<short marks="4"><q>List four challenges of wireless communication for mobile apps.</q><ul><li>Bandwidth is limited and changes as the user moves.</li><li>Latency is high, so each request takes longer.</li><li>Connections break in places without signal and during handover.</li><li>Radio waves can be received by others, so data must be encrypted.</li></ul></short>
+<short marks="3"><q>What does "offline first" mean?</q><p>An offline-first app reads and writes its own local database first, so it works without a network. When a connection is available, it sends the saved changes and fetches new data in the background. The user never has to wait for the network.</p></short>
+<short marks="4"><q>Compare GPS and cell-tower location.</q><p>GPS uses satellites and is accurate to about 5 to 10 metres, but it needs open sky, is slow at first and uses much battery. Cell-tower location uses the towers that the phone hears. It works indoors, is fast and uses little battery, but its error is hundreds of metres to kilometres.</p></short>
+<short marks="3"><q>What is a geofence? Name its events.</q><p>A geofence is a virtual circle around a place, defined by latitude, longitude and radius. The system informs the app when the device enters it (enter), leaves it (exit) or stays inside for a set time (dwell).</p></short>
+<short marks="3"><q>Differentiate between coarse and fine location permission.</q><p>ACCESS_COARSE_LOCATION gives only an approximate area, which is enough for weather or city news. ACCESS_FINE_LOCATION gives the precise position, which is needed for navigation. Both must be declared in the manifest and granted by the user at run time.</p></short>
+
+<long marks="10"><q>What is a location-aware application? Explain the sources of location, how an Android app gets the location, and the permissions it needs.</q><plan><li>Define and give two or three examples.</li><li>Explain GPS, Wi-Fi and cell, and compare them in a table.</li><li>Explain the fused provider with short code.</li><li>List the permissions and good practice.</li><li>Add geofencing in two lines.</li></plan>
+<p>A location-aware application uses the position of the device to give its service. Examples are navigation, ride-hailing and local weather.</p>
+<p><b>Sources.</b> GPS measures the distance to at least four satellites. Wi-Fi location compares nearby routers with a database. Cell location uses the towers that the phone hears.</p>
+<table><thead><tr><th></th><th>GPS</th><th>Wi-Fi</th><th>Cell</th></tr></thead><tbody><tr><th>Accuracy</th><td>5 to 10 m</td><td>20 to 50 m</td><td>Hundreds of metres or more</td></tr><tr><th>Indoors</th><td>Poor</td><td>Good</td><td>Good</td></tr><tr><th>Battery</th><td>High use</td><td>Medium</td><td>Low use</td></tr></tbody></table>
+<p><b>In Android.</b> The older class LocationManager asks one provider, such as GPS_PROVIDER. The fused location provider mixes all sources:</p>
+<pre><code>LocationServices.getFusedLocationProviderClient(this)
+    .getLastLocation()
+    .addOnSuccessListener(this, loc -&gt; {
+      if (loc != null)
+        show(loc.getLatitude(), loc.getLongitude());
+    });</code></pre>
+<p>For repeated updates, a LocationRequest sets the priority and the interval. Updates must be stopped when they are not needed.</p>
+<p><b>Permissions.</b> ACCESS_COARSE_LOCATION gives an approximate area, ACCESS_FINE_LOCATION the precise position, and ACCESS_BACKGROUND_LOCATION allows use while the app is closed. They are declared in the manifest and asked at run time. A good app asks only when the feature is used and still works in a limited way if the user refuses.</p>
+<p><b>Geofencing</b> is a further service. The system watches a circle and informs the app on enter, exit or dwell, which saves battery.</p></long>
+
+<card><q>Handover</q><a>Passing a moving phone's connection from one cell to the next.</a></card>
+<card><q>Bandwidth and latency</q><a>Bandwidth: data per second. Latency: waiting time for the answer.</a></card>
+<card><q>Offline first</q><a>The app works from local data and syncs when a network is available.</a></card>
+<card><q>Exponential backoff</q><a>The wait before each retry doubles: 1, 2, 4, 8 seconds.</a></card>
+<card><q>GPS satellites needed</q><a>At least four: three for position, one for the clock error.</a></card>
+<card><q>Fused location provider</q><a>Mixes GPS, Wi-Fi and cell to give the best location.</a></card>
+<card><q>Geofence</q><a>A virtual circle with enter, exit and dwell events.</a></card>
+<card><q>ACCESS_FINE_LOCATION</q><a>Permission for the precise position.</a></card>
+<card><q>Unmetered network</q><a>A network where data is not counted, usually Wi-Fi.</a></card>

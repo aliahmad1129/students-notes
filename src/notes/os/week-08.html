@@ -1,0 +1,167 @@
+<title>Deadlocks</title>
+<bigidea>In a deadlock, every process in a group waits for something that another one in the group is holding. So nobody can ever move.</bigidea>
+<before>In week 7 the five philosophers each took one chopstick and waited forever. That was a deadlock. This week you learn when it happens and what an OS can do about it.</before>
+<goals><li>name the four conditions for deadlock</li><li>read and draw a resource-allocation graph</li><li>run the Banker's safety algorithm by hand</li><li>explain detection and recovery</li></goals>
+
+<topic title="What a deadlock is" covers="Deadlocks">
+<p class="lead">Two cars meet on a bridge with one lane. Each waits for the other to go back. If nobody does, both wait forever.</p>
+<p>A process uses a resource, such as a camera, a printer or a lock, in three steps: it <b>requests</b> it, <b>uses</b> it, and <b>releases</b> it. If the resource is busy, the process waits.</p>
+<figure>
+<svg class="dia" viewBox="0 0 720 226" role="img" aria-label="Process P1 holds the camera and wants the microphone. Process P2 holds the microphone and wants the camera">
+<use href="#browser" x="50" y="66" width="80" height="80"/><text x="90" y="166" text-anchor="middle" class="b">Process P1</text>
+<use href="#camera" x="327" y="6" width="66" height="66"/>
+<text x="360" y="90" text-anchor="middle" class="b">Camera</text>
+<use href="#mic" x="327" y="122" width="66" height="66"/>
+<text x="360" y="206" text-anchor="middle" class="b">Microphone</text>
+<use href="#browser" x="590" y="66" width="80" height="80"/><text x="630" y="166" text-anchor="middle" class="b">Process P2</text>
+<path class="line" d="M318 44L140 84M149.3 89.9L140 84L145.9 74.7"/>
+<text x="220" y="44" text-anchor="middle" class="sm">held by P1</text>
+<path class="line" d="M140 126L318 160M311.8 150.9L318 160L308.9 166.2"/>
+<text x="220" y="170" text-anchor="middle" class="sm">P1 waits for it</text>
+<path class="line" d="M402 160L580 126M570.9 119.8L580 126L573.8 135.1"/>
+<text x="506" y="170" text-anchor="middle" class="sm">held by P2</text>
+<path class="line" d="M580 84L402 44M407.9 53.3L402 44L411.3 38.1"/>
+<text x="506" y="44" text-anchor="middle" class="sm">P2 waits for it</text>
+</svg>
+<figcaption>Follow the arrows and you come back to where you started. That circle is the deadlock.</figcaption></figure>
+<box type="exam"><p>A <b>deadlock</b> is a state of a set of processes in which each one waits for an event that only another process of the same set can cause. Usually the event is the release of a resource.</p></box>
+</topic>
+
+<topic title="The four necessary conditions">
+<p class="lead">A deadlock can happen only if four things are true at the same time. Remove any one of them and it cannot happen.</p>
+<figure><div class="quad"><div><b>1. Mutual exclusion</b><p>At least one resource can be used by only one process at a time.</p></div><div><b>2. Hold and wait</b><p>A process holds at least one resource and waits for more.</p></div><div><b>3. No preemption</b><p>A resource cannot be taken away. Its owner must release it.</p></div><div><b>4. Circular wait</b><p>P0 waits for P1, P1 waits for P2, and so on, and the last waits for P0.</p></div></div><figcaption>All four together make a deadlock possible. Learn these four names by heart.</figcaption></figure>
+<box type="trick"><p><b>"Many Hungry Nephews Cry"</b>: <b>M</b>utual exclusion, <b>H</b>old and wait, <b>N</b>o preemption, <b>C</b>ircular wait.</p></box>
+<check><q>In the bridge story, what plays the part of "no preemption"?</q><a>Nobody can force a car to go back. It leaves its place only if the driver wants to.</a></check>
+</topic>
+
+<topic title="Resource-allocation graph">
+<p class="lead">A drawing shows a deadlock faster than words. Circles are processes. Boxes are resource types, and each dot in a box is one instance.</p>
+<ul><li><b>Request edge</b>, from process to resource: P1 waits for R1.</li><li><b>Assignment edge</b>, from a dot to a process: this instance belongs to P1.</li></ul>
+<figure>
+<svg class="dia" viewBox="0 0 720 300" role="img" aria-label="Two resource allocation graphs. Left, a cycle with single instances is a deadlock. Right, a cycle with two instances per resource is not a deadlock">
+<circle class="fill" cx="50" cy="150" r="26"/><text x="50" y="155" text-anchor="middle" class="b">P1</text>
+<rect class="box" x="136" y="34" width="68" height="50" rx="10"/>
+<circle class="solid" cx="170" cy="66" r="5"/>
+<text x="170" y="52" text-anchor="middle" class="sm">R1</text>
+<circle class="fill" cx="290" cy="150" r="26"/><text x="290" y="155" text-anchor="middle" class="b">P2</text>
+<rect class="box" x="136" y="216" width="68" height="50" rx="10"/>
+<circle class="solid" cx="170" cy="234" r="5"/>
+<text x="170" y="258" text-anchor="middle" class="sm">R2</text>
+<path class="line" d="M64 126L132 72M121.1 70.7L132 72L130.7 82.9"/>
+<path class="line" d="M178 70L270 130M267.7 119.2L270 130L259.2 132.3"/>
+<path class="line" d="M270 170L208 234M219 233.8L208 234L207.8 223"/>
+<path class="line" d="M162 230L70 170M72.3 180.8L70 170L80.8 167.7"/>
+<text x="170" y="154" text-anchor="middle" class="b">Deadlock</text>
+<path class="dash" d="M345 20L345 280"/>
+<circle class="fill" cx="400" cy="150" r="26"/><text x="400" y="155" text-anchor="middle" class="b">P1</text>
+<rect class="box" x="486" y="34" width="68" height="50" rx="10"/>
+<circle class="solid" cx="508" cy="66" r="5"/>
+<circle class="solid" cx="532" cy="66" r="5"/>
+<text x="520" y="52" text-anchor="middle" class="sm">R1</text>
+<circle class="fill" cx="640" cy="150" r="26"/><text x="640" y="155" text-anchor="middle" class="b">P3</text>
+<rect class="box" x="486" y="216" width="68" height="50" rx="10"/>
+<circle class="solid" cx="508" cy="234" r="5"/>
+<circle class="solid" cx="532" cy="234" r="5"/>
+<text x="520" y="258" text-anchor="middle" class="sm">R2</text>
+<circle class="fill" cx="670" cy="50" r="26"/><text x="670" y="55" text-anchor="middle" class="b">P2</text>
+<circle class="fill" cx="670" cy="250" r="26"/><text x="670" y="255" text-anchor="middle" class="b">P4</text>
+<path class="line" d="M414 126L482 72M471.1 70.7L482 72L480.7 82.9"/>
+<path class="line" d="M538 72L621 130M619.1 119.2L621 130L610.2 131.9"/>
+<path class="line" d="M620 170L558 234M569 233.8L558 234L557.8 223"/>
+<path class="line" d="M501 230L420 170M421.6 180.9L420 170L430.9 168.4"/>
+<path class="line" d="M540 65L640 52M631.3 45.3L640 52L633.3 60.7"/>
+<path class="line" d="M541 234L641 250M634.5 241.1L641 250L632.1 256.5"/>
+<text x="520" y="154" text-anchor="middle" class="b">No deadlock</text>
+</svg>
+<figcaption>Both graphs have a cycle. On the right, P2 or P4 can finish and release an instance, and that breaks the cycle.</figcaption></figure>
+<ul><li>No cycle: <b>no deadlock</b>.</li><li>A cycle, and each resource has one instance: <b>deadlock</b>.</li><li>A cycle, and resources have several instances: deadlock is <b>possible</b>, not certain.</li></ul>
+<box type="mistake"><p>"A cycle always means deadlock" is false. It is true only when every resource type has a single instance. Exam questions like to test this.</p></box>
+</topic>
+
+<topic title="Handling deadlocks and prevention">
+<p class="lead">The OS has three choices: never let it happen, let it happen and repair it, or pretend that it never happens.</p>
+<p>The third choice is called the <b>ostrich approach</b>. Most systems, including Linux and Windows, use it for most resources, because deadlocks are rare and the other methods cost time. The first choice has two forms: <b>prevention</b> and <b>avoidance</b>.</p>
+<p><b>Deadlock prevention</b> breaks one of the four conditions by a fixed rule:</p>
+<table><thead><tr><th>Condition</th><th>How to break it</th><th>Problem</th></tr></thead><tbody>
+<tr><th>Mutual exclusion</th><td>Make the resource sharable, such as a read-only file</td><td>A printer or a lock cannot be shared</td></tr>
+<tr><th>Hold and wait</th><td>Request everything at the start, or request only when holding nothing</td><td>Low use of resources, starvation</td></tr>
+<tr><th>No preemption</th><td>If a request fails, take away what the process holds</td><td>Works for CPU and memory, not for printers</td></tr>
+<tr><th>Circular wait</th><td>Number all resources and request them in increasing order</td><td>The most practical, but programmers must follow it</td></tr></tbody></table>
+</topic>
+
+<topic title="Avoidance: the Banker's algorithm">
+<p class="lead">A careful bank gives a loan only if it can still satisfy at least one customer completely. That customer pays back, then the next can be served, and so on.</p>
+<p>Each process must state its <b>maximum</b> need at the start. Before each grant, the OS checks if the system stays in a <b>safe state</b>. A state is safe if there is an order, called a <b>safe sequence</b>, in which every process can finish. A safe state has no deadlock. An unsafe state <b>may</b> lead to one.</p>
+<h3>Worked example</h3>
+<p>There are three resource types with A = 10, B = 5, C = 7 instances. The first step is always <b>Need = Max - Allocation</b>. Numbers are in the order A B C.</p>
+<table class="cells"><thead><tr><th>Process</th><th>Allocation</th><th>Max</th><th>Need</th></tr></thead><tbody>
+<tr><td>P0</td><td>0 1 0</td><td>7 5 3</td><td class="a">7 4 3</td></tr>
+<tr><td>P1</td><td>2 0 0</td><td>3 2 2</td><td class="a">1 2 2</td></tr>
+<tr><td>P2</td><td>3 0 2</td><td>9 0 2</td><td class="a">6 0 0</td></tr>
+<tr><td>P3</td><td>2 1 1</td><td>2 2 2</td><td class="a">0 1 1</td></tr>
+<tr><td>P4</td><td>0 0 2</td><td>4 3 3</td><td class="a">4 3 1</td></tr></tbody></table>
+<p>Allocated in total: 7 2 5. So <b>Available</b> = 10 5 7 - 7 2 5 = <b>3 3 2</b>. Set Work = Available. Then find a process with Need ≤ Work in every column. It finishes and gives back its Allocation. Repeat.</p>
+<table class="cells"><thead><tr><th>Choose</th><th>Need ≤ Work?</th><th>New Work = Work + Allocation</th></tr></thead><tbody>
+<tr><td class="c">P1</td><td>1 2 2 ≤ 3 3 2</td><td>3 3 2 + 2 0 0 = 5 3 2</td></tr>
+<tr><td class="c">P3</td><td>0 1 1 ≤ 5 3 2</td><td>5 3 2 + 2 1 1 = 7 4 3</td></tr>
+<tr><td class="c">P4</td><td>4 3 1 ≤ 7 4 3</td><td>7 4 3 + 0 0 2 = 7 4 5</td></tr>
+<tr><td class="c">P0</td><td>7 4 3 ≤ 7 4 5</td><td>7 4 5 + 0 1 0 = 7 5 5</td></tr>
+<tr><td class="c">P2</td><td>6 0 0 ≤ 7 5 5</td><td>7 5 5 + 3 0 2 = 10 5 7</td></tr></tbody></table>
+<p>All processes finish, so the state is <b>safe</b>. The safe sequence is &lt;P1, P3, P4, P0, P2&gt;. Other orders can also be correct, for example &lt;P1, P3, P4, P2, P0&gt;. As a check, the last Work must equal the total of each resource: 10 5 7.</p>
+<check><q>Available is 3 3 2. Can P0, with Need 7 4 3, be the first in the safe sequence?</q><a>No. 7 is greater than 3, so its need cannot be met yet.</a></check>
+</topic>
+
+<topic title="Deadlock detection" covers="Detecting deadlocks">
+<p class="lead">If the system does not prevent deadlocks, it must look for them from time to time, like a traffic officer who checks if a junction is blocked.</p>
+<p><b>One instance of each resource.</b> Take the resource-allocation graph and remove the resource boxes. What is left is a <b>wait-for graph</b>, where P1 → P2 means that P1 waits for something P2 holds. A deadlock exists if and only if this graph has a <b>cycle</b>.</p>
+<p><b>Several instances.</b> Use an algorithm like the Banker's, but with the <b>current Request</b> in place of Need. Here Available is 0 0 0:</p>
+<table class="cells"><thead><tr><th>Process</th><th>Allocation</th><th>Request</th><th>Can finish?</th></tr></thead><tbody>
+<tr><td>P0</td><td>0 1 0</td><td>0 0 0</td><td class="c">1st. Work = 0 1 0</td></tr>
+<tr><td>P1</td><td>2 0 0</td><td>2 0 2</td><td class="c">5th. Work = 7 2 6</td></tr>
+<tr><td>P2</td><td>3 0 3</td><td>0 0 0</td><td class="c">2nd. Work = 3 1 3</td></tr>
+<tr><td>P3</td><td>2 1 1</td><td>1 0 0</td><td class="c">3rd. Work = 5 2 4</td></tr>
+<tr><td>P4</td><td>0 0 2</td><td>0 0 2</td><td class="c">4th. Work = 5 2 6</td></tr></tbody></table>
+<p>Everyone can finish, so there is no deadlock. Now suppose P2 asks for one more C, so its request is 0 0 1. P0 can finish, but then Work = 0 1 0 is not enough for anybody. P1, P2, P3 and P4 are <b>deadlocked</b>.</p>
+<p>How often should the OS run it? After every request is safest but costs a lot. A cheaper way is once an hour, or when CPU use falls below about 40%.</p>
+</topic>
+
+<topic title="Recovery from deadlock" covers="Recovering from deadlocks">
+<p class="lead">The deadlock is found. Now something must be given up, either a process or a resource.</p>
+<figure><ul class="tree"><li><b>Recovery</b><ul><li><b>Process termination</b><ul><li>Abort all deadlocked processes. Fast, but much work is lost</li><li>Abort one at a time until the cycle is gone. Detection must run again after each one</li></ul></li><li><b>Resource preemption</b><ul><li>Select a victim. Choose the lowest cost</li><li>Rollback. Return the victim to a safe state and restart it from there</li><li>Avoid starvation. Do not choose the same victim every time</li></ul></li></ul></li></ul><figcaption>Two ways to recover. The three points under preemption are its three issues.</figcaption></figure>
+<p>To choose a victim, the OS looks at priority, how long the process has run, how much it still needs, and which resources it holds.</p>
+<box type="example"><p>Two buses are stuck face to face in a narrow street. The police ask the bus with fewer passengers to go back. That bus is the <b>victim</b>, and going back is the <b>rollback</b>.</p></box>
+<check><q>Why should the number of rollbacks be part of the cost of a victim?</q><a>So that the same process is not chosen again and again. That would be starvation.</a></check>
+</topic>
+
+<recap><li>Deadlock: each process in a set waits for another process in the same set.</li><li>Four conditions: mutual exclusion, hold and wait, no preemption, circular wait. All must hold.</li><li>Graph: no cycle means no deadlock. A cycle with single instances means deadlock.</li><li>Prevention breaks one condition. Avoidance keeps the system in a safe state.</li><li>Banker's: Need = Max - Allocation. Find Need ≤ Work, then add Allocation to Work.</li><li>Detection: wait-for graph for single instances, a Request matrix for several.</li><li>Recovery: terminate processes or preempt resources (victim, rollback, starvation).</li></recap>
+
+<mcq><q>Which of these is not a necessary condition for deadlock?</q><a>Preemption of resources</a><a>Mutual exclusion</a><a>Hold and wait</a><a>Circular wait</a><why>The condition is NO preemption. If resources could be taken away, the deadlock could be broken.</why></mcq>
+<mcq><q>In a resource-allocation graph, an arrow from a resource to a process means that</q><a>the resource is assigned to the process</a><a>the process requests the resource</a><a>the process has released the resource</a><a>the resource is free</a><why>It is an assignment edge. A request edge goes from the process to the resource.</why></mcq>
+<mcq><q>A graph has a cycle, and every resource type has exactly one instance. What follows?</q><a>There is a deadlock</a><a>There is no deadlock</a><a>A deadlock is possible but not certain</a><a>The system is in a safe state</a><why>With single instances, a cycle is both necessary and sufficient for a deadlock.</why></mcq>
+<mcq><q>The Banker's algorithm is used for deadlock</q><a>avoidance</a><a>prevention</a><a>recovery</a><a>ignorance</a><why>It checks before each grant whether the system stays in a safe state.</why></mcq>
+<mcq><q>Numbering all resources and requesting them only in increasing order breaks which condition?</q><a>Circular wait</a><a>Mutual exclusion</a><a>Hold and wait</a><a>No preemption</a><why>In a circle, some process would have to request a lower number than one it already holds.</why></mcq>
+<mcq><q>A system has 12 units of one resource. P0 holds 5 and may need 10 in total. P1 holds 2 and may need 4. P2 holds 2 and may need 9. Which is a safe sequence?</q><a>P1, P0, P2</a><a>P0, P1, P2</a><a>P2, P1, P0</a><a>P1, P2, P0</a><why>Free = 3. P1 needs 2, finishes, free = 5. P0 needs 5, finishes, free = 10. P2 needs 7 and finishes.</why></mcq>
+
+<short marks="4"><q>State the four necessary conditions for a deadlock.</q><p>Mutual exclusion: at least one resource is non-sharable. Hold and wait: a process holds a resource and waits for others. No preemption: a resource is released only by its holder. Circular wait: there is a closed chain of processes, each waiting for a resource held by the next. All four must hold together.</p></short>
+<short marks="3"><q>Differentiate between deadlock prevention and deadlock avoidance.</q><p>Prevention uses fixed rules so that at least one of the four conditions can never hold. Avoidance needs advance information about the maximum need of each process, and checks every request so that the system stays in a safe state. The Banker's algorithm is an avoidance method.</p></short>
+<short marks="3"><q>What are a safe state and a safe sequence?</q><p>A safe sequence is an order of the processes in which each one can get its remaining need from the free resources plus those held by the processes before it. A state is safe if at least one safe sequence exists. A safe state cannot be a deadlock.</p></short>
+<short marks="3"><q>How is a deadlock detected when each resource has a single instance?</q><p>The system keeps a wait-for graph, made from the resource-allocation graph by removing the resource nodes. An edge from Pi to Pj means that Pi waits for a resource held by Pj. There is a deadlock if and only if the graph contains a cycle.</p></short>
+<short marks="4"><q>Explain the methods of recovery from deadlock.</q><p>Process termination: abort all deadlocked processes, or abort them one by one until the cycle is broken. Resource preemption: take resources from a victim process and give them to others. The OS must select a victim with low cost, roll it back to a safe state, and avoid choosing the same victim again and again (starvation).</p></short>
+
+<long marks="10"><q>Explain the Banker's algorithm. For the data in the worked example of this week, find the Need matrix and a safe sequence. Can a request (1, 0, 2) from P1 be granted at once?</q><plan><li>Say what the algorithm is for and name its data: Available, Max, Allocation, Need.</li><li>Write the safety algorithm in steps.</li><li>Show the Need matrix and the Work column.</li><li>For the request, do three checks: request ≤ Need, request ≤ Available, new state safe.</li></plan>
+<p>The Banker's algorithm avoids deadlock when resources have several instances. Each process declares its maximum need in advance. A request is granted only if the system remains in a safe state.</p>
+<p><b>Safety algorithm</b></p><ol><li>Set Work = Available and mark all processes unfinished.</li><li>Find an unfinished process with Need ≤ Work.</li><li>Add its Allocation to Work and mark it finished. Go back to step 2.</li><li>If all processes are finished, the state is safe.</li></ol>
+<p>Allocation is P0 010, P1 200, P2 302, P3 211, P4 002. Max is P0 753, P1 322, P2 902, P3 222, P4 433. Need = Max - Allocation gives P0 743, P1 122, P2 600, P3 011, P4 431. Available is 332.</p>
+<p>P1 (122 ≤ 332) finishes, Work = 532. P3 (011) finishes, Work = 743. P4 (431) finishes, Work = 745. P0 (743) finishes, Work = 755. P2 (600) finishes, Work = 10 5 7. The state is safe with &lt;P1, P3, P4, P0, P2&gt;.</p>
+<p><b>Request (1, 0, 2) from P1</b></p><ol><li>(1, 0, 2) ≤ Need (1, 2, 2): yes.</li><li>(1, 0, 2) ≤ Available (3, 3, 2): yes.</li><li>Pretend to grant it. Available = (2, 3, 0), Allocation of P1 = (3, 0, 2), Need of P1 = (0, 2, 0).</li><li>Run the safety algorithm: P1 finishes, Work = 532. P3: 743. P4: 745. P0: 755. P2: 10 5 7. The new state is safe.</li></ol>
+<p>So the request can be granted at once.</p></long>
+
+<card><q>Deadlock</q><a>Every process in a set waits for an event that only another process in the set can cause.</a></card>
+<card><q>Four conditions of deadlock</q><a>Mutual exclusion, hold and wait, no preemption, circular wait.</a></card>
+<card><q>Request edge</q><a>Arrow from a process to a resource it waits for.</a></card>
+<card><q>Assignment edge</q><a>Arrow from a resource instance to the process that holds it.</a></card>
+<card><q>Safe state</q><a>A state with at least one order in which all processes can finish.</a></card>
+<card><q>Need matrix</q><a>Need = Max - Allocation.</a></card>
+<card><q>Wait-for graph</q><a>A graph of processes only. A cycle means deadlock (single instances).</a></card>
+<card><q>Ostrich approach</q><a>Ignoring deadlocks because they are rare.</a></card>
+<card><q>Three issues in resource preemption</q><a>Selecting a victim, rollback, starvation.</a></card>
