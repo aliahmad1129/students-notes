@@ -40,5 +40,5 @@ const steps = [['Learn', 'Start from what you know. One small idea at a time, wi
       <p class="more">Prefer paper? Print the <a href={url('pdfs/all-cheat-sheets.pdf')} data-astro-prefetch="false">six one-page cheat sheets</a>, or open the PDF inside any subject.</p>
     </section>
   </main>
-  <footer class="ft"><div class="w"><a class="logo" href={url()}><Logo /><b>Semester 5 Notes</b></a><nav aria-label="Subjects">{subjects.map((s) => <a href={url(`${s.slug}/`)}>{s.name}</a>)}</nav></div></footer>
+  <footer class="ft"><div class="w"><a class="logo" href={url()}><Logo /><b>Semester 5 Notes</b></a><nav aria-label="Subjects">{subjects.map((s) => <a href={url(`${s.slug}/`)}>{s.name}</a>)}</nav><p class="by">Made by <b>Ali Ahmad</b></p></div></footer>
 </Base>

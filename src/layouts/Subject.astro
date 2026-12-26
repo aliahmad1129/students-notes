@@ -17,7 +17,7 @@ const groups = [['Before mid-term', weeks.filter((w) => w.n < 9)], ['After mid-t
         {groups.map(([g, ws]) => <><p>{g}</p><ol>{ws.map((w) => <li><a href={at(`week-${w.n}/`)} data-k={`week-${w.n}`} data-w={w.n}><span class="n">{w.n}</span><span class="t" set:html={w.title} /><span class="d"><Icon name="check" /></span></a></li>)}</ol></>)}
       </nav>
     </aside>
-    <main id="main" tabindex="-1" style="view-transition-name:main"><slot /></main>
+    <main id="main" tabindex="-1" style="view-transition-name:main"><slot /><footer class="by end">Made by <b>Ali Ahmad</b></footer></main>
   </div>
   <nav class="tabs" aria-label="Quick links" transition:persist={`tabs-${s.key}`}>
     <a href={at('')} data-k="path"><Icon name="road" />Path</a>
